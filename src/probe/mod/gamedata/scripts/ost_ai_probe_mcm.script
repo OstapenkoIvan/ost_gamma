@@ -18,16 +18,25 @@
 	отряды, бойцы, сумма и распределение рангов, занятые точки, смерти и новые
 	бойцы за период. Нужна для оценки темпа жизни Зоны и роста опыта.
 
+	Реестр NPC (v1.4, отдельный переключатель): ost_ai_probe_npc.csv, строка на каждого
+	сталкера при первом виде, при каждом изменении ранга, смене локации, гибели
+	(с убийцей), раз в игровые сутки и в конце сессии. В строке: ранг сейчас и при
+	первом виде, счётчики тиков (онлайн, отряд стоит на точке / идёт, в бою с людьми /
+	мутантами) и сохранённые игрой счётчики убийств. Нужен, чтобы измерить настоящую
+	прокачку и срок жизни по каждому NPC, а не по сумме фракции.
+
 	Пока запись не идёт, мод держит только обработчик клавиш и настроек: на боевые
 	колбэки и на actor_on_update он подписывается при старте записи и отписывается
 	при остановке. Все обработчики работают через pcall и не меняют флаги колбэков.
 ]]
 
 local MCM_ID   = "ostprobe"
-local VERSION  = "1.3"
+local VERSION  = "1.4"
 local FILE_SNAP = "ost_ai_probe_snapshot.txt"
 local FILE_EV   = "ost_ai_probe_events.txt"
 local FILE_CEN  = "ost_ai_probe_census.csv"
+local FILE_NPC  = "ost_ai_probe_npc.csv"
+local NPC_MAX_ROWS = 400000 -- предел строк реестра за сессию; дальше пишутся только гибель и конец сессии
 local MAX_LINES = 40000    -- предел строк событий за одну запись, дальше только счётчики
 local MAX_RAY_STEPS = 48
 local EPS_L = 0.001        -- шаг за треугольник, как в движке (xr_area_raypick.cpp)
@@ -50,6 +59,8 @@ local DEF = {
 	census_on    = true,  -- перепись: численность фракций по локациям раз в N игровых часов
 	auto_rec     = true,  -- запись идёт сама с загрузки сейва, кусками по rec_max_min минут
 	census_hours = 2,
+	npc_on       = true,  -- реестр NPC: ранг и счётчики по каждому сталкеру
+	npc_minutes  = 30,    -- период обхода реестра, игровых минут
 }
 local C = {}
 for k, v in pairs(DEF) do C[k] = v end
@@ -1166,9 +1177,10 @@ end
 CH.server_entity_on_unregister = function(se, type_name)
 	if type_name == "sim_squad_scripted" then CS.squads[se.id] = nil end
 end
-CH.squad_on_npc_death = function(squad)
+CH.squad_on_npc_death = function(squad, se_npc, se_killer)
 	local k = cs_key(squad)
 	CS.deaths[k] = (CS.deaths[k] or 0) + 1
+	if CS.np_death then CS.np_death(squad, se_npc, se_killer) end
 end
 CH.squad_on_npc_creation = function(squad)
 	local k = cs_key(squad)
@@ -1275,6 +1287,216 @@ local function census_write()
 	return true
 end
 
+-------------------------------------------------------------------------------
+-- РЕЕСТР NPC (v1.4)
+-------------------------------------------------------------------------------
+local NPC_HDR = "game_day;game_time;game_sec;event;id;name;profile;faction;level;squad_id;squad;leader;online;rank;tier;rank_first;hours_seen;"
+	.. "ticks;t_online;t_stay;t_move;t_fight_stalker;t_fight_mutant;killed_stalkers;killed_monsters;wounded_helped;items_sold;smart;"
+	.. "killer;killer_faction;killer_rank"
+local NP = { on = false, recs = {}, buf = {}, rows = 0, stamp = 0, last_sec = nil, last_full = nil, first = true, dirty = false }
+
+local function np_clock()
+	local day = S(level.get_time_days) or 0
+	local hh, mm = S(level.get_time_hours) or 0, S(level.get_time_minutes) or 0
+	return string.format("%d;%02d:%02d", day, hh, mm)
+end
+
+local function np_s(v)
+	if v == nil then return "" end
+	return (tostring(v):gsub("[;\r\n]", " "))
+end
+
+-- строка реестра из записи r; k — данные об убийце (только для гибели)
+local function np_row(ev_name, r, gs, k)
+	if NP.rows >= NPC_MAX_ROWS and ev_name ~= "death" and ev_name ~= "end" and ev_name ~= "session" then return end
+	NP.rows = NP.rows + 1
+	NP.buf[#NP.buf + 1] = string.format("%s;%d;%s;%s;%s;%s;%s;%s;%s;%s;%s;%s;%s;%s;%s;%.2f;%d;%d;%d;%d;%d;%d;%s;%s;%s;%s;%s;%s;%s;%s",
+		np_clock(), gs or 0, ev_name, np_s(r.id), np_s(r.name), np_s(r.profile), np_s(r.fac), np_s(r.level), np_s(r.sqid), np_s(r.sqsec),
+		r.leader and "1" or "0", r.online and "1" or "0", np_s(r.rank), np_s(r.tier), np_s(r.rank0),
+		((gs or 0) - (r.sec0 or gs or 0)) / 3600, r.n or 0, r.n_on or 0, r.n_stay or 0, r.n_move or 0, r.n_fs or 0, r.n_fm or 0,
+		np_s(r.ks), np_s(r.km), np_s(r.wh), np_s(r.is), np_s(r.smart),
+		np_s(k and k.name), np_s(k and k.fac), np_s(k and k.rank))
+	r.rank_w, r.level_w = r.rank, r.level
+end
+
+local function np_flush()
+	NP.dirty = false
+	if #NP.buf == 0 then return true end
+	local path = app_path(FILE_NPC)
+	local exists = io.open(path, "r")
+	if exists then exists:close() end
+	local f = io.open(path, "a")
+	if not f then
+		printf("! [Ost AI Probe] cannot open %s", FILE_NPC)
+		NP.buf = {}
+		return false
+	end
+	if not exists then f:write(NPC_HDR, "\n") end
+	f:write(table.concat(NP.buf, "\n"), "\n")
+	f:close()
+	NP.buf = {}
+	return true
+end
+
+-- читает с серверного объекта то, что может измениться: ранг, ступень, счётчики из сохранения
+local function np_read(r, se)
+	r.rank = M(se, "rank") or r.rank or 0
+	r.tier = S(function() return ranks.get_se_obj_rank_name(se) end) or r.tier or ""
+	r.online = S(function() return se.online == true end) or false
+	local st = S(function() return alife_storage_manager.get_se_obj_state(se) end)
+	if type(st) == "table" then
+		r.ks, r.km, r.wh, r.is = st.killed_stalkers, st.killed_monsters, st.wounded_helped, st.items_sold
+	end
+end
+
+local function np_new(se, gs)
+	local r = { id = se.id, name = M(se, "name") or tostring(se.id), profile = M(se, "section_name") or "",
+		sec0 = gs, n = 0, n_on = 0, n_stay = 0, n_move = 0, n_fs = 0, n_fm = 0 }
+	np_read(r, se)
+	r.rank0 = r.rank
+	return r
+end
+
+-- один сталкер на обходе; q — данные его отряда
+local function np_touch(se, q, gs, full)
+	local id = se.id
+	local r = NP.recs[id]
+	local ev_name
+	if r and r.name ~= (M(se, "name") or r.name) then -- тот же номер, другой объект
+		np_row("gone", r, gs)
+		r = nil
+	end
+	if not r then
+		r = np_new(se, gs)
+		NP.recs[id] = r
+		ev_name = NP.first and "seen" or "new"
+	else
+		np_read(r, se)
+	end
+	r.mark = NP.stamp
+	r.fac, r.level, r.sqid, r.sqsec, r.smart, r.leader = q.fac, q.level, q.id, q.sec, q.smart, (q.leader == id)
+	r.n = r.n + 1
+	if r.online then
+		r.n_on = r.n_on + 1
+		local st = db.storage and db.storage[id]
+		local enemy = st and st.object and M(st.object, "best_enemy")
+		if enemy then
+			if S(IsStalker, enemy) then r.n_fs = r.n_fs + 1
+			elseif S(IsMonster, enemy) then r.n_fm = r.n_fm + 1 end
+		end
+	end
+	if q.act == 1 then r.n_stay = r.n_stay + 1 elseif q.act == 0 then r.n_move = r.n_move + 1 end
+	if not ev_name then
+		if r.rank ~= r.rank_w then ev_name = "rank"
+		elseif r.level ~= r.level_w then ev_name = "level"
+		elseif full then ev_name = "state" end
+	end
+	if ev_name then np_row(ev_name, r, gs) end
+end
+
+local function np_squad_info(sq, sim)
+	local q = { id = sq.id, fac = tostring(sq.player_id or "?"), level = se_level(sq), act = sq.current_action,
+		sec = M(sq, "section_name") or "", leader = M(sq, "commander_id") }
+	local tid = (q.act == 1 and sq.current_target_id) or sq.assigned_target_id or sq.smart_id
+	local t = tid and sim:object(tid)
+	q.smart = t and M(t, "name") or ""
+	return q
+end
+
+function np_scan(gs, full)
+	NP.stamp = NP.stamp + 1
+	local sim = alife()
+	for sid in pairs(CS.squads) do
+		local sq = sim:object(sid)
+		if sq and is_squad_se(sq) then
+			pcall(function() -- сломанный отряд пропускаем
+				local q = np_squad_info(sq, sim)
+				for m in sq:squad_members() do
+					local se = m.object or (m.id and sim:object(m.id))
+					local c = se and M(se, "clsid")
+					if c and IsStalker(nil, c) then np_touch(se, q, gs, full) end
+				end
+			end)
+		end
+	end
+	for id, r in pairs(NP.recs) do
+		if r.mark ~= NP.stamp then -- пропал без события гибели (удалён игрой)
+			np_row("gone", r, gs)
+			NP.recs[id] = nil
+		end
+	end
+	NP.first = false
+end
+
+local function np_death(squad, se_npc, se_killer)
+	if not (NP.on and se_npc and se_npc.id) then return end
+	local c = M(se_npc, "clsid")
+	if not (c and IsStalker(nil, c)) then return end
+	local gs = game_sec() or NP.last_sec or 0
+	local r = NP.recs[se_npc.id]
+	if r and r.name ~= (M(se_npc, "name") or r.name) then r = nil end
+	if not r then
+		r = np_new(se_npc, gs)
+		if squad then
+			r.fac, r.level, r.sqid, r.sqsec = tostring(squad.player_id or "?"), se_level(squad), squad.id, M(squad, "section_name") or ""
+		end
+	else
+		np_read(r, se_npc)
+	end
+	local k
+	if se_killer then
+		local kc = M(se_killer, "clsid")
+		k = { name = M(se_killer, "section_name") or M(se_killer, "name") or "?", rank = M(se_killer, "rank") }
+		if se_killer.id == 0 then k.name, k.fac = "actor", "actor"
+		elseif kc and IsStalker(nil, kc) then k.fac = M(se_killer, "community") or "stalker"
+		else k.fac = "monster" end
+	end
+	np_row("death", r, gs, k)
+	NP.recs[se_npc.id] = nil
+	NP.dirty = true
+end
+
+CS.np_death = np_death
+
+local function np_update(gs)
+	if not NP.on then return end
+	local period = math.max(5, tonumber(C.npc_minutes) or 30) * 60
+	if NP.last_sec == nil or gs - NP.last_sec >= period or gs < NP.last_sec then
+		local full = NP.last_full ~= nil and (gs - NP.last_full >= 86400)
+		if NP.last_full == nil or full then NP.last_full = gs end
+		NP.last_sec = gs
+		local ok, err = pcall(np_scan, gs, full)
+		if not ok then printf("! [Ost AI Probe] npc roster error: %s", tostring(err)) end
+		NP.dirty = true
+	end
+	if NP.dirty then
+		local ok, err = pcall(np_flush)
+		if not ok then printf("! [Ost AI Probe] npc roster write error: %s", tostring(err)) end
+	end
+end
+
+local function np_start()
+	if NP.on then return end
+	NP.on, NP.recs, NP.buf, NP.rows, NP.stamp, NP.last_sec, NP.last_full, NP.first, NP.dirty = true, {}, {}, 0, 0, nil, nil, true, false
+	local gs = game_sec() or 0
+	np_row("session", { id = 0, name = "probe_" .. VERSION, profile = S(level.name) or "?", sec0 = gs,
+		smart = string.format("time_factor=%s tick_min=%s", tostring(S(level.get_time_factor) or "?"), tostring(C.npc_minutes)) }, gs)
+end
+
+local function np_stop()
+	if not NP.on then return end
+	NP.on = false
+	local gs = game_sec() or NP.last_sec or 0
+	pcall(function()
+		local ids = {}
+		for id in pairs(NP.recs) do ids[#ids + 1] = id end
+		table.sort(ids)
+		for i = 1, #ids do np_row("end", NP.recs[ids[i]], gs) end
+		np_flush()
+	end)
+	NP.recs, NP.buf = {}, {}
+end
+
 local function census_update()
 	if not CS.on then return end
 	local now = real_ms()
@@ -1282,6 +1504,8 @@ local function census_update()
 	CS.next_check = now + 5000
 	local gs = game_sec()
 	if not gs then return end
+	np_update(gs)
+	if not C.census_on then CS.last_sec = nil return end
 	if not CS.last_sec then CS.last_sec = gs return end
 	local period = math.max(0.5, tonumber(C.census_hours) or 2) * 3600
 	if gs - CS.last_sec >= period then
@@ -1305,6 +1529,7 @@ local function census_start()
 end
 
 local function census_stop()
+	np_stop()
 	if not CS.on then return end
 	for name, w in pairs(CHW) do UnregisterScriptCallback(name, w) end
 	UnregisterScriptCallback("actor_on_update", census_update)
@@ -1313,7 +1538,8 @@ local function census_stop()
 end
 
 local function census_sync()
-	if C.enable and C.census_on and db.actor then census_start() else census_stop() end
+	if C.enable and (C.census_on or C.npc_on) and db.actor then census_start() else census_stop() end
+	if CS.on and C.npc_on then np_start() else np_stop() end
 end
 
 -------------------------------------------------------------------------------
@@ -1397,6 +1623,8 @@ function on_mcm_load()
 		{ id = "auto_rec", type = "check", val = 1, def = true },
 		{ id = "census_on", type = "check", val = 1, def = true },
 		{ id = "census_hours", type = "track", val = 2, min = 0.5, max = 12, step = 0.5, def = 2 },
+		{ id = "npc_on", type = "check", val = 1, def = true },
+		{ id = "npc_minutes", type = "track", val = 2, min = 10, max = 240, step = 10, def = 30 },
 	} }
 end
 
@@ -1415,5 +1643,6 @@ function _test_api()
 		R = function() return R end, sample = sample, load_cfg = load_cfg, on_update = function() return on_update() end,
 		on_key_press = on_key_press, ray_txt = ray_txt, ray_class = ray_class, in_cone = in_cone,
 		CS = function() return CS end, census_update = census_update, CH = CH,
+		NP = function() return NP end, NPC_HDR = NPC_HDR,
 	}
 end
