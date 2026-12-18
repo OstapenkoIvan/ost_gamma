@@ -580,10 +580,10 @@ def IMMUN_RU(sect):
     CHitImmunity::AddImmunities, inventory_item_upgrade.cpp:198; секции в upgrade_presets.ltx."""
     kinds = []
     for k, v in SYS.sec(sect).items():
-        if k.endswith('_immunity'):
+        if k.endswith('_immunity') and fnum(v, 0.0):
             kinds.append('%s %s' % ({'wound': 'разрыв', 'explosion': 'взрыв', 'fire_wound': 'пули', 'burn': 'ожог',
                                        'chemical_burn': 'хим', 'shock': 'электро', 'radiation': 'рад',
-                                       'telepatic': 'пси', 'strike': 'удар'}.get(k[:-9], k[:-9]), v.strip()))
+                                       'telepatic': 'пси', 'strike': 'удар', 'wound_2': 'разрыв-2'}.get(k[:-9], k[:-9]), v.strip()))
     return 'износ самого костюма (%s)' % ', '.join(kinds) if kinds else 'износ самого костюма'
 
 
@@ -1039,6 +1039,9 @@ def weapons_md(W):
     return cats
 
 
+SIL_DISP_K, SIL_CAM_K = 0.90, 0.82  # weapon_silencers.ltx («G.A.M.M.A. Weapon Pack»): fire_dispersion_base_k, cam_dispersion_k
+
+
 def wrole_entry(w, label):
     rows = w['ammo_rows']
     if not rows:
@@ -1049,7 +1052,16 @@ def wrole_entry(w, label):
     b = w['build']
     dmg_ap = (ap['dmg_sil'] if can_sil else ap['dmg']) * ap['pellets']
     auto = 'авто' in w['fire_modes']
-    return {'w': w, 'label': label, 'cal': '/'.join(sorted({caliber_of(a) for a in w['ammo']})), 'ap': ap, 'hp': hp,
+    att = w['silencer'] == '2'
+    bs = dict(b)
+    if att:  # навесной глушитель: WeaponMagazined.cpp:1583–1600, EffectorShot.cpp:62–74; у 42 из 43 глушителей 0.9 и 0.82
+        if bs.get('fire_dispersion_base') is not None:
+            bs['fire_dispersion_base'] *= SIL_DISP_K
+        for k in ('cam_dispersion', 'zoom_cam_dispersion'):
+            if bs.get(k) is not None:
+                bs[k] *= SIL_CAM_K
+    return {'att': att, 'disp_s': bs.get('fire_dispersion_base'), 'zc_s': bs.get('zoom_cam_dispersion'),
+            'climb_s': climb(bs, 'zoom_'),'w': w, 'label': label, 'cal': '/'.join(sorted({caliber_of(a) for a in w['ammo']})), 'ap': ap, 'hp': hp,
             'can_sil': can_sil, 'rpm': b.get('rpm') or 0, 'dps': r(dmg_ap * (b.get('rpm') or 0) / 60, 0),
             'disp': b.get('fire_dispersion_base'), 'zc': b.get('zoom_cam_dispersion'),
             'zi': b.get('zoom_cam_dispersion_inc'),
@@ -1069,14 +1081,18 @@ def roles_weapons_md(W, cats):
            'пробитие — игровые числа патрона: урон за выстрел = мощность ствола × 100 × множитель патрона; пробитие = '
            'число из описания патрона. Улучшения их не меняют (grok_bo.script:290, 580). «С глуш.» — с навесным '
            'глушителем ×1.07 к урону и пробитию; у стволов со встроенным глушителем ×1.07 уже в обеих цифрах; «—» — '
-           'глушитель не ставится. «Урон/с» = урон бронебойным с глушителем (если ставится) × темп / 60 — для '
+           'глушитель не ставится. Навесной глушитель ещё меняет обращение (WeaponMagazined.cpp:1583–1600, '
+           'EffectorShot.cpp:62–74; у 42 из 43 глушителей сборки): разброс ×0.9, подброс за выстрел ×0.82 (рост подброса '
+           'не меняется), скорость пули ×1.03 — это второе число после «/». Встроенный глушитель этих множителей не даёт '
+           '(движок читает их только у навесного). «Урон/с» = урон бронебойным с глушителем (если ставится) × темп / 60 — для '
            'сравнения стволов между собой; для одиночного огня темп — предел, а не реальная скорость. Подъём за 10 '
            'выстрелов — среднее ± разброс, без возврата ствола. Броня NPC и нужное пробитие — [npc_armor.md](npc_armor.md), '
            'шкала — в [README](README.md).' % WBUILD_DESC, '']
     order = ['weapons_pistols', 'weapons_smg', 'weapons_rifles_545', 'weapons_rifles_556', 'weapons_rifles_762x39',
              'weapons_rifles_other', 'weapons_snipers', 'weapons_shotguns']
     head = ['Оружие', 'Калибр', 'Бронебойный: урон / с глуш.', 'Пробитие / с глуш.', 'Лучший по урону: урон / с глуш.',
-            'Темп', 'Урон/с', 'Разброс°', 'Подброс прицел° (+рост)', 'Вбок°', 'Подъём 10 выстр.°', 'Маг', 'Вес',
+            'Темп', 'Урон/с', 'Разброс° / с глуш.', 'Подброс прицел° / с глуш. (+рост)', 'Вбок°',
+            'Подъём 10 выстр.° / с глуш.', 'Маг', 'Вес',
             'Режимы']
 
     def row(e):
@@ -1084,7 +1100,9 @@ def roles_weapons_md(W, cats):
         return [esc(e['label']), e['cal'], dmg_s(ap, e['can_sil']),
                 '%s / %s' % (fv(ap['pen'], 1), fv(ap['pen_sil'], 1) if e['can_sil'] and ap['pen_sil'] is not None else '—'),
                 '%s: %s' % (esc(hp['short']), dmg_s(hp, e['can_sil'])), fv(e['rpm'], 0), fv(e['dps'], 0),
-                fv(e['disp'], 3), '%s (+%s)' % (fv(e['zc'], 3), fv(e['zi'], 3)), fv(e['zh'], 3), climb_s(e['climb']),
+                fv(e['disp'], 3) + (' / %s' % fv(e['disp_s'], 3) if e['att'] else ''),
+                '%s%s (+%s)' % (fv(e['zc'], 3), (' / %s' % fv(e['zc_s'], 3)) if e['att'] else '', fv(e['zi'], 3)),
+                fv(e['zh'], 3), climb_s(e['climb']) + (' / %s' % climb_s(e['climb_s']) if e['att'] else ''),
                 fv(e['mag'], 0), fv(e['wt'], 2), e['modes']]
     for (f, t) in sorted(cats, key=lambda x: order.index(x[0]) if x[0] in order else 99):
         if f not in order:
@@ -1104,11 +1122,11 @@ def roles_weapons_md(W, cats):
             if cnt[e['label']] > 1:
                 e['label'] += ' (%s)' % e['w']['sec']
         out += ['## ' + t, '']
-        cl = lambda e: (e['climb'][0] + e['climb'][1]) if e['climb'] else 99
+        cl = lambda e: (e['climb_s'][0] + e['climb_s'][1]) if e['climb_s'] else 99
         lists = [
             ('Урон в секунду (бронебойный, с глушителем, если ставится)', sorted([e for e in ents if e['auto']], key=lambda e: -e['dps'])),
-            ('Точность — наименьший разброс', sorted(ents, key=lambda e: e['disp'] if e['disp'] is not None else 99)),
-            ('Меньше всего уводит в прицеле — подъём за 10 выстрелов (среднее + разброс)', sorted([e for e in ents if e['auto']], key=cl)),
+            ('Точность — наименьший разброс (с глушителем, если ставится)', sorted(ents, key=lambda e: e['disp_s'] if e['disp_s'] is not None else 99)),
+            ('Меньше всего уводит в прицеле — подъём за 10 выстрелов, среднее + разброс (с глушителем, если ставится)', sorted([e for e in ents if e['auto']], key=cl)),
             ('Урон за выстрел (лучший патрон)', sorted(ents, key=lambda e: -(e['hp']['dmg'] * e['hp']['pellets']))),
             ('Самые лёгкие', sorted(ents, key=lambda e: e['wt'] if e['wt'] is not None else 99)),
         ]
@@ -1117,7 +1135,7 @@ def roles_weapons_md(W, cats):
             if not L_:
                 continue
             out += ['**%s:** ' % title + '; '.join(
-                '%s (%s)' % (esc(e['label']), {0: fv(e['dps'], 0) + ' урон/с', 1: fv(e['disp'], 3) + '°', 2: climb_s(e['climb']) + '°',
+                '%s (%s)' % (esc(e['label']), {0: fv(e['dps'], 0) + ' урон/с', 1: fv(e['disp_s'], 3) + '°', 2: climb_s(e['climb_s']) + '°',
                                                3: fv(e['hp']['dmg'] * e['hp']['pellets'], 1), 4: fv(e['wt'], 2) + ' кг'}[
                     [x[0] for x in lists].index(title)]) for e in L_[:5]), '']
             for e in L_[:10]:
