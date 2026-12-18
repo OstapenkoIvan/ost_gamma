@@ -20,8 +20,8 @@ for n,f,a,h in R:
     for t,s in (('FMJ',f),('AP',a),('HP',h)):
         if not s: continue
         hit,ap,air,b=kv(s); print(f'| {n} | {t} | ×{hit:g}'+(f' ×{b} дробин' if b>1 else '')+f' | {ap*1000:g} |')
-print('\n## Таблица 2. Пробитие FMJ и AP по дистанции (вблизи → 250 м)\n| Калибр | Тип | '+' | '.join(f'{d} м' for d in D)+' |\n|---|---|'+'---|'*len(D))
+print('\n## Таблица 2. Пробитие FMJ и AP по дистанции (в скобках — сколько % осталось от пробития в упор)\n| Калибр | Тип | '+' | '.join(f'{d} м' for d in D)+' |\n|---|---|'+'---|'*len(D))
 for n,f,a,h in R:
     for t,s in (('FMJ',f),('AP',a)):
         if not s: continue
-        hit,ap,air,b=kv(s); print(f'| {n} | {t} | '+' | '.join(f'{ap*1000*fall(air,d):.0f}' for d in D)+' |')
+        hit,ap,air,b=kv(s); print(f'| {n} | {t} | '+' | '.join((f'{ap*1000*fall(air,d):.0f}'+('' if d==0 else f' ({fall(air,d)*100:.0f}%)')) for d in D)+' |')
