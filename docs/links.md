@@ -5,5 +5,6 @@
 - GAMMA ИИ: план реализации: https://claude.ai/artifact/Y8v3VMKSKP7MPLb5QiD3b1
 - GAMMA ИИ: разбор AlifePlus и AlifeTactics: https://claude.ai/artifact/5b2n46ihCYdTT5hZrso1c4
 - GAMMA ИИ: план изучения переменных и мод-зонд: https://claude.ai/artifact/QroxELpdpAQmRcayrdcZS8
+- Монолит и Грех: лор, устройство в GAMMA, механики из других игр (ночь 18–19.12): https://claude.ai/artifact/MygbJBo2EiDDPjLAYiJNGa — основная копия в `docs/knowledge/LORE_MONOLITH_SIN.md`
 
 Правило: результаты ночных/автономных разборов переносятся в эти документы только после одобрения Ивана.
