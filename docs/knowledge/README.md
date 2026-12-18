@@ -26,7 +26,11 @@
 | [NPC_ACCURACY.md](NPC_ACCURACY.md) | точность стрельбы NPC: формула движка, таблица разброса по секциям, откуда «то мажут, то хэдшот», рычаги |
 | [ENGINE_HOOKS.md](ENGINE_HOOKS.md) | точки входа в движок: 162 функции движка и 249 событий (кто слушает, как часто приходят), функции «на одного NPC», DLTX/DXML, подмены чужих функций, готовые каркасы (MCM, сохранения, таймеры) |
 | `../../research/ai_levers.md`, `../../research/ai_points.md` | рычаги ИИ и роли точек |
+| [LORE_MONOLITH_SIN.md](LORE_MONOLITH_SIN.md) | Монолит и Грех: лор по источникам, как устроены в GAMMA (Барьер, спавны, тип боя, урон, сюжетные флаги), механики из других игр и как их перенести |
+| `../../docs/gear/db/README.md` | **справочник снаряжения** из конфигов сборки: все стволы (база / сборка после прокачки / киты), патроны, 161 костюм, шлемы, броня NPC; шпаргалки по ролям `roles_outfits.md`, `roles_weapons.md`; генератор `tools/gear/gear_db.py` (18–19.12) |
+| `../../docs/gear/` | снаряжение Ивана и сравнения (`suits.md`, `helmets.md`, `weapons.md`, `ammo_armor.md`) |
 | `../../docs/mods/` | по файлу на каждый мод Ost |
+| `../../tools/scripts/pe_tool.py` | файлы частиц: прочитать эффект из particles.xr, проверить свой .pe так, как его читает движок |
 | `../../docs/concepts/` | подробные концепции модов (ИИ фракций, заметность врагов, базовый мод `ost-core.md`) |
 | `../../docs/links.md` | документы Claude Docs (требования, план, разборы) |
 
@@ -36,9 +40,11 @@
 | Тема | Ветка | Где находки |
 |---|---|---|
 | Разбор модов ИИ | `claude/project-thread-liw56a` | раздел 9 `research/mods_ai/MODS_AI.md` (xr_danger, Useful Idiots перекрывает is_danger) |
-| Заметность врагов и трассеры | `claude/project-thread-cgweqo` | запись 18.12 11:50 в `research/KNOWLEDGE.md` |
+| Заметность врагов и трассеры | `claude/project-thread-hibhbd` (продолжение cgweqo, ночь 18→19.12) | записи 18.12 11:50 и «ночь» в `research/KNOWLEDGE.md`, `docs/mods/enemy-tracers.md`, `docs/concepts/enemy-visibility.md` |
 | Баланс опыта | `claude/project-thread-tzcr2i` | `research/xp/xp_findings_1218.md` |
 
 Когда ветка попадает в `main`, строку из этой таблицы убрать, а шпаргалку перенести в таблицу «Проверенные знания».
 
 - `docs/gear/ammo_armor.md` — патроны и броня в игровых числах: пробитие, урон, шкала брони NPC и игрока.
+- `docs/gear/silencer.md` — бонусы глушителя (конфиг, движок, grok_bo, износ 3DSS) и что менять, чтобы их убрать.
+- `docs/gear/smg_close_combat.md` — ПП для ближнего боя: что дают разброс/подброс/темп/управляемость, сборки «Кипарис», «Фрезер», MP5SD6.
