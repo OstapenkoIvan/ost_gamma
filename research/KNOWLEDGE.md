@@ -203,3 +203,7 @@
 - Ost Perf v1.1 (Ost-Perf-v1.1.zip): set_ab(true|false|nil), ab_state(); статус «[A/B forced on/off]». Тесты 1552/0. Бэкап /tmp/ost_perf_v1.0.script. В игре Perf НИ РАЗУ не запускался.
 - Ost Muzzle Flash v1.2 (Ost-Muzzle-Flash-v1.2.zip): опция stats (def true, на картинку не влияет) -> ost_flash_debug.txt: строка на каждое новое оружие + раз в 30 с счётчики (NPC с хуком, выстрелы NPC/свои, частицы, свет, нет свободного света, пропуски: далеко/глушёный пистолет-снайперка/нет данных). debug по-прежнему меняет картинку (зелёный свет 1 м). Тесты 61/0. Бэкап /tmp/ost_flash_v1.1.script.
 - Репозиторий: github.com/OstapenkoIvan/ost_gamma подключён (push), клон /home/claude/ost_gamma, пустой. register_repo_root — после первого коммита.
+
+## 2026-12-18 13:2x: переезд в репозиторий
+- База перенесена в github.com/OstapenkoIvan/ost_gamma (ветка main, коммит 9670471). С этого момента репозиторий — единственный источник истины; копия /home/claude/audit в старом чате больше не обновляется.
+- Справочные данные: data/ref-data.tgz.part00..01 (sha256 в data/ref-data.sha256), разворачивает bootstrap.sh вместе со ссылками /home/claude/{audit/*,probe,flash,perf,prof,patch35,patch36,hud,slowmo,fb,pmfix,check,mcmsim,scripts,ivan_in} и /tmp/<tools/tmp/*>. На чистой машине bootstrap ещё не прогонялся — первый тред проекта = проверка.
