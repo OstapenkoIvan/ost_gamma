@@ -20,6 +20,9 @@
 | `../../research/KNOWLEDGE.md` | сборка и движок: окружение, колбэки, таймеры, производительность (по датам) |
 | `../../research/mods_ai/MODS_AI.md` | разбор модов ИИ: кто что перекрывает, очередь «НЕ РАЗОБРАНО» |
 | `../../research/xp/xp_findings_1218.md` | опыт NPC: источники опыта, оффлайн-бой, стартовые ранги по фракциям (черновик 18.12) |
+| `../../research/xp/npc_progression.md` | **прокачка и снаряжение NPC (19.12):** ранг в движке, что он меняет, источники опыта, оружие, броня, прицел и точность, рычаги для модов |
+| `../../research/xp/npc_gear_tables.md` | таблицы: 70 профилей появления (ранг, деньги, броня) и оружие, патроны, обвесы по 13 фракциям × 8 ступеней |
+| `../../research/xp/xp_model_out.md` | модель прокачки на 60 дней (Кордон, Свалка, Болота), считает `xp_model.py` |
 | `../../research/ai_levers.md`, `../../research/ai_points.md` | рычаги ИИ и роли точек |
 | `../../docs/mods/` | по файлу на каждый мод Ost |
 | `../../docs/concepts/` | подробные концепции модов (ИИ фракций, заметность врагов) |
@@ -32,7 +35,7 @@
 |---|---|---|
 | Разбор модов ИИ | `claude/project-thread-liw56a` | раздел 9 `research/mods_ai/MODS_AI.md` (xr_danger, Useful Idiots перекрывает is_danger) |
 | Заметность врагов и трассеры | `claude/project-thread-cgweqo` | запись 18.12 11:50 в `research/KNOWLEDGE.md` |
-| Баланс опыта | `claude/project-thread-tzcr2i` | `research/xp/xp_findings_1218.md` |
+| Баланс опыта, снаряжение NPC | `claude/project-thread-f58u2s` (PR №4, включает tzcr2i) | `research/xp/npc_progression.md`; зонд v1.4; инструменты `tools/scripts/ltxdb.py`, `npc_gear.py`, `mkwin.py` |
 
 Когда ветка попадает в `main`, строку из этой таблицы убрать, а шпаргалку перенести в таблицу «Проверенные знания».
 
