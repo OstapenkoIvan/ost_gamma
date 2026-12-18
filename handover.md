@@ -6,13 +6,13 @@
 | Мод | Версия | Что ждём от Ивана |
 |---|---|---|
 | Night Stealth Fix | v3.6 | ничего, работает |
-| AI Probe | v1.3 | файлы events / census после игры |
+| AI Probe | v1.3 → **поставить v1.4** (`src/probe/Ost-AI-Probe-v1.4.zip`) | ночной прогон: файлы events / census / **npc** (реестр по каждому NPC) |
 | Profiler | v1.2 | отчёты + `ost_profiler_ab.txt` (A/B с Perf) |
 | Perf | v1.1 | первый запуск в игре, только через A/B |
 | Muzzle Flash | v1.2 | `ost_flash_debug.txt` — срабатывает ли хук, сколько рисуется |
 | Target HUD, Slow-mo, Faction Balance, PM Laser Hotfix | см. docs/mods | — |
 
-Настройки MCM для теста: Profiler — «Замер включён» да, отчёт 5 мин, «A/B-тест Ost Perf» да; Perf — всё вкл.; Probe — Включено, Автозапись, Перепись Зоны; Muzzle Flash — «Статистика в файл» да, debug нет.
+Настройки MCM для теста: Profiler — «Замер включён» да, отчёт 5 мин, «A/B-тест Ost Perf» да; Perf — всё вкл.; Probe — Включено, Автозапись, Перепись Зоны, Реестр NPC (v1.4); Muzzle Flash — «Статистика в файл» да, debug нет.
 
 Сбор после игры (Иван, Konsole): `~/ost_pack.sh` — пакует `appdata/ost_*` + последний лог в `~/ost_pack_ДАТА.tgz` и переносит файлы в `~/ost_archive/ДАТА/`. Скрипт (если нет):
 ```

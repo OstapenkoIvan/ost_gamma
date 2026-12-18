@@ -179,7 +179,7 @@ stalker_ids = { action_take_cover = 20, action_look_out = 21, action_hold_positi
 TIPS = {}
 news_manager = { send_tip = function(a, m) TIPS[#TIPS + 1] = m end }
 game = { translate_string = function(s) return s end }
-MCM = { auto_rec = false, census_on = false }
+MCM = { auto_rec = false, census_on = false, npc_on = false } -- реестр NPC (v1.4) включается только в своём разделе
 ui_mcm = { get = function(k) return MCM[(k:gsub("ostprobe/", ""))] end, kb_mod_radio = "radio_h", get_mod_key = function(m) return MODKEY ~= false end }
 local OUT = os.getenv("PROBE_OUT") or "/tmp/ostprobe_test"
 os.execute("mkdir -p " .. OUT)
@@ -714,6 +714,220 @@ MCM.enable = false
 SendScriptCallback("actor_on_first_update")
 ok(not A.R().on, "auto: disabled mod does not record")
 MCM.auto_rec = false; MCM.rec_max_min = 10
+
+-- 22. реестр NPC (v1.4)
+function IsMonster(o, c)
+	if not c then c = o and o:clsid() end
+	return c == clsid.monster
+end
+level.get_time_factor = function() return 6 end
+SE_STATE = {}
+alife_storage_manager = { get_se_obj_state = function(se, create)
+	assert(not create, "probe must never create se state (it must not change saves)")
+	return SE_STATE[se.id]
+end }
+local function se_st(id, prof, comm, rank, online)
+	return setmetatable({ id = id, _rank = rank, _cls = clsid.stalker, online = online or false }, { __index = {
+		rank = function(self) return self._rank end, clsid = function(self) return self._cls end,
+		name = function(self) return prof .. tostring(self.id) end, section_name = function() return prof end,
+		community = function() return comm end } })
+end
+local function se_sq(id, fac, vtx, sec, members, leader)
+	local q = se_squad(id, fac, vtx, members)
+	local mt = getmetatable(q).__index
+	mt.section_name = function() return sec end
+	mt.commander_id = function() return leader end
+	return q
+end
+for k in pairs(OBJS) do OBJS[k] = nil end
+local n1, n2, n3 = se_st(1001, "sim_default_stalker_0", "stalker", 2000, true), se_st(1002, "sim_default_stalker_1", "stalker", 5500, true), se_st(1011, "sim_default_bandit_0", "bandit", 1500, false)
+OBJS[1001], OBJS[1002], OBJS[1011] = n1, n2, n3
+OBJS[1000] = se_sq(1000, "stalker", 1, "stalker_sim_squad_novice", { n1, n2 }, 1002)
+OBJS[1000].current_action, OBJS[1000].current_target_id = 1, 1500
+OBJS[1010] = se_sq(1010, "bandit", 2, "bandit_sim_squad_novice", { n3 }, 1011)
+OBJS[1010].current_action, OBJS[1010].assigned_target_id = 0, 1501
+OBJS[1020] = se_squad(1020, "monster_predatory_day", 2, { se_npc(1021, 5, 9) })
+OBJS[1500] = { id = 1500, name = function() return "esc_smart_terrain_5_7" end }
+OBJS[1501] = { id = 1501, name = function() return "gar_smart_terrain_3_5" end }
+ranks.get_se_obj_rank_name = function(se)
+	local r = se:rank()
+	if r < 4000 then return "novice" elseif r < 6000 then return "trainee" elseif r < 10000 then return "experienced" end
+	return "veteran"
+end
+-- онлайн-объекты для счёта боя
+local g1 = mk_npc(1001, "sim_default_stalker_01001", "stalker", "novice", 30)
+g1._enemy = monster
+local g2 = mk_npc(1002, "sim_default_stalker_11002", "stalker", "trainee", 31)
+g2._enemy = npc1
+db.storage[1001], db.storage[1002] = { object = g1 }, { object = g2 }
+SE_STATE[1002] = { killed_stalkers = 3, killed_monsters = 7, wounded_helped = 1 }
+os.remove(OUT .. "/ost_ai_probe_npc.csv")
+local function rows(ev_name)
+	local t = {}
+	for line in (slurp("ost_ai_probe_npc.csv") or ""):gmatch("[^\n]+") do
+		local c = {}
+		for v in (line .. ";"):gmatch("([^;]*);") do c[#c + 1] = v end
+		if not ev_name or c[4] == ev_name then t[#t + 1] = c end
+	end
+	return t
+end
+local function by_id(list, id) for _, c in ipairs(list) do if c[5] == tostring(id) then return c end end end
+local NCOL = select(2, A.NPC_HDR:gsub(";", "")) + 1
+ok(NCOL == 31, "roster header has 31 columns, got " .. NCOL)
+GSEC = 100000
+local subs_n = total_subs()
+MCM.enable = true; MCM.census_on = false; MCM.npc_on = true; MCM.npc_minutes = 30
+SendScriptCallback("mcm_option_change")
+ok(A.NP().on and A.CS().on, "roster on (census registry runs for it even when census rows are off)")
+ok(total_subs() == subs_n + 5, "roster uses the same 5 subscriptions, got " .. (total_subs() - subs_n))
+TR = TR + 6000
+SendScriptCallback("actor_on_update")
+local all = rows()
+ok(all[1] and table.concat(all[1], ";") == A.NPC_HDR, "roster header written first")
+local bad = 0
+for i = 1, #all do if #all[i] ~= NCOL then bad = bad + 1 end end
+ok(bad == 0, "every roster row has " .. NCOL .. " columns, bad " .. bad)
+local ses = rows("session")
+ok(#ses == 1 and ses[1][6] == "probe_1.4" and ses[1][28]:find("time_factor=6", 1, true) ~= nil, "session row with version and time factor")
+local seen = rows("seen")
+ok(#seen == 3, "first scan: 3 stalkers seen (mutants skipped), got " .. #seen)
+local c1, c2, c3 = by_id(seen, 1001), by_id(seen, 1002), by_id(seen, 1011)
+ok(c1 and c1[7] == "sim_default_stalker_0" and c1[8] == "stalker" and c1[9] == "l01_escape" and c1[10] == "1000" and c1[11] == "stalker_sim_squad_novice", "seen row: profile, faction, level, squad")
+ok(c1 and c1[12] == "0" and c2 and c2[12] == "1", "leader flag from squad commander")
+ok(c1 and c1[13] == "1" and c3 and c3[13] == "0", "online flag")
+ok(c1 and c1[14] == "2000" and c1[15] == "novice" and c1[16] == "2000", "rank, tier, first rank")
+ok(c1 and c1[18] == "1" and c1[19] == "1" and c1[20] == "1" and c1[21] == "0" and c1[22] == "0" and c1[23] == "1", "ticks: online, squad stays, fighting a mutant")
+ok(c2 and c2[22] == "1" and c2[23] == "0", "ticks: fighting a stalker")
+ok(c3 and c3[19] == "0" and c3[20] == "0" and c3[21] == "1", "offline bandit: squad moving")
+ok(c2 and c2[24] == "3" and c2[25] == "7" and c2[26] == "1" and c2[27] == "", "saved counters from se state; missing one is empty")
+ok(c1 and c1[24] == "" and c1[28] == "esc_smart_terrain_5_7" and c3[28] == "gar_smart_terrain_3_5", "no se state -> empty; smart name by action")
+-- до периода обхода ничего нового
+GSEC = GSEC + 600
+TR = TR + 6000
+SendScriptCallback("actor_on_update")
+ok(#rows() == #all, "no rows before the roster period")
+-- изменение ранга и смена локации
+n1._rank = 4100
+OBJS[1010].m_game_vertex_id = 1
+GSEC = GSEC + 1300
+TR = TR + 6000
+SendScriptCallback("actor_on_update")
+local rk = rows("rank")
+ok(#rk == 1 and rk[1][5] == "1001" and rk[1][14] == "4100" and rk[1][15] == "trainee" and rk[1][16] == "2000" and rk[1][18] == "2", "rank row: new rank and tier, first rank kept, ticks grow")
+ok(rk[1] and rk[1][17] == "0.53", "hours since first seen, got " .. tostring(rk[1] and rk[1][17]))
+local lv = rows("level")
+ok(#lv == 1 and lv[1][5] == "1011" and lv[1][9] == "l01_escape", "level row for the bandit")
+ok(#rows("state") == 0 and by_id(rows("rank"), 1002) == nil, "unchanged NPC writes nothing")
+-- новый NPC после первого обхода
+local n4 = se_st(1003, "sim_default_stalker_0", "stalker", 1200, false)
+OBJS[1003] = n4
+OBJS[1000]._m[3] = n4
+GSEC = GSEC + 1900
+TR = TR + 6000
+SendScriptCallback("actor_on_update")
+local nw = rows("new")
+ok(#nw == 1 and nw[1][5] == "1003" and nw[1][16] == "1200", "new NPC after the first scan")
+-- гибель: строка сразу после следующей проверки, убийца-сталкер
+local killer = se_st(2001, "sim_default_bandit_3", "bandit", 21000, true)
+SendScriptCallback("squad_on_npc_death", OBJS[1000], n1, killer)
+OBJS[1000]._m = { n2, n4 }
+TR = TR + 6000
+SendScriptCallback("actor_on_update")
+local dt = rows("death")
+ok(#dt == 1 and dt[1][5] == "1001" and dt[1][14] == "4100" and dt[1][29] == "sim_default_bandit_3" and dt[1][30] == "bandit" and dt[1][31] == "21000", "death row with killer section, faction, rank")
+ok(A.NP().recs[1001] == nil, "dead NPC removed from the roster")
+-- убийца-игрок, убийца-мутант, без убийцы; NPC, которого реестр ещё не видел
+local n5 = se_st(1004, "sim_default_stalker_2", "stalker", 9000, true)
+SendScriptCallback("squad_on_npc_death", OBJS[1000], n5, { id = 0, clsid = function() return clsid.actor end, rank = function() return 777 end })
+SendScriptCallback("squad_on_npc_death", OBJS[1000], n4, se_npc(3001, 5, 9))
+SendScriptCallback("squad_on_npc_death", OBJS[1010], n3, nil)
+SendScriptCallback("squad_on_npc_death", OBJS[1020], se_npc(1021, 5, 9), nil)
+OBJS[1000]._m = { n2 }
+OBJS[1010]._m = {}
+TR = TR + 6000
+SendScriptCallback("actor_on_update")
+dt = rows("death")
+ok(#dt == 4, "four stalker deaths, mutant death skipped, got " .. #dt)
+local d5, d4, d3 = by_id(dt, 1004), by_id(dt, 1003), by_id(dt, 1011)
+ok(d5 and d5[29] == "actor" and d5[30] == "actor" and d5[8] == "stalker" and d5[16] == "9000", "killed by the player; unseen NPC still gets a row")
+ok(d4 and d4[30] == "monster", "killed by a mutant")
+ok(d3 and d3[29] == "" and d3[30] == "", "no killer -> empty")
+-- пропал без события гибели
+OBJS[1000]._m = {}
+GSEC = GSEC + 1900
+TR = TR + 6000
+SendScriptCallback("actor_on_update")
+local gn = rows("gone")
+ok(#gn == 1 and gn[1][5] == "1002", "NPC removed without a death event -> gone row")
+-- суточная полная запись
+OBJS[1000]._m = { n2 }
+GSEC = GSEC + 1900
+TR = TR + 6000
+SendScriptCallback("actor_on_update")
+ok(#rows("new") == 2, "returned NPC is new again")
+GSEC = GSEC + 86400
+TR = TR + 6000
+SendScriptCallback("actor_on_update")
+local stt = rows("state")
+ok(#stt == 1 and stt[1][5] == "1002", "daily state row for an unchanged NPC")
+-- сломанный отряд и сломанный объект не роняют обход
+OBJS[1030] = se_squad(1030, "dolg", 1, nil)
+A.CS().squads[1030] = true
+OBJS[1040] = se_sq(1040, "army", 1, "army_sim_squad_novice", { { id = 1041 } }, 1041)
+A.CS().squads[1040] = true
+GSEC = GSEC + 1900
+TR = TR + 6000
+ok(pcall(function() SendScriptCallback("actor_on_update") end), "broken squad and broken member do not propagate errors")
+ok(A.NP().recs[1002] ~= nil and A.NP().recs[1041] == nil, "good NPC kept, broken member skipped")
+A.CS().squads[1030], A.CS().squads[1040] = nil, nil
+-- перепись вместе с реестром пишет свой файл как раньше
+os.remove(OUT .. "/ost_ai_probe_census.csv")
+MCM.census_on = true
+SendScriptCallback("mcm_option_change")
+ok(A.NP().on and #rows("session") == 1, "turning census on does not restart the roster")
+TR = TR + 6000
+SendScriptCallback("actor_on_update")
+GSEC = GSEC + 7300
+TR = TR + 6000
+SendScriptCallback("actor_on_update")
+ok((slurp("ost_ai_probe_census.csv") or ""):find("l01_escape;stalker;1;1;", 1, true) ~= nil, "census row written alongside the roster")
+-- выключение реестра: строки end, подписки переписи остаются
+MCM.npc_on = false
+SendScriptCallback("mcm_option_change")
+local en = rows("end")
+ok(not A.NP().on and A.CS().on and #en == 1 and en[1][5] == "1002", "roster off: end row for every living NPC, census keeps running")
+local nrows = #rows()
+GSEC = GSEC + 7300
+TR = TR + 6000
+SendScriptCallback("actor_on_update")
+ok(#rows() == nrows, "roster off: nothing more is written")
+-- конец сессии
+MCM.npc_on = true
+SendScriptCallback("mcm_option_change")
+TR = TR + 6000
+SendScriptCallback("actor_on_update")
+ok(#rows("session") == 2 and #rows("seen") == 4, "roster on again: new session row and a fresh first scan")
+SendScriptCallback("actor_on_net_destroy")
+ok(not A.NP().on and not A.CS().on and total_subs() == subs_n, "net destroy stops roster and census, subscriptions removed")
+ok(#rows("end") == 2, "net destroy writes end rows")
+bad = 0
+all = rows()
+for i = 1, #all do if #all[i] ~= NCOL then bad = bad + 1 end end
+ok(bad == 0, "all roster rows have " .. NCOL .. " columns at the end, bad " .. bad)
+-- запись не удалась: файл не открывается
+local io_open = io.open
+io.open = function(pth, mode) if tostring(pth):find("ost_ai_probe_npc", 1, true) then return nil end return io_open(pth, mode) end
+MCM.census_on = false
+SendScriptCallback("actor_on_first_update")
+TR = TR + 6000
+ok(pcall(function() SendScriptCallback("actor_on_update") end) and #A.NP().buf == 0, "unwritable roster file: no error, buffer dropped")
+io.open = io_open
+SendScriptCallback("actor_on_net_destroy")
+-- выключенный мод
+MCM.enable = false
+SendScriptCallback("actor_on_first_update")
+ok(not A.NP().on and not A.CS().on and total_subs() == subs_n, "disabled mod: roster stays off, no subscriptions")
+MCM.npc_on = false
 
 print(string.format("checks passed: %d, failed: %d", PASS, FAIL))
 RESULT_FAIL = FAIL
