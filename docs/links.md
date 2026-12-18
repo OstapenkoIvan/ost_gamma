@@ -7,5 +7,6 @@
 - GAMMA ИИ: план изучения переменных и мод-зонд: https://claude.ai/artifact/QroxELpdpAQmRcayrdcZS8
 - Монолит и Грех: лор, устройство в GAMMA, механики из других игр (ночь 18–19.12): https://claude.ai/artifact/MygbJBo2EiDDPjLAYiJNGa — основная копия в `docs/knowledge/LORE_MONOLITH_SIN.md`
 - Заметность врагов и трассеры — ночной отчёт 18→19.12: https://claude.ai/artifact/Sv3rdoJzuRkeN4L4LJsxvS — основная копия в `docs/mods/enemy-tracers.md` и `research/KNOWLEDGE.md`
+- Ночной разбор ИИ и симуляции (19.12): Армейские склады и «Барьер», выбор цели отрядов, тип боя Монолита, точность NPC, точки входа в движок, черновик Ost Core: https://claude.ai/artifact/8SZENYEzFtUgTpN51TyY6t — основная копия в `docs/knowledge/` (SIMULATION, ARMY_WAREHOUSES, COMBAT_TYPES, NPC_ACCURACY, ENGINE_HOOKS) и `docs/concepts/ost-core.md`
 
 Правило: результаты ночных/автономных разборов переносятся в эти документы только после одобрения Ивана.
