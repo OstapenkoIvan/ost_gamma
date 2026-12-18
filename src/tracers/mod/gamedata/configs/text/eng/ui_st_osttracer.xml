@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_osttracer">
+		<text>Ost - Enemy Tracers</text>
+	</string>
+	<string id="ui_mcm_osttracer_title">
+		<text>Ost - Enemy Tracers</text>
+	</string>
+	<string id="ui_mcm_osttracer_enable">
+		<text>Enable</text>
+	</string>
+	<string id="ui_mcm_osttracer_enable_desc">
+		<text>Draws a glowing streak for NPC bullets flying toward you, so you can see where shots come from. Engine tracers are left alone.</text>
+	</string>
+	<string id="ui_mcm_osttracer_mode">
+		<text>Which bullets</text>
+	</string>
+	<string id="ui_mcm_osttracer_mode_desc">
+		<text>'Toward me' - only bullets passing near you (radius below). 'All' - all NPC bullets within range.</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_mode1">
+		<text>Toward me</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_mode2">
+		<text>All</text>
+	</string>
+	<string id="ui_mcm_osttracer_enemies">
+		<text>Enemies only</text>
+	</string>
+	<string id="ui_mcm_osttracer_enemies_desc">
+		<text>Only bullets from stalkers hostile to you. Unchecked - other fights too.</text>
+	</string>
+	<string id="ui_mcm_osttracer_miss_radius">
+		<text>'Toward me' radius, m</text>
+	</string>
+	<string id="ui_mcm_osttracer_miss_radius_desc">
+		<text>A bullet counts as flying at you if it passes the camera within this distance.</text>
+	</string>
+	<string id="ui_mcm_osttracer_min_dist">
+		<text>Not closer than, m</text>
+	</string>
+	<string id="ui_mcm_osttracer_min_dist_desc">
+		<text>Shooter closer than this - no streak: up close you can see who shoots.</text>
+	</string>
+	<string id="ui_mcm_osttracer_max_dist">
+		<text>Not farther than, m</text>
+	</string>
+	<string id="ui_mcm_osttracer_max_dist_desc">
+		<text>Shooter farther than this - no streak.</text>
+	</string>
+	<string id="ui_mcm_osttracer_preset">
+		<text>Visibility</text>
+	</string>
+	<string id="ui_mcm_osttracer_preset_desc">
+		<text>Streak width, length and brightness. Width grows with distance so it doesn't vanish far away.</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_p1">
+		<text>Weak</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_p2">
+		<text>Medium</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_p3">
+		<text>Strong</text>
+	</string>
+	<string id="ui_mcm_osttracer_speed">
+		<text>Streak speed</text>
+	</string>
+	<string id="ui_mcm_osttracer_speed_desc">
+		<text>'Bullet speed' - flies with the bullet. 'Slowed' - half speed, visible longer, but lags behind the real bullet.</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_sp1">
+		<text>Bullet speed</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_sp2">
+		<text>Slowed</text>
+	</string>
+	<string id="ui_mcm_osttracer_silenced">
+		<text>Suppressed</text>
+	</string>
+	<string id="ui_mcm_osttracer_silenced_desc">
+		<text>Suppressed shooter: no streak or a weak one.</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_sil0">
+		<text>Don't draw</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_sil1">
+		<text>Weak streak</text>
+	</string>
+	<string id="ui_mcm_osttracer_tracer_ammo">
+		<text>Tracer ammo only</text>
+	</string>
+	<string id="ui_mcm_osttracer_tracer_ammo_desc">
+		<text>Draw only for ammo that has a tracer in the game.</text>
+	</string>
+	<string id="ui_mcm_osttracer_nth">
+		<text>Every Nth bullet</text>
+	</string>
+	<string id="ui_mcm_osttracer_nth_desc">
+		<text>Draw only every Nth bullet of one shooter. 1 - all bullets.</text>
+	</string>
+	<string id="ui_mcm_osttracer_engine_off">
+		<text>Disable engine tracers</text>
+	</string>
+	<string id="ui_mcm_osttracer_engine_off_desc">
+		<text>Turns off regular game tracers (g_use_tracers) - yours and everyone's. Restored when the mod is disabled.</text>
+	</string>
+	<string id="ui_mcm_osttracer_marker">
+		<text>Dot over shooter</text>
+	</string>
+	<string id="ui_mcm_osttracer_marker_desc">
+		<text>White dot over the shooter's head for a few seconds. Needs Catspaw HUD marks library (part of GAMMA).</text>
+	</string>
+	<string id="ui_mcm_osttracer_marker_time">
+		<text>Dot time, s</text>
+	</string>
+	<string id="ui_mcm_osttracer_marker_time_desc">
+		<text>How long the dot stays after the last shot.</text>
+	</string>
+	<string id="ui_mcm_osttracer_stats">
+		<text>Statistics</text>
+	</string>
+	<string id="ui_mcm_osttracer_stats_desc">
+		<text>Every 5 minutes and on save writes to appdata/ost_tracers_stats.txt how many bullets were drawn, why others were skipped, and handler time.</text>
+	</string>
+	<string id="ui_mcm_osttracer_debug">
+		<text>Debug</text>
+	</string>
+	<string id="ui_mcm_osttracer_debug_desc">
+		<text>Streak on every bullet, yours included, no filters. To see how it looks.</text>
+	</string>
+</string_table>

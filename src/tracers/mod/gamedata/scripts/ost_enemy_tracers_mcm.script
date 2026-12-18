@@ -1,0 +1,476 @@
+--[[
+	Ost — Трассеры врагов v0.1 (18.12.2026, не проверено в игре)
+
+	Зачем: враг выдаёт себя выстрелом. Движок рисует трассеры одинаково для всех (и свои, и чужие),
+	длиной не больше 1.5 м и толщиной 6.5 см — издалека их не видно. Этот мод рисует СВОЮ черту
+	только для пуль NPC, которые летят в вашу сторону, частицей движка: летит и гаснет сама,
+	скрипт её не двигает.
+
+	Как устроено:
+	- подписка на bullet_on_init (модовые экзе: Level_Bullet_Manager.cpp AddBullet → _G.CBulletOnInit →
+	  callbacks_gameobject.script → SendScriptCallback): на каждую пулю приходит таблица
+	  position, direction, speed, section, weapon_id, parent_id;
+	- фильтр: стрелял не игрок; пуля летит к игроку и пройдёт от его головы не дальше заданного радиуса;
+	  стрелок не ближе и не дальше заданных расстояний; по желанию — только враги, без глушителя;
+	- черта — свой эффект частиц gamedata/particles/ost/tr_<пресет>_<класс>_<корзина>[s].pe
+	  (движок модовых экзе читает такие файлы при старте, PSLibrary.cpp CPSLibrary::Load);
+	  скрипт только ставит эффект в точку вылета пули и задаёт скорость (move_to + play);
+	- белая точка над стрелком — через библиотеку Catspaw (utils_catspaw_hudmarks, есть в GAMMA,
+	  моды 330/452), только если библиотека и текстура точки есть;
+	- статистика в appdata/ost_tracers_stats.txt раз в ~5 минут (по пулям) и при сохранении.
+
+	Выключение в MCM снимает все подписки, гасит эффекты и возвращает трассеры движка, если мод их выключал.
+	В сохранение ничего не пишет.
+]]
+
+local MCM_ID = "osttracer"
+
+local DEF = {
+	enable      = true,
+	mode        = 1,      -- 1 = только пули в мою сторону, 2 = все пули NPC в пределах дальности
+	enemies     = true,   -- только от врагов игрока
+	miss_radius = 8,      -- пуля пройдёт от головы не дальше, м (режим 1)
+	min_dist    = 20,     -- стрелок ближе — не рисовать, м
+	max_dist    = 300,    -- стрелок дальше — не рисовать, м
+	preset      = 2,      -- заметность 1/2/3
+	speed       = 1,      -- 1 = как у пули, 2 = замедленная ×0.5
+	silenced    = 0,      -- 0 = с глушителем не рисовать, 1 = рисовать слабым пресетом
+	tracer_ammo = false,  -- только патроны с трассером в конфиге (tracer = on)
+	nth         = 1,      -- рисовать каждую N-ю пулю одного стрелка
+	engine_off  = false,  -- выключить трассеры движка (g_use_tracers off) — и свои, и чужие
+	marker      = true,   -- белая точка над стрелком
+	marker_time = 3,      -- секунд
+	stats       = true,
+	debug       = false,  -- рисовать черту для всех пуль, включая свои, без фильтров направления
+}
+local C = {}
+for k, v in pairs(DEF) do C[k] = v end
+
+local function load_cfg()
+	for k, v in pairs(DEF) do
+		local x
+		if ui_mcm and ui_mcm.get then x = ui_mcm.get(MCM_ID .. "/" .. k) end
+		if x == nil then x = v end
+		C[k] = x
+	end
+	C.mode = tonumber(C.mode) or 1
+	C.preset = math.floor(tonumber(C.preset) or 2)
+	if C.preset < 1 or C.preset > 3 then C.preset = 2 end
+	C.speed = tonumber(C.speed) or 1
+	C.silenced = tonumber(C.silenced) or 0
+	C.nth = math.max(1, math.floor(tonumber(C.nth) or 1))
+	C.miss_radius = tonumber(C.miss_radius) or 8
+	C.min_dist = tonumber(C.min_dist) or 20
+	C.max_dist = tonumber(C.max_dist) or 300
+	C.marker_time = tonumber(C.marker_time) or 3
+end
+
+local sqrt, floor, max, min = math.sqrt, math.floor, math.max, math.min
+local pcall, type, tostring, pairs = pcall, type, tostring, pairs
+
+-------------------------------------------------------------------------------
+-- Классы патронов (секция патрона -> p/r/h/g или false). Совпадает с CLASSES в src/tracers/gen_pe.py
+-------------------------------------------------------------------------------
+local CLASS_PREFIX = {
+	{ "ammo_12x70", "g" }, { "ammo_12x76", "g" }, { "ammo_20x70", "g" }, { "ammo_23x75", "g" }, { "ammo_23_eco", "g" },
+	{ "ammo_7.62x54", "h" }, { "ammo_7.62x51", "h" }, { "ammo_338", "h" }, { "ammo_50_bmg", "h" },
+	{ "ammo_12.7x55", "h" }, { "ammo_12.7x108", "h" }, { "ammo_magnum_300", "h" }, { "ammo_pkm_100", "h" },
+	{ "ammo_9x18", "p" }, { "ammo_9x19", "p" }, { "ammo_9x21", "p" }, { "ammo_11.43x23", "p" }, { "ammo_7.62x25", "p" },
+	{ "ammo_4.6x30", "p" }, { "ammo_5.7x28", "p" }, { "ammo_357", "p" }, { "ammo_9x39", "p" },
+	{ "ammo_5.45x39", "r" }, { "ammo_5.56x45", "r" }, { "ammo_7.62x39", "r" }, { "ammo_7.92x33", "r" },
+}
+local class_cache = {}   -- секция -> "p"/"r"/"h"/"g" или false
+local tracer_cache = {}  -- секция -> true/false (tracer = on в конфиге патрона)
+
+local function ammo_class(sec)
+	if not sec then return false end
+	local v = class_cache[sec]
+	if v ~= nil then return v end
+	v = false
+	for i = 1, #CLASS_PREFIX do
+		local p = CLASS_PREFIX[i]
+		if sec:sub(1, #p[1]) == p[1] then v = p[2]; break end
+	end
+	class_cache[sec] = v
+	return v
+end
+
+local function ammo_tracer(sec)
+	local v = tracer_cache[sec]
+	if v ~= nil then return v end
+	v = ini_sys and ini_sys.r_bool_ex and ini_sys:r_bool_ex(sec, "tracer", false) and true or false
+	tracer_cache[sec] = v
+	return v
+end
+
+-- корзины по дистанции до стрелка (совпадают с BUCKETS в gen_pe.py)
+local BUCKETS = { 15, 35, 60, 100, 150, 220, 320 }
+local NB = #BUCKETS - 1
+local function bucket(d)
+	for i = NB, 1, -1 do
+		if d >= BUCKETS[i] then return i - 1 end
+	end
+	return 0
+end
+
+local function pe_name(preset, cls, b, slow)
+	return "ost\\tr_" .. preset .. "_" .. cls .. "_" .. b .. (slow and "s" or "")
+end
+
+-------------------------------------------------------------------------------
+-- Пулы частиц (по имени эффекта). Объект занят, пока играет (~0.6 с).
+-------------------------------------------------------------------------------
+local POOL_N = 6
+local pools = {}       -- имя -> { i = n, [1..N] = particles_object }
+local active_cap = 24  -- не больше стольких черт одновременно
+local live = {}        -- список { p = obj, t = time_global() } для учёта одновременных
+local live_n = 0
+
+local function take_particle(name)
+	local pool = pools[name]
+	if not pool then pool = { i = 0 }; pools[name] = pool end
+	for i = 1, POOL_N do
+		local p = pool[i]
+		if not p then
+			p = particles_object(name)
+			pool[i] = p
+			return p
+		end
+		if not p:playing() then return p end
+	end
+	-- все заняты: забираем следующий по кругу
+	local i = pool.i % POOL_N + 1
+	pool.i = i
+	local p = pool[i]
+	p:stop()
+	return p
+end
+
+local function stop_all_particles()
+	for _, pool in pairs(pools) do
+		for i = 1, POOL_N do
+			local p = pool[i]
+			if p and p:playing() then p:stop() end
+		end
+	end
+	pools = {}
+end
+
+local function count_playing()
+	local n = 0
+	for _, pool in pairs(pools) do
+		for i = 1, POOL_N do
+			local p = pool[i]
+			if p and p:playing() then n = n + 1 end
+		end
+	end
+	return n
+end
+
+-------------------------------------------------------------------------------
+-- Статистика
+-------------------------------------------------------------------------------
+local ST = {}
+local function st_reset()
+	ST = { npc = 0, drawn = 0, own = 0, no_class = 0, no_tracer_ammo = 0, away = 0, near = 0, far = 0, wide = 0,
+		not_enemy = 0, silenced = 0, nth = 0, cap = 0, dup = 0, marks = 0, max_live = 0, t_us = 0, t_n = 0, errors = 0 }
+end
+st_reset()
+local st_next = 0
+local timer
+local function st_file(line)
+	local f = io.open(getFS():update_path("$app_data_root$", "ost_tracers_stats.txt"), "a")
+	if f then f:write(line, "\n"); f:close() end
+end
+local function st_flush(force)
+	if not C.stats then return end
+	local now = time_continual and time_continual() or 0
+	if not force and now < st_next then return end
+	st_next = now + 300000
+	local gt = game and game.get_game_time and game.get_game_time():timeToString(game.CTime.TimeToMinutes) or "?"
+	local avg = ST.t_n > 0 and (ST.t_us / ST.t_n) or 0
+	st_file(string.format("[%s] NPC bullets %d (own %d) | drawn %d, max at once %d, markers %d | skipped: away %d, wide %d, near %d, far %d, not enemy %d, silenced %d, nth %d, no class %d, no tracer ammo %d, shotgun dup %d, cap %d | errors %d | handler avg %.1f us over %d calls",
+		gt, ST.npc, ST.own, ST.drawn, ST.max_live, ST.marks, ST.away, ST.wide, ST.near, ST.far, ST.not_enemy, ST.silenced, ST.nth,
+		ST.no_class, ST.no_tracer_ammo, ST.dup, ST.cap, ST.errors, avg, ST.t_n))
+end
+
+-------------------------------------------------------------------------------
+-- Точка над стрелком (Catspaw HUD marks). Создаётся не внутри колбэка пули, а на следующем кадре.
+-------------------------------------------------------------------------------
+local MARK_TEX = "ui_catsy_marker_intdot"
+local mark_queue = {}     -- id стрелка -> true
+local mark_pending = false
+local marks_ok = nil      -- nil = не проверено, true/false
+
+local function marks_available()
+	if marks_ok ~= nil then return marks_ok end
+	marks_ok = (type(utils_catspaw_hudmarks) == "table" and type(utils_catspaw_hudmarks.get_hud_mark_manager) == "function"
+		and type(ui_hud_dotmarks) == "table") and true or false
+	if not marks_ok then printf("! [Ost Tracers] HUD marks library not found, shooter marker disabled") end
+	return marks_ok
+end
+
+local MARK_ADJ
+local function place_marks()
+	UnregisterScriptCallback("actor_on_update", place_marks)
+	mark_pending = false
+	if not (C.enable and C.marker and marks_available()) then mark_queue = {}; return end
+	local ok, err = pcall(function()
+		local hmm = utils_catspaw_hudmarks.get_hud_mark_manager()
+		local exp = time_global() + C.marker_time * 1000
+		if not MARK_ADJ then MARK_ADJ = vector():set(0, 0.35, 0) end
+		for id in pairs(mark_queue) do
+			local mid = "ost_tracer_" .. id
+			local m = hmm:GetMarker(mid)
+			if m then
+				m.expire_time = exp
+			elseif level.object_by_id(id) then
+				hmm:AddMarker({
+					id = id, mark_id = mid, texture = MARK_TEX,
+					width = 6, height = 6, skip_scale_by_dist = true,
+					bone = "bip01_head", pos_adjust = MARK_ADJ,
+					expire_time = exp,
+					los_check_int = 300, los_check_range = 600,
+				})
+				ST.marks = ST.marks + 1
+			end
+		end
+	end)
+	mark_queue = {}
+	if not ok then
+		ST.errors = ST.errors + 1
+		marks_ok = false
+		printf("! [Ost Tracers] marker error, markers off until reload: %s", tostring(err))
+	end
+end
+
+local function queue_mark(id)
+	mark_queue[id] = true
+	if not mark_pending then
+		mark_pending = true
+		RegisterScriptCallback("actor_on_update", place_marks)
+	end
+end
+
+local function clear_marks()
+	if mark_pending then UnregisterScriptCallback("actor_on_update", place_marks) end
+	mark_pending = false
+	mark_queue = {}
+end
+
+-------------------------------------------------------------------------------
+-- Пуля
+-------------------------------------------------------------------------------
+local AID = nil
+local shot_count = {}    -- id стрелка -> счётчик (для «каждая N-я»)
+local last_pellet = {}   -- id оружия -> time_global() последней дробины
+local VEL
+
+local function on_bullet(b)
+	local pid = b.parent_id
+	if pid == AID and not C.debug then ST.own = ST.own + 1; return end
+	if pid ~= AID then ST.npc = ST.npc + 1 end
+
+	local sec = b.section
+	local cls = ammo_class(sec)
+	if not cls then ST.no_class = ST.no_class + 1; return end
+	if C.tracer_ammo and not ammo_tracer(sec) then ST.no_tracer_ammo = ST.no_tracer_ammo + 1; return end
+
+	local now = time_global()
+	local wid = b.weapon_id
+	if cls == "g" then
+		local lp = last_pellet[wid]
+		if lp and now - lp < 40 then ST.dup = ST.dup + 1; return end
+		last_pellet[wid] = now
+	end
+
+	local pos, dir = b.position, b.direction
+	local cam = device().cam_pos
+	local wx, wy, wz = cam.x - pos.x, cam.y - pos.y, cam.z - pos.z
+	local d2 = wx * wx + wy * wy + wz * wz
+	local dist = sqrt(d2)
+	local t = wx * dir.x + wy * dir.y + wz * dir.z    -- проекция «стрелок→я» на направление пули
+	if not C.debug then
+		if C.mode == 1 then
+			if t <= 0 then ST.away = ST.away + 1; return end
+			local miss2 = d2 - t * t
+			local r = C.miss_radius
+			if miss2 > r * r then ST.wide = ST.wide + 1; return end
+		end
+		if dist < C.min_dist then ST.near = ST.near + 1; return end
+		if dist > C.max_dist then ST.far = ST.far + 1; return end
+	end
+
+	local shooter = pid and level.object_by_id(pid)
+	if C.enemies and not C.debug then
+		if not (shooter and IsStalker(shooter) and db.actor and shooter:relation(db.actor) == game_object.enemy) then
+			ST.not_enemy = ST.not_enemy + 1; return
+		end
+	end
+
+	local preset = C.preset
+	local wpn = wid and level.object_by_id(wid)
+	local sil = wpn and wpn.weapon_is_silencer and wpn:weapon_is_silencer() == true
+	if sil then
+		if C.silenced == 0 then ST.silenced = ST.silenced + 1; return end
+		preset = 1
+	end
+
+	if C.nth > 1 then
+		local n = (shot_count[pid] or 0) + 1
+		shot_count[pid] = n
+		if n % C.nth ~= 1 then ST.nth = ST.nth + 1; return end
+	end
+
+	if live_n >= active_cap then
+		live_n = count_playing()
+		if live_n >= active_cap then ST.cap = ST.cap + 1; return end
+	end
+
+	local slow = C.speed == 2
+	local name = pe_name(preset, cls, bucket(dist), slow)
+	local p = take_particle(name)
+	local sp = (b.speed or 800) * (slow and 0.5 or 1)
+	if not VEL then VEL = vector() end
+	VEL:set(dir.x * sp, dir.y * sp, dir.z * sp)
+	p:move_to(pos, VEL)
+	p:play(false)
+	ST.drawn = ST.drawn + 1
+	live_n = live_n + 1
+	if live_n > ST.max_live then ST.max_live = live_n end
+
+	if C.marker and shooter and pid ~= AID then queue_mark(pid) end
+end
+
+local broken = false
+local function bullet_on_init(b)
+	if broken or not C.enable or not b then return end
+	local tm = C.stats and timer
+	if tm then tm:start() end
+	local ok, err = pcall(on_bullet, b)
+	if tm then
+		tm:stop()
+		ST.t_us = ST.t_us + tm:time(); ST.t_n = ST.t_n + 1
+		timer = profile_timer()   -- float внутри теряет точность при накоплении — новый на каждый вызов
+	end
+	if not ok then
+		broken = true
+		ST.errors = ST.errors + 1
+		printf("! [Ost Tracers] error, mod disabled until reload: %s", tostring(err))
+	end
+	if live_n > 0 and ST.t_n % 64 == 0 then live_n = count_playing() end
+	st_flush(false)
+end
+
+-------------------------------------------------------------------------------
+-- Трассеры движка (g_use_tracers): выключаем только по галке и возвращаем как было
+-------------------------------------------------------------------------------
+local engine_changed = false
+local function engine_tracers_apply()
+	local want_off = C.enable and C.engine_off
+	if want_off and not engine_changed then
+		local con = get_console and get_console()
+		if con and con.get_bool and con:get_bool("g_use_tracers") then
+			exec_console_cmd("g_use_tracers off")
+			engine_changed = true
+		end
+	elseif not want_off and engine_changed then
+		exec_console_cmd("g_use_tracers on")
+		engine_changed = false
+	end
+end
+
+-------------------------------------------------------------------------------
+-- Управление
+-------------------------------------------------------------------------------
+local subscribed = false
+local function subscribe(on)
+	if on and not subscribed then
+		RegisterScriptCallback("bullet_on_init", bullet_on_init)
+		RegisterScriptCallback("save_state", on_save)
+		subscribed = true
+	elseif not on and subscribed then
+		UnregisterScriptCallback("bullet_on_init", bullet_on_init)
+		UnregisterScriptCallback("save_state", on_save)
+		subscribed = false
+	end
+end
+
+function on_save()
+	st_flush(true)
+end
+
+local function apply_cfg()
+	load_cfg()
+	AID = db.actor and db.actor:id() or AID
+	if C.stats and not timer and profile_timer then timer = profile_timer() end
+	if C.enable and not broken then
+		subscribe(true)
+	else
+		subscribe(false)
+		stop_all_particles()
+		clear_marks()
+		live_n = 0
+	end
+	if not C.marker then clear_marks() end
+	engine_tracers_apply()
+end
+
+local function on_first_update()
+	apply_cfg()
+	if C.stats then st_file(string.format("[start] Ost Tracers v0.1 | mode %d preset %d speed %d enemies %s radius %g dist %g-%g silenced %d nth %d engine_off %s marker %s",
+		C.mode, C.preset, C.speed, tostring(C.enemies), C.miss_radius, C.min_dist, C.max_dist, C.silenced, C.nth, tostring(C.engine_off), tostring(C.marker))) end
+end
+
+local function on_net_destroy()
+	st_flush(true)
+	subscribe(false)
+	stop_all_particles()
+	clear_marks()
+	shot_count, last_pellet = {}, {}
+	live_n = 0
+	if engine_changed then exec_console_cmd("g_use_tracers on"); engine_changed = false end
+end
+
+function on_mcm_load()
+	return { id = MCM_ID, sh = true, gr = {
+		{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_osttracer_title", size = {512,50}, spacing = 20 },
+		{ id = "enable", type = "check", val = 1, def = true },
+		{ id = "mode", type = "list", val = 2, def = 1, content = { {1, "osttracer_mode1"}, {2, "osttracer_mode2"} } },
+		{ id = "enemies", type = "check", val = 1, def = true },
+		{ id = "miss_radius", type = "track", val = 2, min = 2, max = 20, step = 1, def = 8 },
+		{ id = "min_dist", type = "track", val = 2, min = 5, max = 60, step = 5, def = 20 },
+		{ id = "max_dist", type = "track", val = 2, min = 100, max = 400, step = 25, def = 300 },
+		{ id = "div1", type = "line" },
+		{ id = "preset", type = "list", val = 2, def = 2, content = { {1, "osttracer_p1"}, {2, "osttracer_p2"}, {3, "osttracer_p3"} } },
+		{ id = "speed", type = "list", val = 2, def = 1, content = { {1, "osttracer_sp1"}, {2, "osttracer_sp2"} } },
+		{ id = "silenced", type = "list", val = 2, def = 0, content = { {0, "osttracer_sil0"}, {1, "osttracer_sil1"} } },
+		{ id = "tracer_ammo", type = "check", val = 1, def = false },
+		{ id = "nth", type = "track", val = 2, min = 1, max = 5, step = 1, def = 1 },
+		{ id = "engine_off", type = "check", val = 1, def = false },
+		{ id = "div2", type = "line" },
+		{ id = "marker", type = "check", val = 1, def = true },
+		{ id = "marker_time", type = "track", val = 2, min = 1, max = 8, step = 1, def = 3 },
+		{ id = "div3", type = "line" },
+		{ id = "stats", type = "check", val = 1, def = true },
+		{ id = "debug", type = "check", val = 1, def = false },
+	}}
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", on_first_update)
+	RegisterScriptCallback("actor_on_net_destroy", on_net_destroy)
+	RegisterScriptCallback("on_option_change", apply_cfg)
+	RegisterScriptCallback("mcm_option_change", apply_cfg)
+end
+
+-- для тестов
+function _test_api()
+	return {
+		C = C, apply_cfg = apply_cfg, bullet_on_init = bullet_on_init, on_net_destroy = on_net_destroy,
+		place_marks = place_marks, ammo_class = ammo_class, bucket = bucket, pe_name = pe_name,
+		state = function() return { pools = pools, ST = ST, broken = broken, subscribed = subscribed, engine_changed = engine_changed,
+			mark_pending = mark_pending, live_n = live_n } end,
+		BUCKETS = BUCKETS, POOL_N = POOL_N,
+	}
+end

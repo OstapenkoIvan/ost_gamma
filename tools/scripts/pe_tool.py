@@ -13,9 +13,9 @@ std::map<std::string> (по алфавиту, с учётом регистра),
   pe_tool.py schema <ParticleEffectActions.cpp>          — схема полей всех действий (из исходника)
   pe_tool.py list <particles.xr> [фильтр]               — эффекты: имя, флаги, шейдер, текстура
   pe_tool.py dump <particles.xr> <имя> <ParticleEffectActions.cpp>  — эффект в виде .pe (если есть EDATA)
-  pe_tool.py check <file.pe> <ParticleEffectActions.cpp> — проверить .pe так, как его читает движок
+  pe_tool.py check <file.pe> <ParticleEffectActions.cpp|pe_schema.json> — проверить .pe так, как его читает движок
 """
-import re, struct, sys
+import json, re, struct, sys
 
 ACTION_ENUM = [  # xrParticles/psystem.h:170-233 (порядок = числовой id)
     "PAAvoidID", "PABounceID", "PACallActionListID_obsolette", "PACopyVertexBID", "PADampingID",
@@ -39,6 +39,8 @@ FLAGS = {  # ParticleEffectDef.h:58-76
 
 
 def schema(cpp_path):
+    if cpp_path.endswith(".json"):   # сохранённая схема (tools/scripts/pe_schema.json), когда исходников движка нет
+        return json.load(open(cpp_path, encoding="utf-8"))["actions"]
     """Класс -> {'float': [...], 'vector': [...], 'domain': [...], 'bool': [...], 'int': [...]} в порядке std::map."""
     src = open(cpp_path, encoding="utf-8", errors="replace").read()
     out = {}
