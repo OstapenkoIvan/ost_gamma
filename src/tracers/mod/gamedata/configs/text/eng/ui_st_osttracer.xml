@@ -117,6 +117,24 @@
 	<string id="ui_mcm_osttracer_engine_off_desc">
 		<text>Turns off regular game tracers (g_use_tracers) - yours and everyone's. Restored when the mod is disabled.</text>
 	</string>
+	<string id="ui_mcm_osttracer_snd">
+		<text>Near-miss sound</text>
+	</string>
+	<string id="ui_mcm_osttracer_snd_desc">
+		<text>A whine when an NPC bullet passes near you. The game whines only when a bullet touches you and 'misses'. Uses the game's own sounds. Silent if a wall stopped the bullet.</text>
+	</string>
+	<string id="ui_mcm_osttracer_snd_radius">
+		<text>Whine radius, m</text>
+	</string>
+	<string id="ui_mcm_osttracer_snd_radius_desc">
+		<text>Whine if the bullet passes your head within this distance.</text>
+	</string>
+	<string id="ui_mcm_osttracer_snd_vol">
+		<text>Whine volume</text>
+	</string>
+	<string id="ui_mcm_osttracer_snd_vol_desc">
+		<text>1 - same as the game sound.</text>
+	</string>
 	<string id="ui_mcm_osttracer_marker">
 		<text>Dot over shooter</text>
 	</string>

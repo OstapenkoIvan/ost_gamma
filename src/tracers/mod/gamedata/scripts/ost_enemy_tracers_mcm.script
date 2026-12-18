@@ -15,7 +15,8 @@
 	- черта — свой эффект частиц gamedata/particles/ost/tr_<пресет>_<класс>_<корзина>[s][n].pe
 	  (движок модовых экзе читает такие файлы при старте, PSLibrary.cpp CPSLibrary::Load);
 	  скрипт только ставит эффект в точку вылета пули и задаёт скорость (move_to + play);
-	- белая точка над стрелком — через библиотеку Catspaw (utils_catspaw_hudmarks, есть в GAMMA,
+	- по желанию — звук пролёта пули рядом (звуки свиста движка), с проверкой, что пулю не остановила стена;
+- белая точка над стрелком — через библиотеку Catspaw (utils_catspaw_hudmarks, есть в GAMMA,
 	  моды 330/452), только если библиотека и текстура точки есть;
 	- статистика в appdata/ost_tracers_stats.txt раз в ~5 минут (по пулям) и при сохранении.
 
@@ -39,6 +40,9 @@ local DEF = {
 	tracer_ammo = false,  -- только патроны с трассером в конфиге (tracer = on)
 	nth         = 1,      -- рисовать каждую N-ю пулю одного стрелка
 	engine_off  = false,  -- выключить трассеры движка (g_use_tracers off) — и свои, и чужие
+	snd         = false,  -- звук пролёта пули рядом (движок его играет только при промахе по самому игроку)
+	snd_radius  = 3,      -- пуля пройдёт от головы не дальше, м
+	snd_vol     = 0.8,
 	marker      = true,   -- белая точка над стрелком
 	marker_time = 3,      -- секунд
 	stats       = true,
@@ -65,6 +69,8 @@ local function load_cfg()
 	C.min_dist = tonumber(C.min_dist) or 20
 	C.max_dist = tonumber(C.max_dist) or 300
 	C.marker_time = tonumber(C.marker_time) or 3
+	C.snd_radius = tonumber(C.snd_radius) or 3
+	C.snd_vol = tonumber(C.snd_vol) or 0.8
 end
 
 local sqrt, floor, max, min = math.sqrt, math.floor, math.max, math.min
@@ -197,7 +203,8 @@ end
 local ST = {}
 local function st_reset()
 	ST = { npc = 0, drawn = 0, own = 0, no_class = 0, no_tracer_ammo = 0, away = 0, near = 0, far = 0, wide = 0,
-		not_enemy = 0, silenced = 0, nth = 0, cap = 0, dup = 0, marks = 0, max_live = 0, t_us = 0, t_n = 0, errors = 0 }
+		not_enemy = 0, silenced = 0, nth = 0, cap = 0, dup = 0, marks = 0, max_live = 0, t_us = 0, t_n = 0, errors = 0,
+		snd = 0, snd_blocked = 0 }
 end
 st_reset()
 local st_next = 0
@@ -213,8 +220,8 @@ local function st_flush(force)
 	st_next = now + 300000
 	local gt = game and game.get_game_time and game.get_game_time():timeToString(game.CTime.TimeToMinutes) or "?"
 	local avg = ST.t_n > 0 and (ST.t_us / ST.t_n) or 0
-	st_file(string.format("[%s] NPC bullets %d (own %d) | drawn %d, max at once %d, markers %d | skipped: away %d, wide %d, near %d, far %d, not enemy %d, silenced %d, nth %d, no class %d, no tracer ammo %d, shotgun dup %d, cap %d | errors %d | handler avg %.1f us over %d calls",
-		gt, ST.npc, ST.own, ST.drawn, ST.max_live, ST.marks, ST.away, ST.wide, ST.near, ST.far, ST.not_enemy, ST.silenced, ST.nth,
+	st_file(string.format("[%s] NPC bullets %d (own %d) | drawn %d, max at once %d, markers %d, near-miss sounds %d (behind cover %d) | skipped: away %d, wide %d, near %d, far %d, not enemy %d, silenced %d, nth %d, no class %d, no tracer ammo %d, shotgun dup %d, cap %d | errors %d | handler avg %.1f us over %d calls",
+		gt, ST.npc, ST.own, ST.drawn, ST.max_live, ST.marks, ST.snd, ST.snd_blocked, ST.away, ST.wide, ST.near, ST.far, ST.not_enemy, ST.silenced, ST.nth,
 		ST.no_class, ST.no_tracer_ammo, ST.dup, ST.cap, ST.errors, avg, ST.t_n))
 end
 
@@ -283,6 +290,47 @@ local function clear_marks()
 end
 
 -------------------------------------------------------------------------------
+-- Звук пролёта. Движок играет свист (whine_sounds из [bullet_manager]) только когда пуля уже коснулась
+-- игрока и «промахнулась» по вероятности попадания (Level_bullet_manager_firetrace.cpp:70–150,
+-- Level_Bullet_Manager.cpp:238 PlayWhineSound). Пуля, прошедшая в метре от головы, звука не даёт.
+-- Здесь: те же звуки движка (список читается из [bullet_manager] whine_sounds, в сборке — мод Олега),
+-- в точке наибольшего сближения, с задержкой = путь / скорость (play_no_feedback, delay в секундах:
+-- xrSound SoundRender_Emitter_FSM.cpp starting_delay -= dt). Если до этой точки на пути пули стена — молчим.
+-------------------------------------------------------------------------------
+local snd_list = nil   -- nil = не загружен, false = нет звуков
+local function get_snd_list()
+	if snd_list ~= nil then return snd_list end
+	snd_list = false
+	local raw = ini_sys and ini_sys:r_string_ex("bullet_manager", "whine_sounds")
+	if not raw then printf("! [Ost Tracers] [bullet_manager] whine_sounds not found, near-miss sound off"); return false end
+	local fs, t = getFS(), {}
+	for name in raw:gmatch("[^,%s]+") do
+		if fs:exist("$game_sounds$", name .. ".ogg") then t[#t + 1] = sound_object(name) end
+	end
+	if #t > 0 then snd_list = t else printf("! [Ost Tracers] no whine sound files found, near-miss sound off") end
+	return snd_list
+end
+
+local SND_MIN_DIST = 10    -- ближе — свист сливается с выстрелом
+local SND_HIT_R2 = 0.25    -- ближе 0.5 м от головы пуля, скорее всего, попадёт: это дело движка
+local SP = nil
+local function near_miss(b, pos, dir, t, shooter)
+	local list = get_snd_list()
+	if not list then return end
+	local rq = ray_pick()
+	rq:set_position(pos)
+	rq:set_direction(dir)
+	rq:set_range(t)
+	rq:set_flags(2)          -- только статика (стены, земля)
+	if rq:query() then ST.snd_blocked = ST.snd_blocked + 1; return end
+	if not SP then SP = vector() end
+	SP:set(pos.x + dir.x * t, pos.y + dir.y * t, pos.z + dir.z * t)
+	local snd = list[math.random(#list)]
+	snd:play_no_feedback(shooter or db.actor, sound_object.s3d, t / max(100, b.speed or 800), SP, C.snd_vol, 1)
+	ST.snd = ST.snd + 1
+end
+
+-------------------------------------------------------------------------------
 -- Пуля
 -------------------------------------------------------------------------------
 local AID = nil
@@ -298,7 +346,6 @@ local function on_bullet(b)
 	local sec = b.section
 	local cls = ammo_class(sec)
 	if not cls then ST.no_class = ST.no_class + 1; return end
-	if C.tracer_ammo and not ammo_tracer(sec) then ST.no_tracer_ammo = ST.no_tracer_ammo + 1; return end
 
 	local now = time_global()
 	local wid = b.weapon_id
@@ -314,6 +361,12 @@ local function on_bullet(b)
 	local d2 = wx * wx + wy * wy + wz * wz
 	local dist = sqrt(d2)
 	local t = wx * dir.x + wy * dir.y + wz * dir.z    -- проекция «стрелок→я» на направление пули
+	if C.snd and pid ~= AID and t > 0 and dist >= SND_MIN_DIST then
+		local miss2 = d2 - t * t
+		local sr = C.snd_radius
+		if miss2 <= sr * sr and miss2 >= SND_HIT_R2 then near_miss(b, pos, dir, t, pid and level.object_by_id(pid)) end
+	end
+	if C.tracer_ammo and not ammo_tracer(sec) then ST.no_tracer_ammo = ST.no_tracer_ammo + 1; return end
 	if not C.debug then
 		if C.mode == 1 then
 			if t <= 0 then ST.away = ST.away + 1; return end
@@ -442,8 +495,8 @@ end
 
 local function on_first_update()
 	apply_cfg()
-	if C.stats then st_file(string.format("[start] Ost Tracers v0.1 | mode %d preset %d speed %d fade %d enemies %s radius %g dist %g-%g silenced %d nth %d engine_off %s marker %s",
-		C.mode, C.preset, C.speed, C.fade, tostring(C.enemies), C.miss_radius, C.min_dist, C.max_dist, C.silenced, C.nth, tostring(C.engine_off), tostring(C.marker))) end
+	if C.stats then st_file(string.format("[start] Ost Tracers v0.1 | mode %d preset %d speed %d fade %d enemies %s radius %g dist %g-%g silenced %d nth %d engine_off %s marker %s sound %s",
+		C.mode, C.preset, C.speed, C.fade, tostring(C.enemies), C.miss_radius, C.min_dist, C.max_dist, C.silenced, C.nth, tostring(C.engine_off), tostring(C.marker), tostring(C.snd))) end
 end
 
 local function on_net_destroy()
@@ -474,6 +527,10 @@ function on_mcm_load()
 		{ id = "nth", type = "track", val = 2, min = 1, max = 5, step = 1, def = 1 },
 		{ id = "engine_off", type = "check", val = 1, def = false },
 		{ id = "div2", type = "line" },
+		{ id = "snd", type = "check", val = 1, def = false },
+		{ id = "snd_radius", type = "track", val = 2, min = 1, max = 6, step = 0.5, def = 3 },
+		{ id = "snd_vol", type = "track", val = 2, min = 0.2, max = 1.5, step = 0.1, def = 0.8 },
+		{ id = "div4", type = "line" },
 		{ id = "marker", type = "check", val = 1, def = true },
 		{ id = "marker_time", type = "track", val = 2, min = 1, max = 8, step = 1, def = 3 },
 		{ id = "div3", type = "line" },

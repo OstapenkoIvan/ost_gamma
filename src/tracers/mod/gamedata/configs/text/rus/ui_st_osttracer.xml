@@ -117,6 +117,24 @@
 	<string id="ui_mcm_osttracer_engine_off_desc">
 		<text>Выключает обычные трассеры игры (команда g_use_tracers) — и ваши, и чужие. При выключении мода возвращаются.</text>
 	</string>
+	<string id="ui_mcm_osttracer_snd">
+		<text>Звук пролёта пули</text>
+	</string>
+	<string id="ui_mcm_osttracer_snd_desc">
+		<text>Свист, когда пуля NPC проходит рядом с вами. Игра сама свистит, только если пуля задела вас и «промахнулась». Звуки — те же, что у игры. Если пулю остановила стена — тихо.</text>
+	</string>
+	<string id="ui_mcm_osttracer_snd_radius">
+		<text>Радиус свиста, м</text>
+	</string>
+	<string id="ui_mcm_osttracer_snd_radius_desc">
+		<text>Свист, если пуля пройдёт от головы не дальше этого расстояния.</text>
+	</string>
+	<string id="ui_mcm_osttracer_snd_vol">
+		<text>Громкость свиста</text>
+	</string>
+	<string id="ui_mcm_osttracer_snd_vol_desc">
+		<text>1 — как у звука игры.</text>
+	</string>
 	<string id="ui_mcm_osttracer_marker">
 		<text>Точка над стрелком</text>
 	</string>

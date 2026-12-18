@@ -69,13 +69,44 @@ local monster = obj({ _id = 300, _cls = clsid.monster, _rel = game_object.enemy 
 
 -- ===== ini, fs, консоль, таймер =====
 local AMMO_TRACER = { ["ammo_5.45x39_fmj"] = false, ["ammo_7.62x54_7h1"] = true }
-ini_sys = { r_bool_ex = function(self, s, k, d) if k == "tracer" and AMMO_TRACER[s] ~= nil then return AMMO_TRACER[s] end return d end }
+local WHINE = "whine\\whine-01, whine\\whine-02,whine\\whine-missing"
+ini_sys = { r_bool_ex = function(self, s, k, d) if k == "tracer" and AMMO_TRACER[s] ~= nil then return AMMO_TRACER[s] end return d end,
+	r_string_ex = function(self, s, k) if s == "bullet_manager" and k == "whine_sounds" then return WHINE end end }
+-- звук
+local SOUNDS = { ["whine\\whine-01.ogg"] = true, ["whine\\whine-02.ogg"] = true }
+local SNDPLAYS, SNDOBJ = {}, {}
+local SO = {}; SO.__index = SO
+sound_object = setmetatable({ s3d = 0, s2d = 2, looped = 1 }, { __call = function(_, path)
+	assert(SOUNDS[path .. ".ogg"], "sound_object on missing file " .. path)
+	local o = setmetatable({ path = path }, SO); SNDOBJ[#SNDOBJ + 1] = o; return o end })
+function SO:play_no_feedback(obj, flags, delay, pos, vol, freq)
+	assert(flags == 0 and type(delay) == "number" and pos and vol)
+	SNDPLAYS[#SNDPLAYS + 1] = { path = self.path, delay = delay, pos = vec(pos.x, pos.y, pos.z), vol = vol, obj = obj }
+end
+-- стены для ray_pick: плоскости x = const
+local WALLS = {}
+local RP = {}; RP.__index = RP
+function ray_pick() return setmetatable({}, RP) end
+function RP:set_position(v) self.p = vec(v.x, v.y, v.z) end
+function RP:set_direction(v) self.d = vec(v.x, v.y, v.z) end
+function RP:set_range(r) self.r = r end
+function RP:set_flags(f) assert(f == 2, "static only") end
+function RP:query()
+	for _, x in ipairs(WALLS) do
+		if math.abs(self.d.x) > 1e-9 then
+			local tt = (x - self.p.x) / self.d.x
+			if tt > 0 and tt < self.r then return true end
+		end
+	end
+	return false
+end
 local STATS = "/tmp/osttracertest_ost_tracers_stats.txt"
 os.remove(STATS)
 local FILES_GONE = false
 getFS = function() return {
 	update_path = function(self, root, f) assert(root == "$app_data_root$"); return "/tmp/osttracertest_" .. f end,
 	exist = function(self, root, f)
+		if root == "$game_sounds$" then return SOUNDS[f] and {} or nil end
 		assert(root == "$game_particles$")
 		local n = f:match("^(.*)%.pe$")
 		if FILES_GONE or not (n and KNOWN[n]) then return nil end
@@ -373,6 +404,42 @@ ok(A.state().broken and log_has("mod disabled until reload"), "error -> disabled
 n0 = nplays()
 shoot(101, 501, vec(100, 1.5, 0), vec(0, 1.6, 0))
 ok(nplays() == n0, "after error nothing drawn")
+
+-- --- 9b. звук пролёта (по умолчанию выкл.)
+ok(#SNDPLAYS == 0 and #SNDOBJ == 0, "sound off by default: nothing loaded or played")
+do
+	-- новый экземпляр, чтобы не зависеть от «сломанного» после теста ошибки
+	local M4 = load_module(MOD_SCRIPT, "ost_enemy_tracers_mcm4")
+	local A4 = M4._test_api()
+	MCM["osttracer/enable"] = false; SendScriptCallback("mcm_option_change"); MCM["osttracer/enable"] = nil -- первый экземпляр снят
+	MCM["osttracer/snd"] = true
+	A4.apply_cfg()
+	local function sh(from, to, sec, speed)
+		local d = norm(to.x - from.x, to.y - from.y, to.z - from.z)
+		A4.bullet_on_init({ position = vec(from.x, from.y, from.z), direction = d, speed = speed or 880, section = sec or "ammo_5.45x39_fmj", weapon_id = 501, parent_id = 101 })
+	end
+	sh(vec(100, 1.6, 0), vec(0, 1.6, 2))        -- пройдёт в ~2 м от головы
+	ok(#SNDPLAYS == 1, "near miss 2 m -> whine")
+	local sp = SNDPLAYS[1]
+	ok(sp and (sp.path == "whine\\whine-01" or sp.path == "whine\\whine-02"), "whine from engine list, missing file skipped")
+	ok(#SNDOBJ == 2, "sound objects only for existing files: " .. #SNDOBJ)
+	ok(sp and math.abs(sp.pos.x) < 0.2 and math.abs(sp.delay - 100 / 880) < 0.003, "whine at closest point with delay path/speed")
+	ok(sp and math.abs(sp.vol - 0.8) < 1e-6 and sp.obj == ONLINE[101], "volume and owner = shooter")
+	sh(vec(100, 1.6, 0), vec(0, 1.6, 0.1)); ok(#SNDPLAYS == 1, "bullet at the head (likely hit) -> engine's business")
+	sh(vec(100, 1.6, 0), vec(0, 1.6, 10)); ok(#SNDPLAYS == 1, "10 m off -> no whine")
+	sh(vec(100, 1.6, 0), vec(200, 1.6, 0)); ok(#SNDPLAYS == 1, "flying away -> no whine")
+	sh(vec(5, 1.6, 0), vec(0, 1.6, 1)); ok(#SNDPLAYS == 1, "shooter 5 m -> no whine")
+	WALLS = { 50 }
+	sh(vec(100, 1.6, 0), vec(0, 1.6, 2)); ok(#SNDPLAYS == 1 and A4.state().ST.snd_blocked == 1, "wall between -> no whine")
+	WALLS = {}
+	npc(120, game_object.friend)
+	A4.bullet_on_init({ position = vec(100, 1.6, 0), direction = norm(-100, 0, 2), speed = 880, section = "ammo_9x19_fmj", weapon_id = 520, parent_id = 120 })
+	ok(#SNDPLAYS == 2, "friendly bullets whine too (sound is not an enemy marker)")
+	MCM["osttracer/tracer_ammo"] = true; A4.apply_cfg()
+	sh(vec(100, 1.6, 0), vec(0, 1.6, 2), "ammo_5.45x39_fmj"); ok(#SNDPLAYS == 3, "tracer-ammo filter does not mute the whine")
+	MCM["osttracer/tracer_ammo"] = nil
+	MCM["osttracer/snd"] = nil; MCM["osttracer/enable"] = false; A4.apply_cfg(); MCM["osttracer/enable"] = nil
+end
 
 -- --- 10. нет файлов частиц: мод не подписывается, сообщение в игре и в логе
 do
