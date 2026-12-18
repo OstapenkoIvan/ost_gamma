@@ -584,7 +584,7 @@ def IMMUN_RU(sect):
             kinds.append('%s %s' % ({'wound': 'разрыв', 'explosion': 'взрыв', 'fire_wound': 'пули', 'burn': 'ожог',
                                        'chemical_burn': 'хим', 'shock': 'электро', 'radiation': 'рад',
                                        'telepatic': 'пси', 'strike': 'удар', 'wound_2': 'разрыв-2'}.get(k[:-9], k[:-9]), v.strip()))
-    return 'износ самого костюма (%s)' % ', '.join(kinds) if kinds else 'износ самого костюма'
+    return 'износ самого предмета (%s)' % ', '.join(kinds) if kinds else 'износ самого предмета'
 
 
 # Сборки костюмов после прокачки: веса в единицах инвентаря. Каждая сборка — реально ставящийся набор
@@ -604,6 +604,8 @@ OUT_BUILDS = [
       'radiation': 1, 'telepatic': 1, 'artefact_count': 10, 'carry': 1, 'inv_weight': -1, 'power_loss': -200}),
 ]
 RAW2UI = {'bone': 'fire_wound'}
+HELM_NORTH = {'telepatic': 5, 'radiation': 1, 'fire_wound': 1, 'chemical_burn': 0.5, 'burn': 0.3, 'shock': 0.3,
+              'explosion': 0.3, 'wound': 0.3, 'inv_weight': -0.2}  # шлем «север»: пси прежде всего
 
 
 def outfit_build(raw, roots, order, kids, bone, weights):
@@ -692,6 +694,7 @@ def armor_rec(sec, helmet=False):
             rec['builds'][bname] = outfit_build(raw, roots, order, kids, bone, w)
     else:
         rec['builds']['броня'] = outfit_build(raw, roots, order, kids, bone, OUT_BUILDS[0][2])
+        rec['builds']['север'] = outfit_build(raw, roots, order, kids, bone, HELM_NORTH)
     rec['forks'] = [t for t in tree if len(t['opts']) > 1]
     return rec
 
@@ -1167,7 +1170,7 @@ WEIGHT_NOTE = ('**Перенос и вес** (движок, проверено �
 def fork_text(t):
     alts = []
     for o in t['opts']:
-        eff = [e for e in o['eff'] if not e.startswith('износ самого')] or (['износ костюма'] if o['eff'] else ['—'])
+        eff = [e for e in o['eff'] if not e.startswith('износ самого')] or (['износ предмета'] if o['eff'] else ['—'])
         alts.append(', '.join(eff[:3]))
     return ' ↔ '.join(alts)
 
@@ -1367,11 +1370,18 @@ def roles_md(O, Hm):
     rows = []
     for a in hs:
         u = a['builds']['броня']['ui']
-        rows.append([esc(a['name']), fv(u['fire_wound']), fv(u['br']), holds(u['br']), fv(u['telepatic']),
-                     fv(u['radiation']), fv(u['chemical_burn']), fv(u['inv_weight'], 2), fv(a['cost'], 0)])
-    out += ['## 6. Шлемы', '', 'Сборка «броня». Сортировка по BR головы. При попадании в голову считается только '
-            'шлем (ADB :494–496).', '',
-            md_table(['Шлем', 'Пули', 'BR', 'Держит', 'Пси', 'Рад', 'Хим', 'Вес', 'Цена'], rows), '']
+        n = a['builds']['север']['ui']
+        rows.append([esc(a['name']), fv(u['fire_wound']), fv(u['br']), holds(u['br']),
+                     fv(u['telepatic']) + ('' if n['telepatic'] == u['telepatic'] else ' / %s' % fv(n['telepatic'])),
+                     fv(u['radiation']) + ('' if n['radiation'] == u['radiation'] else ' / %s' % fv(n['radiation'])),
+                     fv(u['burn']) + ('' if n['burn'] == u['burn'] else ' / %s' % fv(n['burn'])),
+                     fv(u['chemical_burn']) + ('' if n['chemical_burn'] == u['chemical_burn'] else ' / %s' % fv(n['chemical_burn'])),
+                     fv(u['inv_weight'], 2), fv(a['cost'], 0)])
+    out += ['## 6. Шлемы', '', 'Сборка «броня» (пули и BR у шлемов прокачкой почти не меняются, развилки — между '
+            'пси, ожогом, химией и радиацией). Где через «/» два числа — второе в сборке «север» (пси прежде всего, '
+            'на развилке теряется то, что стоит первым). Сортировка по BR головы. При попадании в голову считается '
+            'только шлем (ADB :494–496).', '',
+            md_table(['Шлем', 'Пули', 'BR', 'Держит', 'Пси', 'Рад', 'Ожог', 'Хим', 'Вес', 'Цена'], rows), '']
     write('roles_outfits.md', '\n'.join(out))
 
 
