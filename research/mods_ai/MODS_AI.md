@@ -114,3 +114,6 @@
 - AI Rework отключил колбэк npc_on_hit (попадание больше не создаёт скриптовую опасность на 7 с); npc_on_update в xr_danger мёртв (xr_weight_torch_detection=false). configure_actions: добавлено условие property_anomaly=false.
 - Idiots DLTX danger_inertion: при GAMMA ({=is_gamma} = есть grok_gamma_manual_on_startup) значения = AI Rework; компаньоны 4–8 с.
 Остальная очередь (monolith, точность, урон, симуляция, события) — НЕ НАЧАТА.
+
+## Поправка 18.12 (ночь): выбор цели отрядов
+`G.A.M.M.A. Economy/gamedata/scripts/target_prior.script` при загрузке подменяет `simulation_objects.evaluate_prior` (:92-214) и `simulation_board:get_squad_target` (:221-314): лучшая из пяти точек берётся в 96 % решений, оценка для девяти группировок людей умножается на «ранг командира × уровень». Подменённые функции ZCP/RSB не выполняются. Подробно — `docs/knowledge/SIMULATION.md`, раздел 2; инструменты `sim_rank.py`, `sim_choice.py`.

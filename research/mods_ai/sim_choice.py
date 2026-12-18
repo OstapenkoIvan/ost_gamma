@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-"""Порт SIMBOARD:get_squad_target (ZCP sim_board.script:396-440) + evaluate_prior
-(Rare Stashes Balance simulation_objects.script:252-342) для уровня «Армейские склады».
+"""Порт действующего выбора цели отряда для уровня «Армейские склады»:
+G.A.M.M.A. Economy/gamedata/scripts/target_prior.script:221-314 (get_squad_target) и :92-214 (evaluate_prior).
+Этот файл подменяет функции ZCP sim_board.script:396-440 и Rare Stashes Balance simulation_objects.script:252-342.
+Отличия от подменённых: в пятёрку попадают пять лучших точек; лучшая берётся в 96 % случаев, случайная из пятёрки в 4 %;
+для девяти группировок людей оценка умножается на «ранг командира x уровень» (на одном уровне множитель общий,
+поэтому порядок точек внутри уровня не меняется; уход на другие уровни считает sim_rank.py).
 Позиции, заполненность и id точек — из снимка зонда Ивана (ivan_in/ost_pack_1218_1816.tgz, ost_ai_probe_snapshot.txt, 17.12 11:37).
 Точки других уровней не учитываются (нет координат графа) — для Свободы это не искажает выбор: все её точки высшего класса на этом уровне.
 Запуск: python3 -I research/mods_ai/sim_choice.py"""
@@ -42,12 +46,12 @@ def choose(sq_f,at,hour,rng,owner_override=None,pops=None):
         pr=S.prior(d,sq_f)*(1+1/dist)
         if not precond(sq_f,n,o,hour,p,c): continue
         if len(lst)<5: lst.append([n,pr])
-        elif pr>lst[-1][1]:
-            for e in lst:
-                if pr>e[1]: e[0],e[1]=n,pr; break
+        else:
+            m=min(lst,key=lambda e:e[1])           # вытесняется наименьшая из пяти
+            if pr>m[1]: m[0],m[1]=n,pr
     if not lst: return None,[]
     best=max(lst,key=lambda e:e[1])[0]
-    return (rng.choice(lst)[0] if rng.randint(1,100)<=50 else best), lst
+    return (rng.choice(lst)[0] if rng.randint(1,100)<5 else best), lst
 if __name__=='__main__':
     rng=random.Random(1)
     for title,f,at,kw in (
