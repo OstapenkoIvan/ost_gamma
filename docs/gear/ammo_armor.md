@@ -138,3 +138,8 @@
 
 ## Броня игрока
 Порог костюма (из `docs/gear/suits.md`) сравнивается прямо с пробитием патрона: не пробил, если порог × состояние ≥ пробитие. Дистанция не учитывается. Примеры: научный наёмников 33, СКАТ-9 57, тяжёлый наёмников 61.
+
+## Глушитель (18.12)
+- По NPC: `grok_bo.script:559–567` — silencer_boost 1.07 к урону и пробитию (навесной и 30 стволов из списка integrated_silencer, строка 14). Комментариев автора нет.
+- Конфиг глушителей («G.A.M.M.A. Weapon Pack», weapon_silencers.ltx): bullet_hit_power_k 1.07, bullet_speed_k 1.03, fire_dispersion_base_k 0.9, cam_dispersion_k 0.82, condition_shot_dec_k 1.25. Движок применяет hit_power_k к пуле (ShootingObject.cpp:548); по NPC grok берёт hit_power из конфига оружия, т.е. +7% один раз; по мутантам (строка 495) работает только движковый ×1.07.
+- В ванильной Anomaly bullet_hit_power_k = 0.9 (дебафф). Гайд GAMMA (cheekitos.github.io/GAMMA/GAMMA/ballistics_guide.html) называет бонус скрытым, причину не объясняет.
