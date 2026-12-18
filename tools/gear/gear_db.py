@@ -148,6 +148,40 @@ def best_sum(roots, order, kids, getter, sign):
     return sign * tot
 
 
+def best_build(roots, order, kids, score):
+    """Лучшая СОВМЕСТИМАЯ сборка по весовой оценке score(d) элемента: в группе — один элемент,
+    дочерние группы открываются, когда в родительской что-то стоит (inventory_upgrade_group.cpp:86–130).
+    Возвращает (оценка, [(группа, элемент, d), ...])."""
+    G = {g: els for g, els, ch in order}
+    claimed = set()
+
+    def val(g, stack=()):
+        if g not in G or g in stack or not G[g]:
+            return 0.0, []
+        bs, be = max(((score(d), (e, d)) for e, ps, d in G[g]), key=lambda x: x[0])
+        sub, subch = 0.0, []
+        for c in kids.get(g, []):
+            if c in claimed:
+                continue
+            claimed.add(c)
+            v, ch = val(c, stack + (g,))
+            sub += v
+            subch += ch
+        if bs + sub > 1e-12:
+            return bs + sub, [(g, be[0], be[1])] + subch
+        return 0.0, []
+
+    tot, chosen = 0.0, []
+    for g in roots:
+        if g in claimed:
+            continue
+        claimed.add(g)
+        v, ch = val(g)
+        tot += v
+        chosen += ch
+    return tot, chosen
+
+
 # ---------- патроны ----------
 AMMO_KEYS = ['k_hit', 'k_ap', 'k_air_resistance', 'k_disp', 'k_dist', 'k_bullet_speed', 'k_cam_dispersion',
              'buck_shot', 'impair', 'k_impulse', 'wm_size', 'box_size', 'cost', 'inv_weight', 'tracer']
@@ -204,7 +238,8 @@ WP = [
     ('cam_max_angle', 'Отдача от бедра: предел подброса, °', -1, 1, 2),
     ('cam_step_angle_horz', 'Отдача от бедра: шаг вбок, °', -1, 1, 3),
     ('cam_max_angle_horz', 'Отдача от бедра: предел вбок, °', -1, 1, 2),
-    ('cam_dispersion_frac', 'Множитель подброса frac (среднее; разброс ±|1−frac|)', 0, 1, 2),
+    ('cam_dispersion_frac', 'Множитель подброса frac от бедра (каждый выстрел: подброс × (frac ± случайно |1−frac|))', 0, 1, 2),
+    ('zoom_cam_dispersion_frac', 'Множитель подброса frac в прицеле', 0, 1, 2),
     ('cam_relax_speed', 'Возврат ствола от бедра, °/с', 1, 1, 1),
     ('zoom_cam_relax_speed', 'Возврат ствола в прицеле, °/с', 1, 1, 1),
     ('PDM_disp_base', 'Разброс в движении: множитель базы', -1, 1, 2),
@@ -224,7 +259,25 @@ WP = [
 ]
 ZOOM_DEFAULT = {'zoom_cam_dispersion': 'cam_dispersion', 'zoom_cam_dispersion_inc': 'cam_dispersion_inc',
                 'zoom_cam_max_angle': 'cam_max_angle', 'zoom_cam_step_angle_horz': 'cam_step_angle_horz',
-                'zoom_cam_max_angle_horz': 'cam_max_angle_horz', 'zoom_cam_relax_speed': 'cam_relax_speed'}
+                'zoom_cam_max_angle_horz': 'cam_max_angle_horz', 'zoom_cam_relax_speed': 'cam_relax_speed',
+                'zoom_cam_dispersion_frac': 'cam_dispersion_frac'}  # Weapon.cpp:688–741
+
+
+def climb(v, p):
+    """Подъём ствола за 10 выстрелов очередью (EffectorShot.cpp:52–90): каждый выстрел
+    a_n = (подброс + рост × n) × (frac + U(−1..1) × (1 − frac)), сумма ограничена пределом.
+    Возвращает (среднее, разброс σ). Возврат ствола между выстрелами не учитывается."""
+    d0 = v.get(p + 'cam_dispersion') or 0
+    inc = v.get(p + 'cam_dispersion_inc') or 0
+    mx = v.get(p + 'cam_max_angle') or 99
+    frac = v.get(p + 'cam_dispersion_frac')
+    frac = 0.7 if frac is None else frac
+    a = [max(0.0, d0 + inc * n) for n in range(10)]
+    return r(min(mx, frac * sum(a)), 2), r(abs(1 - frac) * math.sqrt(sum(x * x for x in a) / 3), 2)
+
+
+def climb_s(c):
+    return '—' if c is None else ('%s ± %s' % (fv(c[0]), fv(c[1])) if c[1] else fv(c[0]))
 UP_IGNORED = {'crosshair_inertion'}  # в секции улучшения есть, движок не применяет (WeaponUpgrade.cpp:63–135)
 
 KIND_RU = {'w_pistol': 'Пистолеты', 'w_smg': 'Пистолеты-пулемёты', 'w_rifle': 'Автоматы и винтовки',
@@ -335,7 +388,11 @@ def weapon_rec(sec, kit=None, base_sec=None):
         pel = int(A['buck_shot'] or 1)
         dmg = hp * (A['k_hit'] or 1) * 100 * sil
         pen = A['pen'] * sil + (5 if rec['sniper_bonus'] else 0)
+        can_sil = rec['integrated_sil'] or rec['silencer'] == '2'
+        sk = 1.0 if rec['integrated_sil'] else 1.07
         rows.append({'ammo': a, 'short': A['short'] or A['name'], 'dmg': r(dmg, 1), 'pellets': pel, 'pen': r(pen, 1),
+                     'dmg_sil': r(dmg * sk, 1) if can_sil else None,
+                     'pen_sil': r(A['pen'] * sil * sk + (5 if rec['sniper_bonus'] else 0), 1) if can_sil else None,
                      'speed': r((rec['base']['bullet_speed'] or 0) * (A['k_bullet_speed'] or 1), 0),
                      'disp_k': A['k_disp']})
     rec['ammo_rows'] = rows
@@ -356,18 +413,56 @@ def weapon_rec(sec, kit=None, base_sec=None):
                 if k in o['raw']:
                     sets.setdefault(k, []).append(fmt_delta(k, o['raw'][k]))
     rec['up_sets'] = sets
-    # оценка подъёма ствола за 10 выстрелов (EffectorShot.cpp:52–100; среднее, без возврата)
+    rec['build'] = weapon_build(rec, S, roots, order, kids)
+    # подъём ствола за 10 выстрелов: среднее ± разброс
     for p in ('', 'zoom_'):
-        d0 = rec['base'].get(p + 'cam_dispersion') or 0
-        inc = rec['base'].get(p + 'cam_dispersion_inc') or 0
-        mx = rec['base'].get(p + 'cam_max_angle') or 99
-        frac = rec['base']['cam_dispersion_frac'] or 0.7
-        rec['climb10_' + (p or 'hip_')] = r(min(mx, frac * sum(d0 + inc * n for n in range(10))), 2)
-        d0 = rec['max'].get(p + 'cam_dispersion') or 0
-        inc = rec['max'].get(p + 'cam_dispersion_inc') or 0
-        mx = rec['max'].get(p + 'cam_max_angle') or 99
-        rec['climb10max_' + (p or 'hip_')] = r(min(mx, frac * sum(max(0, d0 + inc * n) for n in range(10))), 2)
+        rec['climb10_' + (p or 'hip_')] = climb(rec['base'], p)
+        rec['climb10max_' + (p or 'hip_')] = climb(rec['max'], p)
     return rec
+
+
+# «Универсальная» сборка оружия: на каждой развилке одно улучшение; оценка = сумма относительных улучшений
+# (изменение / базовое значение) с весами. Веса — здесь, чтобы было видно, что важнее.
+WBUILD_W = {'fire_dispersion_base': 3, 'zoom_cam_dispersion': 2, 'zoom_cam_dispersion_inc': 1,
+            'zoom_cam_step_angle_horz': 1, 'cam_dispersion': 0.5, 'cam_step_angle_horz': 0.3, 'rpm': 1.5,
+            'ammo_mag_size': 0.5, 'inv_weight': 0.5, 'PDM_disp_base': 0.2, 'PDM_disp_vel_factor': 0.2,
+            'PDM_disp_accel_factor': 0.2, 'zoom_rotate_time': 0.3, 'bullet_speed': 0.3, 'fire_distance': 0.1,
+            'zoom_cam_max_angle': 0.2, 'cam_max_angle': 0.1, 'zoom_cam_relax_speed': 0.2, 'cam_relax_speed': 0.1}
+WBUILD_DESC = ('разброс ×3, подброс в прицеле ×2, темп ×1.5, рост подброса и шаг вбок в прицеле ×1, магазин и вес ×0.5, '
+               'остальное меньше (оценка — сумма изменений в долях от базового значения)')
+
+
+def weapon_build(rec, S, roots, order, kids):
+    better = {k: b for k, _, b, _, _ in WP}
+
+    def get(d, k):
+        v = d.get(k)
+        if v is None and k == 'zoom_cam_dispersion' and 'cam_dispersion' in d and 'zoom_cam_dispersion' not in S:
+            return None
+        return fnum(v)
+
+    def score(d):
+        sc = 0.0
+        for k, w in WBUILD_W.items():
+            v = get(d, k)
+            if not v:
+                continue
+            b = abs(rec['base'].get(k) or 0) or 1.0
+            sc += w * better.get(k, 0) * v / b
+        return sc
+    _, chosen = best_build(roots, order, kids, score)
+    out = dict(rec['base'])
+    for g, e, d in chosen:
+        for k, lab, bt, mul, nd in WP:
+            if bt == 0:
+                continue
+            v = get(d, k)
+            if v and out.get(k) is not None:
+                out[k] = out[k] + v
+    out['climb10_zoom'] = climb(out, 'zoom_')
+    out['climb10_hip'] = climb(out, '')
+    out['chosen'] = [e for g, e, d in chosen]
+    return out
 
 
 def collect_weapons():
@@ -480,6 +575,59 @@ UP_OUT_RU = {'bone': 'пули', 'hf': 'порог BR (не действует: 
              'power_restore_speed': 'реген. выносливости'}
 
 
+def IMMUN_RU(sect):
+    """immunities_sect_add — множители урона самому предмету (износ костюма), не защита игрока:
+    CHitImmunity::AddImmunities, inventory_item_upgrade.cpp:198; секции в upgrade_presets.ltx."""
+    kinds = []
+    for k, v in SYS.sec(sect).items():
+        if k.endswith('_immunity'):
+            kinds.append('%s %s' % ({'wound': 'разрыв', 'explosion': 'взрыв', 'fire_wound': 'пули', 'burn': 'ожог',
+                                       'chemical_burn': 'хим', 'shock': 'электро', 'radiation': 'рад',
+                                       'telepatic': 'пси', 'strike': 'удар'}.get(k[:-9], k[:-9]), v.strip()))
+    return 'износ самого костюма (%s)' % ', '.join(kinds) if kinds else 'износ самого костюма'
+
+
+# Сборки костюмов после прокачки: веса в единицах инвентаря. Каждая сборка — реально ставящийся набор
+# (на развилке одно улучшение), найденный best_build по этим весам.
+OUT_BUILDS = [
+    ('броня', 'пули ×10, разрыв ×2, взрыв ×1, слоты ×3, остальное по чуть-чуть',
+     {'fire_wound': 10, 'wound': 2, 'explosion': 1, 'strike': 0.5, 'burn': 0.3, 'shock': 0.3, 'chemical_burn': 0.3,
+      'radiation': 0.3, 'telepatic': 0.3, 'artefact_count': 3, 'carry': 0.2, 'inv_weight': -0.2, 'power_loss': -200}),
+    ('аномалии', 'ожог, электро, хим, рад, пси ×3, слоты ×20, пули ×1',
+     {'fire_wound': 1, 'wound': 0.5, 'explosion': 0.3, 'burn': 3, 'shock': 3, 'chemical_burn': 3, 'radiation': 3,
+      'telepatic': 3, 'artefact_count': 20, 'carry': 0.2, 'inv_weight': -0.2, 'power_loss': -100}),
+    ('груз', 'перенос ×10, вес −10, слоты ×5, защиты по чуть-чуть',
+     {'carry': 10, 'inv_weight': -10, 'artefact_count': 5, 'power_loss': -500, 'fire_wound': 0.2, 'wound': 0.2,
+      'explosion': 0.2, 'burn': 0.2, 'shock': 0.2, 'chemical_burn': 0.2, 'radiation': 0.2, 'telepatic': 0.2}),
+    ('баланс', 'пули ×3, каждая защита ×1, слоты ×10, перенос и вес ×1',
+     {'fire_wound': 3, 'wound': 1, 'explosion': 1, 'strike': 0.5, 'burn': 1, 'shock': 1, 'chemical_burn': 1,
+      'radiation': 1, 'telepatic': 1, 'artefact_count': 10, 'carry': 1, 'inv_weight': -1, 'power_loss': -200}),
+]
+RAW2UI = {'bone': 'fire_wound'}
+
+
+def outfit_build(raw, roots, order, kids, bone, weights):
+    def score(d):
+        sc = 0.0
+        for k, v in outfit_delta(d, bone).items():
+            sc += weights.get(RAW2UI.get(k, k), 0) * ui_delta(k, v)
+        return sc
+    _, chosen = best_build(roots, order, kids, score)
+    raw2 = dict(raw)
+    extra = {}
+    for g, e, d in chosen:
+        for k, v in outfit_delta(d, bone).items():
+            if k == 'hf':
+                continue  # порог считается из конфига (ADB), прокачка его не меняет
+            if k in raw2:
+                raw2[k] = raw2[k] + v
+            else:
+                extra[k] = extra.get(k, 0) + v
+    u = outfit_ui(raw2)
+    u['net'] = r(u['carry'] - u['inv_weight'], 2)
+    return {'ui': u, 'extra': extra, 'chosen': [e for g, e, d in chosen]}
+
+
 def ui_delta(k, v):
     """Перевод прироста улучшения в единицы инвентаря."""
     if k == 'bone':
@@ -512,7 +660,9 @@ def armor_rec(sec, helmet=False):
                 if not v:
                     continue
                 uv = ui_delta(k, v)
-                eff.append('%s %s%s' % (UP_OUT_RU.get(k, k), '+' if uv > 0 else '−', r(abs(uv), 2)))
+                eff.append('%s %s%s' % (UP_OUT_RU.get(k, k), '+' if uv > 0 else '−', '%.3g' % abs(uv)))
+            if d.get('immunities_sect_add'):
+                eff.append(IMMUN_RU(d['immunities_sect_add']))
             opts.append({'el': e, 'name': tr(SYS.get(e, 'name')), 'eff': eff, 'd': dd})
         tree.append({'group': g, 'opts': opts})
     rec['tree'] = tree
@@ -534,6 +684,15 @@ def armor_rec(sec, helmet=False):
         raw2[src] = raw[src] + add
         mx[k] = outfit_ui(raw2)[k]
     rec['max'] = mx
+    rec['base']['net'] = r(rec['base']['carry'] - rec['base']['inv_weight'], 2)
+    rec['max']['net'] = None
+    rec['builds'] = {}
+    if not helmet:
+        for bname, _, w in OUT_BUILDS:
+            rec['builds'][bname] = outfit_build(raw, roots, order, kids, bone, w)
+    else:
+        rec['builds']['броня'] = outfit_build(raw, roots, order, kids, bone, OUT_BUILDS[0][2])
+    rec['forks'] = [t for t in tree if len(t['opts']) > 1]
     return rec
 
 
@@ -714,7 +873,7 @@ def ammo_md(W):
 WSUM = [('fire_dispersion_base', 'Разброс°', 3, 1), ('zoom_cam_dispersion', 'Подброс прицел°', 3, 1),
         ('zoom_cam_dispersion_inc', 'Рост прицел°', 3, 1), ('zoom_cam_step_angle_horz', 'Вбок прицел°', 3, 1),
         ('cam_dispersion', 'Подброс бедро°', 3, 1), ('rpm', 'Темп', 0, 1), ('ammo_mag_size', 'Маг', 0, 1),
-        ('bullet_speed', 'Пуля м/с', 0, 1), ('condition_shot_dec', 'Износ ×1000', 2, 1000), ('inv_weight', 'Вес', 2, 1)]
+        ('bullet_speed', 'Пуля м/с', 0, 1), ('zoom_rotate_time', 'Прицел., с', 2, 1), ('inv_weight', 'Вес', 2, 1)]
 
 
 def ammo_cell(w):
@@ -729,8 +888,9 @@ def wsum_row(w, label=None):
     row = ['%s%s' % (esc(label or w['name']), ''), '`%s`' % w['sec'],
            '/'.join(sorted({caliber_of(a) for a in w['ammo']})), ammo_cell(w)]
     for k, lab, nd, mul in WSUM:
-        row.append(bm(w['base'].get(k), w['max'].get(k), nd, mul))
-    row.append(bm(w['climb10_zoom_'], w['climb10max_zoom_'], 2))
+        row.append(bm(w['base'].get(k), w['build'].get(k), nd, mul))
+    a, b = climb_s(w['climb10_zoom_']), climb_s(w['build']['climb10_zoom'])
+    row.append(a if a == b else '%s → %s' % (a, b))
     row.append(', '.join(w['fire_modes']))
     return row
 
@@ -760,11 +920,11 @@ def wcard(w):
         out.append('')
     head = ['Параметр', 'База']
     if w['tree']:
-        head.append('Макс. прокачка')
+        head += ['Сборка', 'Макс. каждого отдельно']
     for v in w['kit_variants']:
         head.append('Кит «%s»' % esc(v['kit_name']))
         if v['tree']:
-            head.append('Кит, макс.')
+            head += ['Кит, сборка', 'Кит, макс. отдельно']
     rows = []
     for k, lab, better, mul, nd in WP:
         row = [lab]
@@ -774,29 +934,40 @@ def wcard(w):
             row.append(fv(b * mul if b is not None else None, nd))
             any_ |= b is not None
             if v['tree']:
+                bb = v['build'].get(k)
+                row.append(fv(bb * mul if bb is not None else None, nd))
                 m = v['max'].get(k)
                 row.append(fv(m * mul if m is not None else None, nd))
         if any_:
             rows.append(row)
-    row = ['≈ Подъём ствола за 10 выстрелов в прицеле, °']
+    row = ['≈ Подъём ствола за 10 выстрелов в прицеле, ° (среднее ± разброс)']
     for v in vs:
-        row.append(fv(v['climb10_zoom_']))
+        row.append(climb_s(v['climb10_zoom_']))
         if v['tree']:
-            row.append(fv(v['climb10max_zoom_']))
+            row += [climb_s(v['build']['climb10_zoom']), climb_s(v['climb10max_zoom_'])]
     rows.append(row)
-    row = ['≈ Подъём ствола за 10 выстрелов от бедра, °']
+    row = ['≈ Подъём ствола за 10 выстрелов от бедра, ° (среднее ± разброс)']
     for v in vs:
-        row.append(fv(v['climb10_hip_']))
+        row.append(climb_s(v['climb10_hip_']))
         if v['tree']:
-            row.append(fv(v['climb10max_hip_']))
+            row += [climb_s(v['build']['climb10_hip']), climb_s(v['climb10max_hip_'])]
     rows.append(row)
     out.append(md_table(head, rows))
     out.append('')
-    ar = [[esc(a['short']), '`%s`' % a['ammo'], fv(a['dmg'], 1) + (' ×%d дробин' % a['pellets'] if a['pellets'] > 1 else ''),
-           fv(a['pen'], 1), fv(a['speed'], 0)] for a in w['ammo_rows']]
-    out.append('Патроны (вплотную, ствол ≥ 69%):')
+    pl = lambda a: (' ×%d дробин' % a['pellets'] if a['pellets'] > 1 else '')
+    ar = [[esc(a['short']), '`%s`' % a['ammo'], fv(a['dmg'], 1) + pl(a), fv(a['pen'], 1),
+           (fv(a['dmg_sil'], 1) + pl(a)) if a['dmg_sil'] is not None else 'нельзя',
+           fv(a['pen_sil'], 1) if a['pen_sil'] is not None else '—', fv(a['speed'], 0)] for a in w['ammo_rows']]
+    out.append('Патроны (вплотную, ствол ≥ 69%%; урон и пробитие улучшениями не меняются)%s:' % (
+        ' — глушитель встроенный, ×1.07 уже в обоих столбцах' if w['integrated_sil'] else ''))
     out.append('')
-    out.append(md_table(['Патрон', 'Секция', 'Урон за выстрел', 'Пробитие', 'Скорость пули, м/с'], ar))
+    out.append(md_table(['Патрон', 'Секция', 'Урон', 'Пробитие', 'Урон с глушителем', 'Пробитие с глушителем',
+                         'Скорость пули, м/с'], ar))
+    if w['tree']:
+        out.append('')
+        out.append('«Сборка» — реальный набор улучшений (на развилке одно) по весам: %s. «Макс. каждого отдельно» — '
+                   'лучшее значение параметра, если качать только его; вместе все такие значения обычно не собрать.'
+                   % WBUILD_DESC)
     for v in w['kit_variants']:
         if v['ammo'] != w['ammo'] or v['hit_power'] != w['hit_power']:
             out.append('')
@@ -844,11 +1015,14 @@ def weapons_md(W):
         cats.setdefault((f, t), []).append(w)
     for (f, t), ws in sorted(cats.items()):
         ws.sort(key=lambda w: (w['name'].startswith('⟨'), w['name']))
-        out = ['# %s: базовые и максимальные характеристики' % t, '',
-               'Все цифры из конфигов сборки. «а → б» = без улучшений → максимум прокачки (по каждому параметру '
-               'отдельно, развилки взаимоисключающие — смотри дерево в карточке). Урон/пробитие в колонке «Патроны» — '
-               'урон за выстрел / пробитие (число из описания патрона), вплотную, ствол ≥ 69%. Улучшения урон не '
-               'меняют. ⟨st_…⟩ — текста названия нет в наших данных. Как читать параметры — [README](README.md).', '']
+        out = ['# %s: без улучшений и после прокачки' % t, '',
+               'Все цифры из конфигов сборки. «а → б» = без улучшений → **сборка**: реальный набор улучшений (на каждой '
+               'развилке одно), подобранный по весам: %s. В карточке есть и «максимум каждого параметра отдельно». '
+               'Урон/пробитие в колонке «Патроны» — урон за выстрел / пробитие (число из описания патрона), вплотную, '
+               'ствол ≥ 69%%, без глушителя (с глушителем ×1.07 — в карточке; у встроенных уже учтено). Улучшения урон '
+               'не меняют. Подъём за 10 выстрелов — среднее ± разброс. ⟨st_…⟩ — текста названия нет в наших данных. '
+               'Отбор по ролям — [roles_weapons.md](roles_weapons.md); как читать параметры — [README](README.md).'
+               % WBUILD_DESC, '']
         rows = []
         for w in ws:
             rows.append(wsum_row(w))
@@ -865,19 +1039,144 @@ def weapons_md(W):
     return cats
 
 
+def wrole_entry(w, label):
+    rows = w['ammo_rows']
+    if not rows:
+        return None
+    can_sil = w['integrated_sil'] or w['silencer'] == '2'
+    ap = max(rows, key=lambda a: (a['pen'], a['dmg']))
+    hp = max(rows, key=lambda a: (a['dmg'] * a['pellets'], -a['pen']))
+    b = w['build']
+    dmg_ap = (ap['dmg_sil'] if can_sil else ap['dmg']) * ap['pellets']
+    auto = 'авто' in w['fire_modes']
+    return {'w': w, 'label': label, 'cal': '/'.join(sorted({caliber_of(a) for a in w['ammo']})), 'ap': ap, 'hp': hp,
+            'can_sil': can_sil, 'rpm': b.get('rpm') or 0, 'dps': r(dmg_ap * (b.get('rpm') or 0) / 60, 0),
+            'disp': b.get('fire_dispersion_base'), 'zc': b.get('zoom_cam_dispersion'),
+            'zi': b.get('zoom_cam_dispersion_inc'),
+            'zh': abs(b['zoom_cam_step_angle_horz']) if b.get('zoom_cam_step_angle_horz') is not None else None,  # знак не важен: × U(−1..1)
+            'climb': b['climb10_zoom'], 'mag': b.get('ammo_mag_size'), 'wt': b.get('inv_weight'),
+            'aim': b.get('zoom_rotate_time'), 'auto': auto, 'modes': ', '.join(w['fire_modes'])}
+
+
+def dmg_s(a, sil):
+    pl = ('×%d' % a['pellets']) if a['pellets'] > 1 else ''
+    return '%s%s / %s%s' % (fv(a['dmg'], 1), pl, fv(a['dmg_sil'], 1) + pl if sil and a['dmg_sil'] is not None else '—', '')
+
+
+def roles_weapons_md(W, cats):
+    out = ['# Оружие по ролям — только после прокачки', '',
+           'Все цифры — после прокачки, **реальная сборка** (на каждой развилке одно улучшение), веса: %s. Урон и '
+           'пробитие — игровые числа патрона: урон за выстрел = мощность ствола × 100 × множитель патрона; пробитие = '
+           'число из описания патрона. Улучшения их не меняют (grok_bo.script:290, 580). «С глуш.» — с навесным '
+           'глушителем ×1.07 к урону и пробитию; у стволов со встроенным глушителем ×1.07 уже в обеих цифрах; «—» — '
+           'глушитель не ставится. «Урон/с» = урон бронебойным с глушителем (если ставится) × темп / 60 — для '
+           'сравнения стволов между собой; для одиночного огня темп — предел, а не реальная скорость. Подъём за 10 '
+           'выстрелов — среднее ± разброс, без возврата ствола. Броня NPC и нужное пробитие — [npc_armor.md](npc_armor.md), '
+           'шкала — в [README](README.md).' % WBUILD_DESC, '']
+    order = ['weapons_pistols', 'weapons_smg', 'weapons_rifles_545', 'weapons_rifles_556', 'weapons_rifles_762x39',
+             'weapons_rifles_other', 'weapons_snipers', 'weapons_shotguns']
+    head = ['Оружие', 'Калибр', 'Бронебойный: урон / с глуш.', 'Пробитие / с глуш.', 'Лучший по урону: урон / с глуш.',
+            'Темп', 'Урон/с', 'Разброс°', 'Подброс прицел° (+рост)', 'Вбок°', 'Подъём 10 выстр.°', 'Маг', 'Вес',
+            'Режимы']
+
+    def row(e):
+        ap, hp = e['ap'], e['hp']
+        return [esc(e['label']), e['cal'], dmg_s(ap, e['can_sil']),
+                '%s / %s' % (fv(ap['pen'], 1), fv(ap['pen_sil'], 1) if e['can_sil'] and ap['pen_sil'] is not None else '—'),
+                '%s: %s' % (esc(hp['short']), dmg_s(hp, e['can_sil'])), fv(e['rpm'], 0), fv(e['dps'], 0),
+                fv(e['disp'], 3), '%s (+%s)' % (fv(e['zc'], 3), fv(e['zi'], 3)), fv(e['zh'], 3), climb_s(e['climb']),
+                fv(e['mag'], 0), fv(e['wt'], 2), e['modes']]
+    for (f, t) in sorted(cats, key=lambda x: order.index(x[0]) if x[0] in order else 99):
+        if f not in order:
+            continue
+        ents = []
+        for w in cats[(f, t)]:
+            for v, lab in [(w, w['name'])] + [(v, '%s + кит «%s»' % (w['name'], v['kit_name'])) for v in w['kit_variants']]:
+                e = wrole_entry(v, lab)
+                if e:
+                    ents.append(e)
+        if not ents:
+            continue
+        cnt = {}
+        for e in ents:
+            cnt[e['label']] = cnt.get(e['label'], 0) + 1
+        for e in ents:
+            if cnt[e['label']] > 1:
+                e['label'] += ' (%s)' % e['w']['sec']
+        out += ['## ' + t, '']
+        cl = lambda e: (e['climb'][0] + e['climb'][1]) if e['climb'] else 99
+        lists = [
+            ('Урон в секунду (бронебойный, с глушителем, если ставится)', sorted([e for e in ents if e['auto']], key=lambda e: -e['dps'])),
+            ('Точность — наименьший разброс', sorted(ents, key=lambda e: e['disp'] if e['disp'] is not None else 99)),
+            ('Меньше всего уводит в прицеле — подъём за 10 выстрелов (среднее + разброс)', sorted([e for e in ents if e['auto']], key=cl)),
+            ('Урон за выстрел (лучший патрон)', sorted(ents, key=lambda e: -(e['hp']['dmg'] * e['hp']['pellets']))),
+            ('Самые лёгкие', sorted(ents, key=lambda e: e['wt'] if e['wt'] is not None else 99)),
+        ]
+        tops = {}
+        for title, L_ in lists:
+            if not L_:
+                continue
+            out += ['**%s:** ' % title + '; '.join(
+                '%s (%s)' % (esc(e['label']), {0: fv(e['dps'], 0) + ' урон/с', 1: fv(e['disp'], 3) + '°', 2: climb_s(e['climb']) + '°',
+                                               3: fv(e['hp']['dmg'] * e['hp']['pellets'], 1), 4: fv(e['wt'], 2) + ' кг'}[
+                    [x[0] for x in lists].index(title)]) for e in L_[:5]), '']
+            for e in L_[:10]:
+                tops.setdefault(id(e), [e, 0])[1] += 1
+        allr = sorted([x for x in tops.values() if x[1] >= 3], key=lambda x: (-x[1], -x[0]['dps']))
+        if allr:
+            out += ['**Всесторонние** — в первой десятке минимум трёх списков выше:', '',
+                    md_table(head, [row(e) for e, n in allr]), '']
+        else:
+            out += ['**Всесторонних** (в первой десятке трёх и больше списков) в этой группе нет.', '']
+        out += ['<details><summary>Вся группа (%d), по урону в секунду</summary>' % len(ents), '',
+                md_table(head, [row(e) for e in sorted(ents, key=lambda e: -e['dps'])]), '', '</details>', '']
+    write('roles_weapons.md', '\n'.join(out))
+
+
 OCOLS = [('fire_wound', 'Пули'), ('br', 'BR'), ('wound', 'Разрыв'), ('strike', 'Удар'), ('explosion', 'Взрыв'),
          ('burn', 'Ожог'), ('shock', 'Электро'), ('chemical_burn', 'Хим'), ('radiation', 'Рад'), ('telepatic', 'Пси'),
          ('artefact_count', 'Слоты'), ('carry', 'Перенос'), ('inv_weight', 'Вес'), ('power_loss', 'Выносл.')]
 KIND_O = {'o_light': 'Лёгкие', 'o_medium': 'Средние', 'o_sci': 'Научные', 'o_heavy': 'Тяжёлые и экзоскелеты'}
 
 
+WEIGHT_NOTE = ('**Перенос и вес** (движок, проверено по коду): «Перенос» костюма (`additional_inventory_weight`) '
+               'прибавляется к обоим порогам — к «max» в инвентаре и к порогу, после которого нельзя идти '
+               '(Actor_Movement.cpp:693–731). Вес самого костюма считается в общем весе инвентаря, как любой предмет '
+               '(Inventory.cpp:1053–1061). Поэтому реальный выигрыш = перенос − вес костюма, это столбец «Нетто». '
+               'В инвентаре игра показывает перенос без вычета веса (ish_item_stats.script:26, 222–226).')
+
+
+def fork_text(t):
+    alts = []
+    for o in t['opts']:
+        eff = [e for e in o['eff'] if not e.startswith('износ самого')] or (['износ костюма'] if o['eff'] else ['—'])
+        alts.append(', '.join(eff[:3]))
+    return ' ↔ '.join(alts)
+
+
+BCOLS = [('fire_wound', 'Пули'), ('br', 'BR'), ('wound', 'Разрыв'), ('explosion', 'Взрыв'), ('burn', 'Ожог'),
+         ('shock', 'Электро'), ('chemical_burn', 'Хим'), ('radiation', 'Рад'), ('telepatic', 'Пси'),
+         ('artefact_count', 'Слоты'), ('carry', 'Перенос'), ('inv_weight', 'Вес'), ('net', 'Нетто'),
+         ('power_loss', 'Выносл.')]
+HCOLS = [('fire_wound', 'Пули'), ('br', 'BR'), ('wound', 'Разрыв'), ('explosion', 'Взрыв'), ('burn', 'Ожог'),
+         ('shock', 'Электро'), ('chemical_burn', 'Хим'), ('radiation', 'Рад'), ('telepatic', 'Пси'),
+         ('inv_weight', 'Вес')]
+
+
 def armor_md(items, fname, title, helmet=False):
-    out = ['# %s: без улучшений → максимум прокачки' % title, '',
-           'Цифры — как в инвентаре GAMMA (мод «Accurate Defense Values» + Actor Damage Balancer): '
-           '«Пули» = броня кости %s × 0.8 × 100; «BR» = порог пробития (1 − hit_fraction_actor) × 100 — пуля с пробитием '
-           '≤ BR не пробивает (урон −40%% и дальше броня); остальные защиты × множители ADB. «а → б» = без улучшений → '
-           'лучшее значение этого параметра (развилки взаимоисключающие, см. дерево). BR прокачкой не меняется. '
-           'Подробности — [README](README.md).' % ('головы' if helmet else 'корпуса'), '']
+    main_b = 'броня' if helmet else 'баланс'
+    cols = HCOLS if helmet else BCOLS
+    out = ['# %s после полной прокачки' % title, '',
+           'Цифры — как в инвентаре GAMMA (мод «Accurate Defense Values» + Actor Damage Balancer): «Пули» = броня кости '
+           '%s × 0.8 × 100; «BR» = порог пробития (1 − hit_fraction_actor) × 100 — пуля с пробитием ≤ BR не пробивает '
+           '(урон −40%% и дальше броня); BR прокачкой не меняется. Остальные защиты × множители ADB. '
+           'Подробности — [README](README.md).' % ('головы' if helmet else 'корпуса'), '',
+           'В таблицах — **сборка «%s»**: реальный набор улучшений (на каждой развилке одно), подобранный по весам: %s. '
+           'Другие сборки (%s) и цифры без улучшений — в карточке костюма ниже. Столбец «Развилки» — что на что '
+           'меняется (лево ↔ право).' % (main_b, dict((b, d) for b, d, _ in OUT_BUILDS)[main_b],
+                                         ', '.join(b for b, _, _ in OUT_BUILDS if b != main_b) if not helmet else 'нет'), '']
+    if not helmet:
+        out += [WEIGHT_NOTE, '']
     groups = {}
     for a in items:
         groups.setdefault(KIND_O.get(a['kind'], 'Шлемы' if helmet else (a['kind'] or '?')), []).append(a)
@@ -885,35 +1184,177 @@ def armor_md(items, fname, title, helmet=False):
         if gname not in groups:
             continue
         rows = []
-        for a in sorted(groups[gname], key=lambda a: (-a['base']['fire_wound'], a['name'])):
-            row = [esc(a['name']), '`%s`' % a['sec']]
-            for k, lab in OCOLS:
-                if helmet and k in ('artefact_count', 'carry', 'power_loss'):
-                    continue
-                row.append(bm(a['base'][k], a['max'][k], 3))
+        for a in sorted(groups[gname], key=lambda a: (-a['builds'][main_b]['ui']['br'], -a['builds'][main_b]['ui']['fire_wound'], a['name'])):
+            u = a['builds'][main_b]['ui']
+            row = [esc(a['name']), '`%s`' % a['sec']] + [fv(u[k], 3) for k, _ in cols]
             if not helmet:
                 row.append('нет' if a['helmet'] == 'false' else '')
             row.append(fv(a['cost'], 0))
+            row.append(esc('; '.join(fork_text(t) for t in sorted(a['forks'], key=scheme_pos))) or '—')
             rows.append(row)
-        head = ['Название', 'Секция'] + [lab for k, lab in OCOLS if not (helmet and k in ('artefact_count', 'carry', 'power_loss'))]
-        if not helmet:
-            head.append('Шлем')
-        head.append('Цена')
+        head = ['Название', 'Секция'] + [lab for _, lab in cols] + ([] if helmet else ['Свой шлем']) + ['Цена', 'Развилки']
         if not helmet:
             out.append('## ' + gname)
             out.append('')
         out.append(md_table(head, rows))
         out.append('')
-    out.append('## Деревья улучшений')
+    out.append('## Карточки: без улучшений, сборки, дерево')
     out.append('')
     for a in sorted(items, key=lambda a: a['name']):
         out.append('<details><summary>%s (<code>%s</code>)</summary>' % (esc(a['name']), a['sec']))
+        out.append('')
+        rows = [['без улучшений'] + [fv(a['base'].get(k), 3) for k, _ in cols]]
+        for b, v in a['builds'].items():
+            rows.append(['сборка «%s»' % b] + [fv(v['ui'].get(k), 3) for k, _ in cols])
+        out.append(md_table([''] + [lab for _, lab in cols], rows))
         out.append('')
         out.append(tree_md(a['tree']))
         out.append('')
         out.append('</details>')
         out.append('')
     write(fname, '\n'.join(out))
+
+
+# ---------- шпаргалка «по ролям» ----------
+REF_AMMO = ['ammo_9x19_fmj', 'ammo_5.45x39_fmj', 'ammo_5.56x45_fmj', 'ammo_7.62x39_fmj', 'ammo_9x39_pab9',
+            'ammo_7.62x51_fmj', 'ammo_9x19_ap', 'ammo_12x76_dart', 'ammo_7.62x54_7h14', 'ammo_5.45x39_ap',
+            'ammo_5.56x45_ap', 'ammo_7.62x39_ap', 'ammo_9x39_ap', 'ammo_7.62x51_ap', 'ammo_7.62x54_ap']
+IVAN_REF = {'light': 'bandit_nbc_outfit', 'mid': 'merc_scientific_outfit', 'heavy': 'merc_exolight_outfit'}
+
+
+def holds(br):
+    """Какие ходовые патроны порог BR не пропускает (P ≤ BR, ADB :494–506), а какой — первый пробивающий."""
+    rs = sorted(((ammo(a)['pen'], re.sub(r'^Патроны\s+', '', ammo(a)['short'] or a)) for a in REF_AMMO if SYS.has(a)),
+                key=lambda x: x[0])
+    held = [x for x in rs if x[0] <= br]
+    nxt = next((x for x in rs if x[0] > br), None)
+    s = ('держит до %s (%s)' % (held[-1][1], fv(held[-1][0]))) if held else 'ничего из ходовых'
+    if nxt:
+        s += '; пробивает %s (%s)' % (nxt[1], fv(nxt[0]))
+    return s
+
+
+ROLE_KEYS = [('fire_wound', 'пули', 1), ('br', 'BR', 1), ('wound', 'разрыв', 1), ('explosion', 'взрыв', 1),
+             ('burn', 'ожог', 1), ('shock', 'электро', 1), ('chemical_burn', 'хим', 1), ('radiation', 'рад', 1),
+             ('telepatic', 'пси', 1), ('artefact_count', 'слоты', 1), ('net', 'нетто', 1)]
+
+
+def vs_ref(u, ref):
+    better, worse = [], []
+    for k, lab, _ in ROLE_KEYS:
+        d = (u.get(k) or 0) - (ref.get(k) or 0)
+        if abs(d) < 0.5:
+            continue
+        (better if d > 0 else worse).append('%s %s%s' % (lab, '+' if d > 0 else '−', fv(abs(d), 1)))
+    return better, worse
+
+
+def roles_md(O, Hm):
+    by = {a['sec']: a for a in O}
+    anom = lambda u: u['burn'] + u['shock'] + u['chemical_burn'] + u['radiation']
+    cols = [('fire_wound', 'Пули'), ('br', 'BR'), ('wound', 'Разрыв'), ('explosion', 'Взрыв'), ('burn', 'Ожог'),
+            ('shock', 'Электро'), ('chemical_burn', 'Хим'), ('radiation', 'Рад'), ('telepatic', 'Пси'),
+            ('artefact_count', 'Слоты'), ('carry', 'Перенос'), ('inv_weight', 'Вес'), ('net', 'Нетто')]
+
+    def table(items, bname, extra_head, extra_fn, n=None):
+        rows = []
+        for a in items[:n] if n else items:
+            u = a['builds'][bname]['ui']
+            rows.append([esc(a['name']), KIND_O.get(a['kind'], a['kind'] or '?').split()[0]] +
+                        [fv(u[k], 2) for k, _ in cols] + extra_fn(a, u) + [fv(a['cost'], 0)])
+        return md_table(['Костюм', 'Класс'] + [l for _, l in cols] + extra_head + ['Цена'], rows)
+
+    out = ['# Костюмы и шлемы по ролям — только после полной прокачки', '',
+           'Все цифры — после прокачки, в единицах инвентаря GAMMA, **реальные сборки** (на каждой развилке одно '
+           'улучшение). Какая сборка взята — написано у каждого раздела; цифры других сборок и дерево — в '
+           '[outfits.md](outfits.md). Отбор — по числам, без оценок «на глаз»; комментарий «почему тут» собран из тех же '
+           'чисел. «Держит» — какие ходовые патроны не пробивают порог BR (у пробития нет поправки на дистанцию против '
+           'игрока, ADB :494–506; пластины-артефакты добавляют к порогу).', '', WEIGHT_NOTE, '']
+
+    # 1. груз
+    L1 = sorted([a for a in O if a['kind'] != 'o_heavy'], key=lambda a: -a['builds']['груз']['ui']['net'])
+    L1h = sorted([a for a in O if a['kind'] == 'o_heavy'], key=lambda a: -a['builds']['груз']['ui']['net'])
+    spr = lambda a, u: ['нет' if a['sprint'] == 'false' else 'да']
+    out += ['## 1. Груз («мул» для ходок к торговцам)', '',
+            'Сборка «груз». Сортировка по «Нетто» (перенос минус вес самого костюма). Класс — как в конфиге '
+            '(`kind`). Первые 15 нетяжёлых, ниже — 8 тяжёлых (протоэкзоскелеты и экзоскелеты везут больше, но тяжёлые '
+            'сами по себе; «Бег» — можно ли бежать спринтом, `sprint_allowed`).', '',
+            table(L1, 'груз', ['Бег'], spr, 15), '', table(L1h, 'груз', ['Бег'], spr, 8), '']
+    # 2. аномалии
+    L2 = sorted([a for a in O if a['kind'] != 'o_heavy'], key=lambda a: -(anom(a['builds']['аномалии']['ui']) + 2 * a['builds']['аномалии']['ui']['artefact_count']))
+    out += ['## 2. Аномалии и артефакты (лёгкие, средние, научные)', '',
+            'Сборка «аномалии». Сортировка по сумме ожог + электро + хим + рад (+2 за каждый слот). Пси — отдельным '
+            'столбцом: для севера нужен свой костюм или шлем. Первые 15.', '',
+            table(L2, 'аномалии', ['Сумма аном.'], lambda a, u: [fv(anom(u), 0)], 15), '']
+    # 3. средние универсальные против эталона Ивана
+    ref = by.get(IVAN_REF['mid'])
+    if ref:
+        ru = ref['builds']['баланс']['ui']
+        mids = [a for a in O if a['kind'] in ('o_medium', 'o_sci', 'o_light') and a['sec'] != ref['sec']]
+        sc = []
+        for a in mids:
+            b, w = vs_ref(a['builds']['баланс']['ui'], ru)
+            sc.append((len(b) - len(w), a, b, w))
+        sc.sort(key=lambda x: (-x[0], -x[1]['builds']['баланс']['ui']['br']))
+        out += ['## 3. Средние универсальные — против научного комбинезона наёмников (костюм Ивана)', '',
+                'Сборка «баланс» у всех, включая эталон. Эталон: %s. Сортировка: сколько параметров лучше эталона '
+                'минус сколько хуже (разница меньше 0.5 не считается). Первые 20.' % ', '.join(
+                    '%s %s' % (l, fv(ru[k], 1)) for k, l, _ in ROLE_KEYS), '']
+        rows = []
+        for d, a, b, w in sc[:20]:
+            u = a['builds']['баланс']['ui']
+            rows.append([esc(a['name']), KIND_O.get(a['kind'], '?').split()[0], fv(u['fire_wound']), fv(u['br']),
+                         fv(anom(u), 0), fv(u['telepatic']), fv(u['artefact_count']), fv(u['net'], 1),
+                         ', '.join(b) or '—', ', '.join(w) or '—', fv(a['cost'], 0)])
+        out += [md_table(['Костюм', 'Класс', 'Пули', 'BR', 'Сумма аном.', 'Пси', 'Слоты', 'Нетто', 'Лучше эталона',
+                          'Хуже эталона', 'Цена'], rows), '']
+    # 4. тяжёлые
+    refh = by.get(IVAN_REF['heavy'])
+    hv = sorted([a for a in O if a['kind'] == 'o_heavy'], key=lambda a: (-a['builds']['броня']['ui']['br'], -a['builds']['броня']['ui']['fire_wound']))
+    rh = refh['builds']['броня']['ui'] if refh else {}
+    out += ['## 4. Тяжёлые и экзоскелеты (север)', '',
+            'Сборка «броня». Сортировка по порогу BR, потом по пулям. Сравнение — с тяжёлым бронекостюмом наёмников '
+            '(есть у Ивана): BR %s, пули %s, пси %s, нетто %s.' % (fv(rh.get('br')), fv(rh.get('fire_wound')),
+                                                                 fv(rh.get('telepatic')), fv(rh.get('net'), 1)), '']
+    rows = []
+    for a in hv:
+        u = a['builds']['броня']['ui']
+        b, w = vs_ref(u, rh)
+        rows.append([esc(a['name']), fv(u['fire_wound']), fv(u['br']), holds(u['br']), fv(u['wound']), fv(u['explosion']),
+                     fv(u['telepatic']), fv(anom(u), 0), fv(u['artefact_count']), fv(u['net'], 1), fv(u['power_loss'], 3),
+                     'нет' if a['sprint'] == 'false' else 'да',
+                     ', '.join(b) or '—', ', '.join(w) or '—', fv(a['cost'], 0)])
+    out += [md_table(['Костюм', 'Пули', 'BR', 'Держит', 'Разрыв', 'Взрыв', 'Пси', 'Сумма аном.', 'Слоты', 'Нетто',
+                      'Выносл.', 'Бег', 'Лучше тяжёлого наёмников', 'Хуже', 'Цена'], rows), '']
+    # 5. рекордсмены
+    out += ['## 5. Рекордсмены: одна сильная черта', '',
+            'По каждому параметру — три лучших костюма любого класса. Здесь берётся сборка, в которой этот параметр '
+            'максимален (из четырёх), и показаны остальные цифры той же сборки.', '']
+    rows = []
+    for k, lab, _ in ROLE_KEYS:
+        best = []
+        for a in O:
+            bn, bv = max(((bn, v['ui'][k]) for bn, v in a['builds'].items()), key=lambda x: x[1])
+            best.append((bv, a, bn))
+        best.sort(key=lambda x: -x[0])
+        for bv, a, bn in best[:3]:
+            u = a['builds'][bn]['ui']
+            rows.append([lab, esc(a['name']), KIND_O.get(a['kind'], '?').split()[0], fv(bv, 1), bn,
+                         'пули %s, BR %s, аном. %s, пси %s, слоты %s, нетто %s' % (fv(u['fire_wound']), fv(u['br']),
+                                                                               fv(anom(u), 0), fv(u['telepatic']),
+                                                                               fv(u['artefact_count']), fv(u['net'], 1))])
+    out += [md_table(['Параметр', 'Костюм', 'Класс', 'Значение', 'Сборка', 'Остальное в этой сборке'], rows), '']
+    # 6. шлемы
+    hs = sorted(Hm, key=lambda a: (-a['builds']['броня']['ui']['br'], -a['builds']['броня']['ui']['fire_wound']))
+    rows = []
+    for a in hs:
+        u = a['builds']['броня']['ui']
+        rows.append([esc(a['name']), fv(u['fire_wound']), fv(u['br']), holds(u['br']), fv(u['telepatic']),
+                     fv(u['radiation']), fv(u['chemical_burn']), fv(u['inv_weight'], 2), fv(a['cost'], 0)])
+    out += ['## 6. Шлемы', '', 'Сборка «броня». Сортировка по BR головы. При попадании в голову считается только '
+            'шлем (ADB :494–496).', '',
+            md_table(['Шлем', 'Пули', 'BR', 'Держит', 'Пси', 'Рад', 'Хим', 'Вес', 'Цена'], rows), '']
+    write('roles_outfits.md', '\n'.join(out))
 
 
 def npc_md(P):
@@ -957,23 +1398,28 @@ def csvs(W, O, Hm, P):
         c = csv.writer(f)
         keys = [k for k, *_ in WP]
         c.writerow(['sec', 'name', 'kit', 'base_sec', 'kind', 'calibers', 'hit_power', 'fire_modes', 'silencer', 'gl',
-                    'ammo(dmg/pen)', 'climb10_zoom', 'climb10_zoom_max', 'climb10_hip', 'climb10_hip_max'] +
-                   ['%s' % k for k in keys] + ['max_%s' % k for k in keys])
+                    'ammo(dmg/pen)', 'climb10_zoom', 'climb10_zoom_sigma', 'climb10_zoom_build', 'climb10_hip',
+                    'climb10_hip_build'] +
+                   ['%s' % k for k in keys] + ['build_%s' % k for k in keys] + ['max_%s' % k for k in keys])
         for w in W:
             for v in [w] + w['kit_variants']:
                 c.writerow([v['sec'], v['name'], v.get('kit') or '', v.get('base_sec') or '', w['kind'],
                             '/'.join(sorted({caliber_of(a) for a in v['ammo']})), v['hit_power'], ' '.join(v['fire_modes']),
-                            v['silencer'], v['gl'], ammo_cell(v), v['climb10_zoom_'], v['climb10max_zoom_'],
-                            v['climb10_hip_'], v['climb10max_hip_']] +
-                           [v['base'].get(k) for k in keys] + [v['max'].get(k) for k in keys])
+                            v['silencer'], v['gl'], ammo_cell(v), v['climb10_zoom_'][0], v['climb10_zoom_'][1],
+                            v['build']['climb10_zoom'][0], v['climb10_hip_'][0], v['build']['climb10_hip'][0]] +
+                           [v['base'].get(k) for k in keys] + [v['build'].get(k) for k in keys] +
+                           [v['max'].get(k) for k in keys])
     for fname, items in (('outfits.csv', O), ('helmets.csv', Hm)):
         with open(os.path.join(OUT, fname), 'w', newline='', encoding='utf-8') as f:
             c = csv.writer(f)
             keys = [k for k, _ in OCOLS]
-            c.writerow(['sec', 'name', 'kind', 'cost', 'helmet_avaliable'] + keys + ['max_' + k for k in keys])
+            bn = list(items[0]['builds']) if items else []
+            c.writerow(['sec', 'name', 'kind', 'cost', 'helmet_avaliable', 'sprint_allowed'] + keys + ['net'] +
+                       ['%s_%s' % (b, k) for b in bn for k in keys + ['net']])
             for a in items:
-                c.writerow([a['sec'], a['name'], a['kind'], a['cost'], a['helmet']] + [a['base'][k] for k in keys] +
-                           [a['max'][k] for k in keys])
+                c.writerow([a['sec'], a['name'], a['kind'], a['cost'], a['helmet'], a['sprint']] +
+                           [a['base'][k] for k in keys] + [a['base']['net']] +
+                           [a['builds'][b]['ui'][k] for b in bn for k in keys + ['net']])
     with open(os.path.join(OUT, 'npc_armor.csv'), 'w', newline='', encoding='utf-8') as f:
         c = csv.writer(f)
         c.writerow(['profile', 'body_profile', 'head_profile', 'body_armor', 'head_armor', 'ap_scale', 'hit_fraction_npc',
@@ -1014,8 +1460,10 @@ def main():
     ammo_md(W)
     cats = weapons_md(W)
     index_md(W, cats)
+    roles_weapons_md(W, cats)
     armor_md(O, 'outfits.md', 'Костюмы')
     armor_md(Hm, 'helmets.md', 'Шлемы', helmet=True)
+    roles_md(O, Hm)
     npc_md(P)
     csvs(W, O, Hm, P)
     if WANT_JSON:
