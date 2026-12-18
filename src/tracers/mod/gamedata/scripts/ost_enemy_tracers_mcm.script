@@ -12,7 +12,7 @@
 	  position, direction, speed, section, weapon_id, parent_id;
 	- фильтр: стрелял не игрок; пуля летит к игроку и пройдёт от его головы не дальше заданного радиуса;
 	  стрелок не ближе и не дальше заданных расстояний; по желанию — только враги, без глушителя;
-	- черта — свой эффект частиц gamedata/particles/ost/tr_<пресет>_<класс>_<корзина>[s].pe
+	- черта — свой эффект частиц gamedata/particles/ost/tr_<пресет>_<класс>_<корзина>[s][n].pe
 	  (движок модовых экзе читает такие файлы при старте, PSLibrary.cpp CPSLibrary::Load);
 	  скрипт только ставит эффект в точку вылета пули и задаёт скорость (move_to + play);
 	- белая точка над стрелком — через библиотеку Catspaw (utils_catspaw_hudmarks, есть в GAMMA,
@@ -34,6 +34,7 @@ local DEF = {
 	max_dist    = 300,    -- стрелок дальше — не рисовать, м
 	preset      = 2,      -- заметность 1/2/3
 	speed       = 1,      -- 1 = как у пули, 2 = замедленная ×0.5
+	fade        = 1,      -- 1 = видна ~75 % пути (гаснет к игроку), 2 = ~95 % (почти до игрока)
 	silenced    = 0,      -- 0 = с глушителем не рисовать, 1 = рисовать слабым пресетом
 	tracer_ammo = false,  -- только патроны с трассером в конфиге (tracer = on)
 	nth         = 1,      -- рисовать каждую N-ю пулю одного стрелка
@@ -57,6 +58,7 @@ local function load_cfg()
 	C.preset = math.floor(tonumber(C.preset) or 2)
 	if C.preset < 1 or C.preset > 3 then C.preset = 2 end
 	C.speed = tonumber(C.speed) or 1
+	C.fade = tonumber(C.fade) or 1
 	C.silenced = tonumber(C.silenced) or 0
 	C.nth = math.max(1, math.floor(tonumber(C.nth) or 1))
 	C.miss_radius = tonumber(C.miss_radius) or 8
@@ -113,8 +115,30 @@ local function bucket(d)
 	return 0
 end
 
-local function pe_name(preset, cls, b, slow)
-	return "ost\\tr_" .. preset .. "_" .. cls .. "_" .. b .. (slow and "s" or "")
+local function pe_name(preset, cls, b, slow, near)
+	return "ost\\tr_" .. preset .. "_" .. cls .. "_" .. b .. (slow and "s" or "") .. (near and "n" or "")
+end
+
+-- Эффект, которого нет в библиотеке частиц, = вылет движка (r4.cpp CRender::model_CreateParticles: R_ASSERT3
+-- "Particle effect or group doesn't exist"). Поэтому до первого выстрела проверяем, что все файлы на месте
+-- (движок загружает .pe при старте, PSLibrary.cpp CPSLibrary::Load), иначе мод выключается с сообщением в игре.
+local files_ok = nil
+local function check_files()
+	if files_ok ~= nil then return files_ok end
+	local fs = getFS()
+	local miss, first = 0, nil
+	for preset = 1, 3 do for _, cls in ipairs({ "p", "r", "h", "g" }) do for b = 0, NB - 1 do
+		for _, slow in ipairs({ false, true }) do for _, near in ipairs({ false, true }) do
+			local n = pe_name(preset, cls, b, slow, near)
+			if not fs:exist("$game_particles$", n .. ".pe") then miss = miss + 1; first = first or n end
+		end end
+	end end end
+	files_ok = (miss == 0)
+	if not files_ok then
+		printf("! [Ost Tracers] %d particle files missing (first: %s.pe) - mod disabled to avoid a crash", miss, first)
+		if actor_menu and actor_menu.set_msg then actor_menu.set_msg(1, game.translate_string("ost_tracer_no_files"), 10) end
+	end
+	return files_ok
 end
 
 -------------------------------------------------------------------------------
@@ -328,7 +352,7 @@ local function on_bullet(b)
 	end
 
 	local slow = C.speed == 2
-	local name = pe_name(preset, cls, bucket(dist), slow)
+	local name = pe_name(preset, cls, bucket(dist), slow, C.fade == 2)
 	local p = take_particle(name)
 	local sp = (b.speed or 800) * (slow and 0.5 or 1)
 	if not VEL then VEL = vector() end
@@ -404,7 +428,7 @@ local function apply_cfg()
 	load_cfg()
 	AID = db.actor and db.actor:id() or AID
 	if C.stats and not timer and profile_timer then timer = profile_timer() end
-	if C.enable and not broken then
+	if C.enable and not broken and check_files() then
 		subscribe(true)
 	else
 		subscribe(false)
@@ -418,8 +442,8 @@ end
 
 local function on_first_update()
 	apply_cfg()
-	if C.stats then st_file(string.format("[start] Ost Tracers v0.1 | mode %d preset %d speed %d enemies %s radius %g dist %g-%g silenced %d nth %d engine_off %s marker %s",
-		C.mode, C.preset, C.speed, tostring(C.enemies), C.miss_radius, C.min_dist, C.max_dist, C.silenced, C.nth, tostring(C.engine_off), tostring(C.marker))) end
+	if C.stats then st_file(string.format("[start] Ost Tracers v0.1 | mode %d preset %d speed %d fade %d enemies %s radius %g dist %g-%g silenced %d nth %d engine_off %s marker %s",
+		C.mode, C.preset, C.speed, C.fade, tostring(C.enemies), C.miss_radius, C.min_dist, C.max_dist, C.silenced, C.nth, tostring(C.engine_off), tostring(C.marker))) end
 end
 
 local function on_net_destroy()
@@ -444,6 +468,7 @@ function on_mcm_load()
 		{ id = "div1", type = "line" },
 		{ id = "preset", type = "list", val = 2, def = 2, content = { {1, "osttracer_p1"}, {2, "osttracer_p2"}, {3, "osttracer_p3"} } },
 		{ id = "speed", type = "list", val = 2, def = 1, content = { {1, "osttracer_sp1"}, {2, "osttracer_sp2"} } },
+		{ id = "fade", type = "list", val = 2, def = 1, content = { {1, "osttracer_f1"}, {2, "osttracer_f2"} } },
 		{ id = "silenced", type = "list", val = 2, def = 0, content = { {0, "osttracer_sil0"}, {1, "osttracer_sil1"} } },
 		{ id = "tracer_ammo", type = "check", val = 1, def = false },
 		{ id = "nth", type = "track", val = 2, min = 1, max = 5, step = 1, def = 1 },
@@ -469,6 +494,7 @@ function _test_api()
 	return {
 		C = C, apply_cfg = apply_cfg, bullet_on_init = bullet_on_init, on_net_destroy = on_net_destroy,
 		place_marks = place_marks, ammo_class = ammo_class, bucket = bucket, pe_name = pe_name,
+		check_files = check_files, reset_files = function() files_ok = nil end,
 		state = function() return { pools = pools, ST = ST, broken = broken, subscribed = subscribed, engine_changed = engine_changed,
 			mark_pending = mark_pending, live_n = live_n } end,
 		BUCKETS = BUCKETS, POOL_N = POOL_N,

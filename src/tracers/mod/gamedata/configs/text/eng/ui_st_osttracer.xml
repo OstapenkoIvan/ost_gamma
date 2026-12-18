@@ -75,6 +75,18 @@
 	<string id="ui_mcm_lst_osttracer_sp2">
 		<text>Slowed</text>
 	</string>
+	<string id="ui_mcm_osttracer_fade">
+		<text>Fade point</text>
+	</string>
+	<string id="ui_mcm_osttracer_fade_desc">
+		<text>'Toward me' - visible about 3/4 of the way, fades before reaching you. 'Almost at me' - visible to the last meters: a bullet flying straight at you is most noticeable up close.</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_f1">
+		<text>Toward me (3/4 way)</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_f2">
+		<text>Almost at me</text>
+	</string>
 	<string id="ui_mcm_osttracer_silenced">
 		<text>Suppressed</text>
 	</string>
@@ -125,6 +137,9 @@
 	</string>
 	<string id="ui_mcm_osttracer_debug">
 		<text>Debug</text>
+	</string>
+	<string id="ost_tracer_no_files">
+		<text>Ost - Enemy Tracers: particle files gamedata/particles/ost not found. Mod disabled to avoid a crash. Reinstall the mod.</text>
 	</string>
 	<string id="ui_mcm_osttracer_debug_desc">
 		<text>Streak on every bullet, yours included, no filters. To see how it looks.</text>

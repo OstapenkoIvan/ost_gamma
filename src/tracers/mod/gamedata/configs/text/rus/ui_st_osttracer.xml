@@ -75,6 +75,18 @@
 	<string id="ui_mcm_lst_osttracer_sp2">
 		<text>Замедленная</text>
 	</string>
+	<string id="ui_mcm_osttracer_fade">
+		<text>Где гаснет</text>
+	</string>
+	<string id="ui_mcm_osttracer_fade_desc">
+		<text>«К игроку» — черта видна примерно 3/4 пути и плавно гаснет, не долетая. «Почти у меня» — видна до последних метров: пуля, летящая прямо на вас, заметнее всего вблизи.</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_f1">
+		<text>К игроку (3/4 пути)</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_f2">
+		<text>Почти у меня</text>
+	</string>
 	<string id="ui_mcm_osttracer_silenced">
 		<text>С глушителем</text>
 	</string>
@@ -125,6 +137,9 @@
 	</string>
 	<string id="ui_mcm_osttracer_debug">
 		<text>Отладка</text>
+	</string>
+	<string id="ost_tracer_no_files">
+		<text>Ost — Трассеры врагов: не найдены файлы частиц gamedata/particles/ost. Мод выключен, чтобы игра не вылетела. Переустановите мод.</text>
 	</string>
 	<string id="ui_mcm_osttracer_debug_desc">
 		<text>Черта у всех пуль, включая ваши, без фильтров. Чтобы посмотреть, как она выглядит.</text>

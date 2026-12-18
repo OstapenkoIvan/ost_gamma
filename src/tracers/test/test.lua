@@ -72,10 +72,20 @@ local AMMO_TRACER = { ["ammo_5.45x39_fmj"] = false, ["ammo_7.62x54_7h1"] = true 
 ini_sys = { r_bool_ex = function(self, s, k, d) if k == "tracer" and AMMO_TRACER[s] ~= nil then return AMMO_TRACER[s] end return d end }
 local STATS = "/tmp/osttracertest_ost_tracers_stats.txt"
 os.remove(STATS)
-getFS = function() return { update_path = function(self, root, f) assert(root == "$app_data_root$"); return "/tmp/osttracertest_" .. f end } end
+local FILES_GONE = false
+getFS = function() return {
+	update_path = function(self, root, f) assert(root == "$app_data_root$"); return "/tmp/osttracertest_" .. f end,
+	exist = function(self, root, f)
+		assert(root == "$game_particles$")
+		local n = f:match("^(.*)%.pe$")
+		if FILES_GONE or not (n and KNOWN[n]) then return nil end
+		return {}
+	end } end
+local MSGS = {}
+actor_menu = { set_msg = function(t, m, s) MSGS[#MSGS + 1] = m end }
 local CT = {}; CT.__index = CT
 function CT:timeToString(x) return "12:34" end
-game = { get_game_time = function() return setmetatable({}, CT) end, CTime = { TimeToMinutes = 2 } }
+game = { get_game_time = function() return setmetatable({}, CT) end, CTime = { TimeToMinutes = 2 }, translate_string = function(s) return s end }
 local PT = {}; PT.__index = PT
 function profile_timer() return setmetatable({ t = 0 }, PT) end
 function PT:start() self.s = os.clock() end
@@ -192,13 +202,13 @@ ok(st:find("[start] Ost Tracers v0.1", 1, true), "stats start line written")
 
 -- --- имена эффектов: каждая комбинация, которую может выбрать скрипт, есть в архиве
 local missing = {}
-for preset = 1, 3 do for _, cls in ipairs({ "p", "r", "h", "g" }) do for b = 0, #A.BUCKETS - 2 do for _, slow in ipairs({ false, true }) do
-	local n = A.pe_name(preset, cls, b, slow)
+for preset = 1, 3 do for _, cls in ipairs({ "p", "r", "h", "g" }) do for b = 0, #A.BUCKETS - 2 do for _, slow in ipairs({ false, true }) do for _, near in ipairs({ false, true }) do
+	local n = A.pe_name(preset, cls, b, slow, near)
 	if not KNOWN[n] then missing[#missing + 1] = n end
-end end end end
+end end end end end
 ok(#missing == 0, "all effect names exist: " .. table.concat(missing, ","))
 local nk = 0; for _ in pairs(KNOWN) do nk = nk + 1 end
-ok(nk == 3 * 4 * (#A.BUCKETS - 1) * 2, "no extra effects in archive: " .. nk)
+ok(nk == 3 * 4 * (#A.BUCKETS - 1) * 2 * 2, "no extra effects in archive: " .. nk)
 ok(A.bucket(0) == 0 and A.bucket(34.9) == 0 and A.bucket(35) == 1 and A.bucket(99) == 2 and A.bucket(100) == 3 and A.bucket(219) == 4 and A.bucket(220) == 5 and A.bucket(1000) == 5, "bucket bounds")
 ok(A.ammo_class("ammo_5.45x39_fmj") == "r" and A.ammo_class("ammo_9x19_fmj") == "p" and A.ammo_class("ammo_7.62x54_7h1") == "h"
 	and A.ammo_class("ammo_12x70_buck") == "g" and A.ammo_class("ammo_9x39_pab9") == "p" and A.ammo_class("ammo_vog-25") == false, "ammo classes")
@@ -277,10 +287,10 @@ ok(nplays() == n0 + 1 and last().name == "ost\\tr_2_h_3", "tracer ammo only")
 MCM["osttracer/tracer_ammo"] = nil; SendScriptCallback("mcm_option_change")
 
 -- пресет 3, замедленная
-MCM["osttracer/preset"] = 3; MCM["osttracer/speed"] = 2; SendScriptCallback("mcm_option_change")
+MCM["osttracer/preset"] = 3; MCM["osttracer/speed"] = 2; MCM["osttracer/fade"] = 2; SendScriptCallback("mcm_option_change")
 d = shoot(101, 501, vec(250, 1.5, 0), vec(0, 1.6, 0))
-ok(last().name == "ost\\tr_3_r_5s" and math.abs(last().vel.x - d.x * 440) < 1e-3, "preset 3 slowed, bucket 5")
-MCM["osttracer/preset"] = nil; MCM["osttracer/speed"] = nil; SendScriptCallback("mcm_option_change")
+ok(last().name == "ost\\tr_3_r_5sn" and math.abs(last().vel.x - d.x * 440) < 1e-3, "preset 3 slowed, bucket 5")
+MCM["osttracer/preset"] = nil; MCM["osttracer/speed"] = nil; MCM["osttracer/fade"] = nil; SendScriptCallback("mcm_option_change")
 
 -- --- 3. пул и предел одновременных
 for _, p in ipairs(PARTS) do p.on = false end
@@ -364,7 +374,19 @@ n0 = nplays()
 shoot(101, 501, vec(100, 1.5, 0), vec(0, 1.6, 0))
 ok(nplays() == n0, "after error nothing drawn")
 
--- --- 10. MCM: подписи всех пунктов есть в текстах (проверяется ost_check), ид совпадают
+-- --- 10. нет файлов частиц: мод не подписывается, сообщение в игре и в логе
+do
+	FILES_GONE = true
+	local M3 = load_module(MOD_SCRIPT, "ost_enemy_tracers_mcm3")
+	local A3 = M3._test_api()
+	local b0 = cnt("bullet_on_init")
+	A3.apply_cfg()
+	ok(cnt("bullet_on_init") == b0, "files missing: not subscribed")
+	ok(MSGS[#MSGS] == "ost_tracer_no_files" and log_has("particle files missing"), "files missing: message in game and log")
+	FILES_GONE = false
+end
+
+-- --- 11. MCM: подписи всех пунктов есть в текстах (проверяется ost_check), ид совпадают
 local mcm = M.on_mcm_load()
 ok(mcm.id == "osttracer", "mcm id")
 local ids = {}

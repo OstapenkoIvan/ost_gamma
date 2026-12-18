@@ -27,6 +27,10 @@ R = {
 "ui_mcm_osttracer_speed_desc": "«Как у пули» — черта летит с пулей. «Замедленная» — вдвое медленнее и видна дольше, но отстаёт от настоящей пули.",
 "ui_mcm_lst_osttracer_sp1": "Как у пули",
 "ui_mcm_lst_osttracer_sp2": "Замедленная",
+"ui_mcm_osttracer_fade": "Где гаснет",
+"ui_mcm_osttracer_fade_desc": "«К игроку» — черта видна примерно 3/4 пути и плавно гаснет, не долетая. «Почти у меня» — видна до последних метров: пуля, летящая прямо на вас, заметнее всего вблизи.",
+"ui_mcm_lst_osttracer_f1": "К игроку (3/4 пути)",
+"ui_mcm_lst_osttracer_f2": "Почти у меня",
 "ui_mcm_osttracer_silenced": "С глушителем",
 "ui_mcm_osttracer_silenced_desc": "Стрелок с глушителем: не рисовать или рисовать слабой чертой.",
 "ui_mcm_lst_osttracer_sil0": "Не рисовать",
@@ -44,6 +48,7 @@ R = {
 "ui_mcm_osttracer_stats": "Статистика",
 "ui_mcm_osttracer_stats_desc": "Раз в 5 минут и при сохранении пишет в appdata/ost_tracers_stats.txt, сколько пуль нарисовано и почему пропущены, и время обработки.",
 "ui_mcm_osttracer_debug": "Отладка",
+"ost_tracer_no_files": "Ost — Трассеры врагов: не найдены файлы частиц gamedata/particles/ost. Мод выключен, чтобы игра не вылетела. Переустановите мод.",
 "ui_mcm_osttracer_debug_desc": "Черта у всех пуль, включая ваши, без фильтров. Чтобы посмотреть, как она выглядит.",
 }
 E = {
@@ -72,6 +77,10 @@ E = {
 "ui_mcm_osttracer_speed_desc": "'Bullet speed' - flies with the bullet. 'Slowed' - half speed, visible longer, but lags behind the real bullet.",
 "ui_mcm_lst_osttracer_sp1": "Bullet speed",
 "ui_mcm_lst_osttracer_sp2": "Slowed",
+"ui_mcm_osttracer_fade": "Fade point",
+"ui_mcm_osttracer_fade_desc": "'Toward me' - visible about 3/4 of the way, fades before reaching you. 'Almost at me' - visible to the last meters: a bullet flying straight at you is most noticeable up close.",
+"ui_mcm_lst_osttracer_f1": "Toward me (3/4 way)",
+"ui_mcm_lst_osttracer_f2": "Almost at me",
 "ui_mcm_osttracer_silenced": "Suppressed",
 "ui_mcm_osttracer_silenced_desc": "Suppressed shooter: no streak or a weak one.",
 "ui_mcm_lst_osttracer_sil0": "Don't draw",
@@ -89,6 +98,7 @@ E = {
 "ui_mcm_osttracer_stats": "Statistics",
 "ui_mcm_osttracer_stats_desc": "Every 5 minutes and on save writes to appdata/ost_tracers_stats.txt how many bullets were drawn, why others were skipped, and handler time.",
 "ui_mcm_osttracer_debug": "Debug",
+"ost_tracer_no_files": "Ost - Enemy Tracers: particle files gamedata/particles/ost not found. Mod disabled to avoid a crash. Reinstall the mod.",
 "ui_mcm_osttracer_debug_desc": "Streak on every bullet, yours included, no filters. To see how it looks.",
 }
 assert set(R) == set(E)
