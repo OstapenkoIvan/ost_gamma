@@ -1,0 +1,13 @@
+; Ost - PM Laser Hotfix v2
+; Crash: m_Motions.size() in CKinematicsAnimated::Load, section wpn_pm_custom_pm_upgr_kit_lazup_pl15_hud.
+; Log: model wpn_pm_upgr_kit_laz_up_hud cannot use motion file
+;   anomaly_weapons\hud_animation\wpn_pm_mlg_hud_animation.omf (3DSS, mod 410): skeleton mismatch.
+; v1 (3DSS laser model wpn_pm_las_up_hud) failed the same way.
+; v2: use the plain 3DSS PM HUD model and the 3DSS aim offsets for it.
+; Cosmetic only: no laser module or 20-round magazine visible in hands. Stats, ammo and laser setting are unchanged.
+; Child sections (wpn_pm_actor_..., wpn_pm_pm_...) inherit from this one.
+
+![wpn_pm_custom_pm_upgr_kit_lazup_pl15_hud]
+item_visual                 = anomaly_weapons\wpn_pm\wpn_pm_custom_hud.ogf
+aim_hud_offset_pos          = -0.062533, 0.033593, -0.1
+aim_hud_offset_pos_16x9     = -0.062533, 0.033593, -0.1

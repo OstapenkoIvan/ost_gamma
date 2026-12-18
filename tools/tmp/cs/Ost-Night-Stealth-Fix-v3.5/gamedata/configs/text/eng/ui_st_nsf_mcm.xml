@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_nsf">
+		<text>Ost — Night Stealth Fix</text>
+	</string>
+	<string id="ui_mcm_nsf_title">
+		<text>Ost — Night Stealth Fix</text>
+	</string>
+	<string id="ui_mcm_nsf_hdr_night">
+		<text>Night: detection range cap (no torch, not near a campfire)</text>
+	</string>
+	<string id="ui_mcm_nsf_night_enable">
+		<text>Night cap enabled</text>
+	</string>
+	<string id="ui_mcm_nsf_night_from">
+		<text>Night from (hour)</text>
+	</string>
+	<string id="ui_mcm_nsf_night_to">
+		<text>Night until (hour)</text>
+	</string>
+	<string id="ui_mcm_nsf_night_range">
+		<text>Calm NPC, m</text>
+	</string>
+	<string id="ui_mcm_nsf_night_range_danger">
+		<text>Alarmed NPC, m</text>
+	</string>
+	<string id="ui_mcm_nsf_night_range_alert">
+		<text>NPC aware of shooter, m</text>
+	</string>
+	<string id="ui_mcm_nsf_hdr_alert">
+		<text>Hit: the victim knows at once, squad and neighbours after a delay</text>
+	</string>
+	<string id="ui_mcm_nsf_squad_delay">
+		<text>Squad alert delay, s</text>
+	</string>
+	<string id="ui_mcm_nsf_neighbor_delay">
+		<text>Neighbour alert delay, s</text>
+	</string>
+	<string id="ui_mcm_nsf_neighbor_radius">
+		<text>Neighbour radius, m (plus same smart)</text>
+	</string>
+	<string id="ui_mcm_nsf_hot_time">
+		<text>Hot phase, s</text>
+	</string>
+	<string id="ui_mcm_nsf_hot_mult">
+		<text>Hot phase: detection speed-up</text>
+	</string>
+	<string id="ui_mcm_nsf_alert_time">
+		<text>Total vigilance, s (incl. hot)</text>
+	</string>
+	<string id="ui_mcm_nsf_alert_mult">
+		<text>Vigilance: detection speed-up</text>
+	</string>
+	<string id="ui_mcm_nsf_hdr_shot">
+		<text>Shots: reveal you to alerted NPCs</text>
+	</string>
+	<string id="ui_mcm_nsf_shot_window">
+		<text>Window after a shot, s</text>
+	</string>
+	<string id="ui_mcm_nsf_shot_mult_loud">
+		<text>Multiplier: unsuppressed shot</text>
+	</string>
+	<string id="ui_mcm_nsf_shot_mult_sil">
+		<text>Multiplier: suppressed shot</text>
+	</string>
+	<string id="ui_mcm_nsf_flash_loud">
+		<text>Muzzle flash, unsuppressed</text>
+	</string>
+	<string id="ui_mcm_nsf_flash_sil">
+		<text>Muzzle flash, suppressed</text>
+	</string>
+	<string id="ui_mcm_nsf_sentry_mult">
+		<text>Guards and snipers on post: multiplier</text>
+	</string>
+	<string id="ui_mcm_nsf_hdr_camo">
+		<text>Camo by armor class: standing still, beyond 30 m. Ghillie always works</text>
+	</string>
+	<string id="ui_mcm_nsf_camo_enable">
+		<text>Armor-class camo enabled</text>
+	</string>
+	<string id="ui_mcm_nsf_peri_min">
+		<text>Speed at the edge of view (87 deg)</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_heavy">
+		<text>7.62x51/54, .338, 12.7, m</text>
+	</string>
+	<string id="ui_mcm_nsf_camo_light">
+		<text>Light armor: strength (0-1)</text>
+	</string>
+	<string id="ui_mcm_nsf_camo_medium">
+		<text>Medium/sci: strength (0-1)</text>
+	</string>
+	<string id="ui_mcm_nsf_camo_heavy">
+		<text>Heavy: strength (0-1)</text>
+	</string>
+	<string id="ui_mcm_nsf_hdr_peri">
+		<text>Peripheral vision: slower detection towards the edge of view</text>
+	</string>
+	<string id="ui_mcm_nsf_peri_enable">
+		<text>Peripheral nerf enabled</text>
+	</string>
+	<string id="ui_mcm_nsf_peri_start">
+		<text>Straight view up to, degrees</text>
+	</string>
+	<string id="ui_mcm_nsf_hdr_noise">
+		<text>Kill: allies go to the area, not your exact spot</text>
+	</string>
+	<string id="ui_mcm_nsf_noise_enable">
+		<text>Killer position noise enabled</text>
+	</string>
+	<string id="ui_mcm_nsf_noise_min">
+		<text>Offset from, m</text>
+	</string>
+	<string id="ui_mcm_nsf_noise_max">
+		<text>Offset up to, m</text>
+	</string>
+	<string id="ui_mcm_nsf_hdr_snd">
+		<text>Hit sound: how far from the target it is heard</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_enable">
+		<text>Hit loudness enabled</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_small">
+		<text>9x18, 7.62x25, 9x39, m</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_medium">
+		<text>9x19, .45, 5.45, 5.56 and other, m</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_large">
+		<text>7.62x39, buckshot, slugs, m</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_nopen_mult">
+		<text>No penetration: multiplier</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_head_mult">
+		<text>Head penetrated: multiplier</text>
+	</string>
+	<string id="ui_mcm_nsf_squad_delay_desc">
+		<text>Default 3.</text>
+	</string>
+	<string id="ui_mcm_nsf_neighbor_delay_desc">
+		<text>Default 3.</text>
+	</string>
+	<string id="ui_mcm_nsf_hot_mult_desc">
+		<text>Default 3.</text>
+	</string>
+	<string id="ui_mcm_nsf_alert_mult_desc">
+		<text>Default 1.75.</text>
+	</string>
+	<string id="ui_mcm_nsf_shot_mult_loud_desc">
+		<text>Default 4.</text>
+	</string>
+	<string id="ui_mcm_nsf_shot_mult_sil_desc">
+		<text>Default 2.5.</text>
+	</string>
+	<string id="ui_mcm_nsf_sentry_mult_desc">
+		<text>Original 0.5. Default here 1.5.</text>
+	</string>
+	<string id="ui_mcm_nsf_camo_light_desc">
+		<text>Detection x (1 - strength x distance/100).</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_miss_enable">
+		<text>Miss: loudness by caliber</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_miss_enable_desc">
+		<text>A bullet hits near an NPC but not the NPC. It is heard within the caliber radius of your last shot (sliders above) times the multiplier below. Off: as in GAMMA, heard within 30 m, and the engine ricochet much farther.</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_miss_mult">
+		<text>Miss: radius multiplier</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_miss_mult_desc">
+		<text>1: a miss is heard as far as a penetrating hit. 0: a miss alerts no one.</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_miss_window">
+		<text>Miss: window after the shot, s</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_miss_window_desc">
+		<text>Seconds after your shot during which a bullet impact counts as your miss.</text>
+	</string>
+</string_table>

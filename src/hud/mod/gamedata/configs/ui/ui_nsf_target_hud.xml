@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<w>
+	<dist x="0" y="0" width="300" height="18">
+		<text complex_mode="1" font="letterica16" r="215" g="215" b="215" a="230" align="l" vert_align="c"/>
+	</dist>
+	<info x="0" y="0" width="420" height="18">
+		<text complex_mode="1" font="letterica16" r="215" g="215" b="215" a="230" align="l" vert_align="c"/>
+	</info>
+</w>

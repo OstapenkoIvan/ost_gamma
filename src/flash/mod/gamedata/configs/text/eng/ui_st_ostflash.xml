@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_ostflash">
+		<text>Ost - Muzzle Flashes</text>
+	</string>
+	<string id="ui_mcm_ostflash_title">
+		<text>Ost - Muzzle Flashes</text>
+	</string>
+	<string id="ui_mcm_ostflash_enable">
+		<text>Enable</text>
+	</string>
+	<string id="ui_mcm_ostflash_enable_desc">
+		<text>Adds a muzzle flash and light to NPC shots on top of Oleh's mod. His smoke stays.</text>
+	</string>
+	<string id="ui_mcm_ostflash_preset">
+		<text>Preset</text>
+	</string>
+	<string id="ui_mcm_ostflash_preset_desc">
+		<text>Flash strength. 'Pre-Oleh' restores the light and size weapons had before Oleh's Streamlined Weapon VFX. 'Oleh' adds nothing.</text>
+	</string>
+	<string id="ui_mcm_lst_ostflash_p100">
+		<text>Pre-Oleh</text>
+	</string>
+	<string id="ui_mcm_lst_ostflash_p75">
+		<text>75%</text>
+	</string>
+	<string id="ui_mcm_lst_ostflash_p50">
+		<text>50%</text>
+	</string>
+	<string id="ui_mcm_lst_ostflash_p25">
+		<text>25%</text>
+	</string>
+	<string id="ui_mcm_lst_ostflash_p0">
+		<text>Oleh</text>
+	</string>
+	<string id="ui_mcm_ostflash_particles">
+		<text>Flash particle</text>
+	</string>
+	<string id="ui_mcm_ostflash_particles_desc">
+		<text>Fire at the muzzle. Uses Oleh's flash particles in three sizes; size depends on caliber and preset.</text>
+	</string>
+	<string id="ui_mcm_ostflash_old_parts">
+		<text>Old particles (pre-Oleh)</text>
+	</string>
+	<string id="ui_mcm_ostflash_old_parts_desc">
+		<text>Pre-Oleh preset only: weapons that had their own flash before Oleh get it back. The particles exist in the game (checked).</text>
+	</string>
+	<string id="ui_mcm_ostflash_lights">
+		<text>Shot light</text>
+	</string>
+	<string id="ui_mcm_ostflash_lights_desc">
+		<text>A short light around the shooter. The main thing you see at night and indoors.</text>
+	</string>
+	<string id="ui_mcm_ostflash_max_lights">
+		<text>Simultaneous lights</text>
+	</string>
+	<string id="ui_mcm_ostflash_max_lights_desc">
+		<text>When all are busy, the farthest flash gives its light away. More looks better in big fights but costs more GPU.</text>
+	</string>
+	<string id="ui_mcm_ostflash_shadows">
+		<text>Flash shadows</text>
+	</string>
+	<string id="ui_mcm_ostflash_shadows_desc">
+		<text>Flash light casts shadows. Looks great at night but costs noticeable GPU in fights.</text>
+	</string>
+	<string id="ui_mcm_ostflash_max_dist">
+		<text>Distance, m</text>
+	</string>
+	<string id="ui_mcm_ostflash_max_dist_desc">
+		<text>Flashes farther than this from you are not drawn.</text>
+	</string>
+	<string id="ui_mcm_ostflash_actor">
+		<text>Own weapon</text>
+	</string>
+	<string id="ui_mcm_ostflash_actor_desc">
+		<text>Light on your own shots (no particle: it can't be placed exactly at your muzzle).</text>
+	</string>
+	<string id="ui_mcm_ostflash_debug">
+		<text>Debug</text>
+	</string>
+	<string id="ui_mcm_ostflash_debug_desc">
+		<text>Instead of a flash, a green light for half a second at the computed muzzle point; the weapon is written to the log.</text>
+	</string>
+	<string id="ui_mcm_ostflash_stats">
+		<text>Statistics to file</text>
+	</string>
+	<string id="ui_mcm_ostflash_stats_desc">
+		<text>Writes to ost_flash_debug.txt (appdata folder) every new weapon and, every 30 seconds, counters: NPC shots caught, flashes and lights drawn, skipped shots and why. Does not change the picture, negligible load.</text>
+	</string>
+</string_table>

@@ -1,0 +1,1419 @@
+--[[
+	Ost — AI Probe v1.0
+	Мод-зонд: ничего не меняет в игре, только читает и пишет в файлы (папка appdata).
+
+	Снимок (кнопка): окружение, консольные переменные ИИ, настройки зрения, точки уровня
+	с работами (в т.ч. высокие точки = вышки), отряды, сталкеры рядом с их оружием,
+	рангом, состоянием и лучами «глаза NPC -> игрок» с материалами на пути.
+	Файл: ost_ai_probe_snapshot.txt (дописывается).
+
+	Запись (кнопка старт/стоп): подписывается на боевые колбэки движка, колбэки
+	симуляции и раз в N секунд опрашивает сталкеров рядом. В конце пишет сводку:
+	какие колбэки сработали, разброс по рангу и оружию, попадания по игроку,
+	«листья на луче -> видит или нет».
+	Файл: ost_ai_probe_events.txt (дописывается).
+
+	Перепись (v1.1, отдельный переключатель): раз в N игровых часов пишет в
+	ost_ai_probe_census.csv по каждой локации и группировке (включая мутантов):
+	отряды, бойцы, сумма и распределение рангов, занятые точки, смерти и новые
+	бойцы за период. Нужна для оценки темпа жизни Зоны и роста опыта.
+
+	Пока запись не идёт, мод держит только обработчик клавиш и настроек: на боевые
+	колбэки и на actor_on_update он подписывается при старте записи и отписывается
+	при остановке. Все обработчики работают через pcall и не меняют флаги колбэков.
+]]
+
+local MCM_ID   = "ostprobe"
+local VERSION  = "1.3"
+local FILE_SNAP = "ost_ai_probe_snapshot.txt"
+local FILE_EV   = "ost_ai_probe_events.txt"
+local FILE_CEN  = "ost_ai_probe_census.csv"
+local MAX_LINES = 40000    -- предел строк событий за одну запись, дальше только счётчики
+local MAX_RAY_STEPS = 48
+local EPS_L = 0.001        -- шаг за треугольник, как в движке (xr_area_raypick.cpp)
+
+local DEF = {
+	enable       = false,
+	key_snap     = -1,
+	key_snap_mod = 0,
+	key_rec      = -1,
+	key_rec_mod  = 0,
+	radius       = 150,   -- м, сталкеры в снимке
+	ray_radius   = 80,    -- м, лучи и опрос при записи
+	sample_sec   = 1,     -- период опроса при записи
+	rec_combat   = true,
+	rec_shots    = true,
+	rec_sim      = true,
+	rec_rays     = true,
+	rec_max_min  = 10,    -- авто-стоп записи, минут реального времени
+	notify       = true,
+	census_on    = true,  -- перепись: численность фракций по локациям раз в N игровых часов
+	auto_rec     = true,  -- запись идёт сама с загрузки сейва, кусками по rec_max_min минут
+	census_hours = 2,
+}
+local C = {}
+for k, v in pairs(DEF) do C[k] = v end
+
+local function load_cfg()
+	for k, v in pairs(DEF) do
+		local x
+		if ui_mcm and ui_mcm.get then x = ui_mcm.get(MCM_ID .. "/" .. k) end
+		if x == nil then x = v end
+		C[k] = x
+	end
+end
+
+-------------------------------------------------------------------------------
+-- безопасные вызовы
+-------------------------------------------------------------------------------
+local function S(f, ...)
+	if type(f) ~= "function" then return nil end
+	local ok, a, b = pcall(f, ...)
+	if ok then return a, b end
+	return nil
+end
+
+-- вызов метода объекта движка; нет метода или ошибка -> nil
+local function M(obj, name, ...)
+	if obj == nil then return nil end
+	local ok, r = pcall(function(...) return obj[name](obj, ...) end, ...)
+	if ok then return r end
+	return nil
+end
+
+local function now_ms() return time_global() end
+local function real_ms() return time_continual and time_continual() or time_global() end
+
+local function fnum(v, d)
+	if type(v) ~= "number" then return tostring(v) end
+	return string.format("%." .. (d or 1) .. "f", v)
+end
+
+local function tip(key)
+	if C.notify and db.actor and news_manager and news_manager.send_tip then
+		news_manager.send_tip(db.actor, game.translate_string(key), nil, nil, 5000)
+	end
+end
+
+local function app_path(name)
+	return getFS():update_path("$app_data_root$", name)
+end
+
+local function vec3(v)
+	if not v then return "-" end
+	return string.format("%.1f,%.1f,%.1f", v.x, v.y, v.z)
+end
+
+-------------------------------------------------------------------------------
+-- подписи объектов
+-------------------------------------------------------------------------------
+local lab = {}
+
+local function label(npc)
+	local id = npc:id()
+	local nm = M(npc, "name") or "?"
+	local l = lab[id]
+	if l and l.name == nm then return l end -- id переиспользуются, сверяем имя
+	local comm = M(npc, "character_community") or "?"
+	local rk = M(npc, "rank_name")
+	if (rk == nil or rk == "") and ranks then rk = S(ranks.get_obj_rank_name, npc) end
+	if rk == nil or rk == "" then rk = "?" end
+	l = { id = id, name = nm, comm = comm, rank = rk, txt = string.format("%s#%d[%s/%s]", nm, id, comm, rk) }
+	lab[id] = l
+	return l
+end
+
+local function oname(obj)
+	if obj == nil then return "-" end
+	local id = M(obj, "id")
+	if id == nil then return "?" end
+	if id == 0 then return "ACTOR" end
+	local c = M(obj, "clsid")
+	if c and IsStalker and IsStalker(obj, c) then return label(obj).txt end
+	return string.format("%s#%d", M(obj, "name") or "?", id)
+end
+
+local function wkind(wpn)
+	if wpn == nil then return "-", "-" end
+	local sec = M(wpn, "section")
+	if not sec then return "?", "?" end
+	local kind = S(function() return ini_sys:r_string_ex(sec, "kind") end) or "?"
+	return sec, kind
+end
+
+local function dist_bucket(d)
+	if d < 10 then return "000-010" end
+	if d < 20 then return "010-020" end
+	if d < 35 then return "020-035" end
+	if d < 50 then return "035-050" end
+	if d < 80 then return "050-080" end
+	return "080+"
+end
+
+-------------------------------------------------------------------------------
+-- лучи: шагаем по статической геометрии так же, как движок в зрении NPC
+-------------------------------------------------------------------------------
+local function eye_pos(npc)
+	local p = M(npc, "bone_position", "bip01_head")
+	if p then return p end
+	local q = npc:position()
+	return vector():set(q.x, q.y + 1.6, q.z)
+end
+
+local function actor_points()
+	local a = db.actor
+	local head = S(function() return device().cam_pos end)
+	local pos = a:position()
+	if not head then head = vector():set(pos.x, pos.y + 1.6, pos.z) end
+	local center = M(a, "center") or vector():set(pos.x, pos.y + 1.0, pos.z)
+	return vector():set(head.x, head.y, head.z), vector():set(center.x, center.y, center.z)
+end
+
+-- возвращает { ok, dist, n, prod, leaves, solid, hits = { {name, vis, at}, ... } }
+function ray_walk(from, to)
+	local res = { ok = false, dist = 0, n = 0, prod = 1, leaves = 0, solid = false, hits = {} }
+	if not (ray_pick and from and to) then return res end
+	local dx, dy, dz = to.x - from.x, to.y - from.y, to.z - from.z
+	local dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+	res.dist = dist
+	if dist < 0.05 then res.ok = true return res end
+	dx, dy, dz = dx / dist, dy / dist, dz / dist
+	local okc = pcall(function()
+		local ray = ray_pick()
+		ray:set_flags(2) -- rqtStatic
+		local dir = vector():set(dx, dy, dz)
+		local px, py, pz = from.x, from.y, from.z
+		local remain, gone = dist, 0
+		for _ = 1, MAX_RAY_STEPS do
+			ray:set_position(vector():set(px, py, pz))
+			ray:set_direction(dir)
+			ray:set_range(remain)
+			if not ray:query() then break end
+			local r = ray:get_result()
+			local d = r.range or 0
+			if d >= remain then break end
+			local vis = r.material_vis_transparency_factor or 0
+			local name = r.material_name or "?"
+			res.n = res.n + 1
+			res.hits[res.n] = { name, vis, gone + d }
+			res.prod = res.prod * vis
+			if vis <= 0 then res.solid = true break end
+			if vis < 1 then res.leaves = res.leaves + 1 end
+			local step = d + EPS_L
+			px, py, pz = px + dx * step, py + dy * step, pz + dz * step
+			remain = remain - step
+			gone = gone + step
+			if remain <= EPS_L then break end
+		end
+	end)
+	res.ok = okc
+	return res
+end
+
+local function ray_txt(r)
+	if not r.ok then return "ray_error" end
+	if r.n == 0 then return "clear" end
+	local parts, last, cnt, lastvis, lastat = {}, nil, 0, 0, 0
+	local function flush()
+		if last then
+			parts[#parts + 1] = string.format("%s x%d (vis %.2f, first at %.1f m)", last, cnt, lastvis, lastat)
+		end
+	end
+	for i = 1, r.n do
+		local h = r.hits[i]
+		if h[1] == last and h[2] == lastvis then
+			cnt = cnt + 1
+		else
+			flush()
+			last, cnt, lastvis, lastat = h[1], 1, h[2], h[3]
+		end
+	end
+	flush()
+	return string.format("prod %.3f leaves %d%s: %s", r.prod, r.leaves, r.solid and " SOLID" or "", table.concat(parts, "; "))
+end
+
+local function ray_class(r)
+	if not r.ok then return "error" end
+	if r.solid then return "solid" end
+	if r.leaves == 0 then return "clear" end
+	if r.leaves == 1 then return "leaf1" end
+	if r.leaves == 2 then return "leaf2" end
+	return "leaf3+"
+end
+
+-- игрок в конусе обзора NPC (по направлению тела) и в дальности зрения
+local function in_cone(npc, eye, target, d)
+	local dir = M(npc, "direction")
+	local fov = M(npc, "fov")
+	local range = M(npc, "range")
+	if not (dir and fov) then return nil end
+	local tx, ty, tz = target.x - eye.x, target.y - eye.y, target.z - eye.z
+	local tl = math.sqrt(tx * tx + ty * ty + tz * tz)
+	if tl < 0.01 then return true end
+	local dl = math.sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z)
+	if dl < 0.01 then return nil end
+	local cosv = (dir.x * tx + dir.y * ty + dir.z * tz) / (tl * dl)
+	if cosv > 1 then cosv = 1 elseif cosv < -1 then cosv = -1 end
+	local ang = math.deg(math.acos(cosv))
+	if range and d > range then return false end
+	return ang <= fov * 0.5
+end
+
+-------------------------------------------------------------------------------
+-- перебор сталкеров рядом
+-------------------------------------------------------------------------------
+local function each_stalker(radius, fn)
+	local a = db.actor
+	if not (a and db.storage) then return 0 end
+	local apos = a:position()
+	local n = 0
+	for id, st in pairs(db.storage) do
+		local npc = type(st) == "table" and st.object or nil
+		if npc and id ~= 0 then
+			local c = M(npc, "clsid")
+			if c and IsStalker(npc, c) and M(npc, "alive") then
+				local p = M(npc, "position")
+				local d = p and p:distance_to(apos)
+				if d and d <= radius then
+					n = n + 1
+					fn(npc, d)
+				end
+			end
+		end
+	end
+	return n
+end
+
+-------------------------------------------------------------------------------
+-- СНИМОК
+-------------------------------------------------------------------------------
+local CVARS = {
+	"ai_aim_fire_angle", "ai_aim_inertia_time", "ai_aim_max_angle", "ai_aim_min_angle", "ai_aim_min_speed",
+	"ai_aim_predict_time", "ai_aim_queue_inertia_time", "ai_aim_use_smooth_aim", "ai_close_move_distance",
+	"ai_cover_danger_radius", "ai_cover_danger_time", "ai_cover_default_max_dist", "ai_cover_detour_radius",
+	"ai_cover_detour_time", "ai_cover_pistol_max_dist", "ai_cover_search_far_radius", "ai_cover_search_near_radius",
+	"ai_cover_shotgun_max_dist", "ai_cover_sniper_min_dist", "ai_cover_unknown_radius", "ai_cover_unknown_time",
+	"ai_crouch_look_out_delta", "ai_danger_attack_sound_mult", "ai_danger_attacked_mult", "ai_danger_corpse_mult",
+	"ai_danger_enemy_sound_mult", "ai_danger_entity_attacked_mult", "ai_danger_entity_death_mult",
+	"ai_danger_grenade_mult", "ai_danger_ricochet_mult", "ai_die_in_anomaly", "ai_enemy_inertia_time_from_actor",
+	"ai_enemy_inertia_time_to_actor", "ai_enemy_inertia_time_to_somebody", "ai_fire_make_sense_interval",
+	"ai_fire_max_height_diff", "ai_fire_min_dist", "ai_fire_range_extension", "ai_grenade_throw_delay_base",
+	"ai_grenade_throw_delay_step", "ai_hold_position_inertia_base", "ai_hold_position_inertia_random",
+	"ai_move_to_cover_run", "ai_reload_threshold", "ai_search_inertia_time", "ai_use_old_vision",
+	"ai_use_smart_covers", "ai_vision_speed_boost", "ai_wait_in_smart_cover_time",
+	"g_dispersion_base", "g_dispersion_factor", "time_factor",
+}
+
+local VISION_KEYS = {
+	"min_view_distance", "max_view_distance", "visibility_threshold", "always_visible_distance", "time_quant",
+	"decrease_value", "velocity_factor", "luminocity_factor", "transparency_threshold", "still_visible_time",
+}
+
+local JOB_NAMES = {
+	[0] = "point", [1] = "campfire", [2] = "surge", [3] = "sleep", [4] = "collector", [5] = "walker", [6] = "patrol",
+	[7] = "animpoint", [8] = "animpoint_surge", [9] = "guard", [10] = "follower", [11] = "sniper", [12] = "camper",
+	[13] = "beh", [14] = "beh_surge", [15] = "trader", [16] = "mechanic", [17] = "mob_home", [18] = "heli_move",
+	[19] = "heli_hide", [20] = "heli_point",
+}
+local JOB_DETAIL = { [6] = true, [9] = true, [11] = true, [12] = true }
+
+local function ini_val(sec, key)
+	return S(function()
+		if ini_sys:section_exist(sec) and ini_sys:line_exist(sec, key) then return ini_sys:r_string_ex(sec, key) end
+		return nil
+	end)
+end
+
+local function snap_env(L)
+	local a = db.actor
+	L[#L + 1] = "[ENV]"
+	L[#L + 1] = "level = " .. tostring(S(level.name))
+	L[#L + 1] = string.format("game_time = %s:%s", tostring(S(level.get_time_hours)), tostring(S(level.get_time_minutes)))
+	L[#L + 1] = "weather = " .. tostring(S(level.get_weather))
+	L[#L + 1] = "rain = " .. fnum(S(level.rain_factor), 2)
+	L[#L + 1] = "actor_pos = " .. vec3(a:position())
+	L[#L + 1] = "actor_community = " .. tostring(M(a, "character_community"))
+	L[#L + 1] = "actor_crouch = " .. tostring(S(function() return IsMoveState and IsMoveState("mcCrouch") end))
+	L[#L + 1] = "settings: radius=" .. tostring(C.radius) .. " ray_radius=" .. tostring(C.ray_radius)
+	L[#L + 1] = ""
+end
+
+local function snap_cvars(L)
+	L[#L + 1] = "[CVARS]"
+	local con = S(get_console)
+	for i = 1, #CVARS do
+		local v = con and M(con, "get_string", CVARS[i])
+		L[#L + 1] = CVARS[i] .. " = " .. (v ~= nil and tostring(v) or "<absent>")
+	end
+	L[#L + 1] = ""
+end
+
+local function snap_vision(L, sections)
+	L[#L + 1] = "[VISION] sections used by stalkers in this snapshot"
+	local names = {}
+	for sec in pairs(sections) do names[#names + 1] = sec end
+	table.sort(names)
+	if #names == 0 then names = { "stalker_vision_free", "stalker_vision_danger" } end
+	for _, sec in ipairs(names) do
+		local parts = {}
+		for _, k in ipairs(VISION_KEYS) do
+			local v = ini_val(sec, k)
+			if v ~= nil then parts[#parts + 1] = k .. "=" .. tostring(v) end
+		end
+		L[#L + 1] = sec .. ": " .. (#parts > 0 and table.concat(parts, " ") or "<no such section>")
+	end
+	L[#L + 1] = ""
+end
+
+local function npc_job(npc)
+	local smart = xr_gulag and S(xr_gulag.get_npc_smart, npc)
+	if not smart then return "-", "-" end
+	local info = smart.npc_info and smart.npc_info[npc:id()]
+	local job = info and info.job
+	return M(smart, "name") or "?", job and job.section or "-"
+end
+
+local function count_grenades(npc)
+	local n = 0
+	M(npc, "iterate_inventory", function(owner, item)
+		local sec = M(item, "section")
+		if sec then
+			local kind = S(function() return ini_sys:r_string_ex(sec, "kind") end)
+			if kind == "w_explosive" or sec:find("^grenade_") then n = n + 1 end
+		end
+	end, npc)
+	return n
+end
+
+local function snap_stalkers(L)
+	local a = db.actor
+	local head, center = actor_points()
+	local rows, vis_secs = {}, {}
+	local total = each_stalker(C.radius, function(npc, d)
+		local l = label(npc)
+		local wpn = M(npc, "active_item") or M(npc, "best_weapon")
+		local wsec, kind = wkind(wpn)
+		local smart, job = npc_job(npc)
+		local sq = get_object_squad and S(get_object_squad, npc)
+		local be = M(npc, "best_enemy")
+		local sec = M(npc, "section")
+		if sec then
+			local vf, vd = ini_val(sec, "vision_free_section"), ini_val(sec, "vision_danger_section")
+			if vf then vis_secs[vf] = true end
+			if vd then vis_secs[vd] = true end
+		end
+		local row = {
+			d = d,
+			string.format("%s dist=%.1f rel=%s see_actor=%s enemy=%s", l.txt, d, tostring(M(npc, "relation", a)),
+				tostring(M(npc, "see", a)), oname(be)),
+			string.format("    weapon=%s kind=%s grenades=%d health=%s rank_value=%s", wsec, kind, count_grenades(npc),
+				fnum(S(function() return npc.health end), 2), tostring(M(npc, "character_rank"))),
+			string.format("    squad=%s smart=%s job=%s", sq and (M(sq, "name") or "?") or "-", smart, job),
+			string.format("    body=%s mental=%s move=%s fov=%s range=%s accuracy=%s vis_dist_to_actor=%s lum_of_actor=%s",
+				tostring(M(npc, "body_state")), tostring(M(npc, "mental_state")), tostring(M(npc, "movement_type")),
+				fnum(M(npc, "fov"), 0), fnum(M(npc, "range"), 0), fnum(M(npc, "accuracy"), 3),
+				fnum(M(npc, "get_object_visible_distance", a), 1), fnum(M(npc, "get_object_luminocity", a), 3)),
+		}
+		if d <= C.ray_radius then
+			local eye = eye_pos(npc)
+			local r1, r2 = ray_walk(eye, head), ray_walk(eye, center)
+			row[#row + 1] = string.format("    cone=%s", tostring(in_cone(npc, eye, head, d)))
+			row[#row + 1] = "    ray_to_head:   " .. ray_txt(r1)
+			row[#row + 1] = "    ray_to_center: " .. ray_txt(r2)
+		end
+		rows[#rows + 1] = row
+	end)
+	table.sort(rows, function(x, y) return x.d < y.d end)
+	snap_vision(L, vis_secs)
+	L[#L + 1] = string.format("[STALKERS] alive within %d m: %d", C.radius, total)
+	for _, row in ipairs(rows) do
+		for i = 1, #row do L[#L + 1] = row[i] end
+	end
+	L[#L + 1] = ""
+end
+
+local function squad_txt(sq)
+	if not sq then return "?" end
+	return string.format("%s[%s x%s act=%s tgt=%s online=%s]", M(sq, "name") or "?", tostring(sq.player_id),
+		tostring(M(sq, "npc_count")), tostring(sq.current_action), tostring(sq.assigned_target_id or sq.current_target_id),
+		tostring(sq.online))
+end
+
+local function snap_smarts(L)
+	L[#L + 1] = "[SMARTS] on actor level"
+	local board = rawget(_G, "SIMBOARD")
+	if not (board and board.smarts) then
+		L[#L + 1] = "SIMBOARD not available"
+		L[#L + 1] = ""
+		return
+	end
+	local apos = db.actor:position()
+	local list = {}
+	for id, t in pairs(board.smarts) do
+		local sm = t.smrt
+		if sm and sm.is_on_actor_level then
+			list[#list + 1] = { id = id, t = t, sm = sm, d = sm.position and sm.position:distance_to(apos) or 99999 }
+		end
+	end
+	table.sort(list, function(x, y) return x.d < y.d end)
+	L[#L + 1] = "count = " .. #list
+	for _, e in ipairs(list) do
+		local sm, t = e.sm, e.t
+		local props = {}
+		if type(sm.props) == "table" then
+			for k, v in pairs(sm.props) do
+				if v and v ~= 0 then props[#props + 1] = tostring(k) .. "=" .. tostring(v) end
+			end
+			table.sort(props)
+		end
+		L[#L + 1] = string.format("%s dist=%.0f pos=%s population=%s max=%s respawn_idle=%s alarm=%s", M(sm, "name") or "?", e.d,
+			vec3(sm.position), tostring(t.population), tostring(sm.max_population), tostring(sm.respawn_idle),
+			tostring(sm.smart_alarm_time ~= nil))
+		L[#L + 1] = "    props: " .. table.concat(props, " ")
+		if type(t.squads) == "table" then
+			for sid in pairs(t.squads) do
+				local sq = S(function() return alife_object(sid) end)
+				L[#L + 1] = "    squad: " .. squad_txt(sq)
+			end
+		end
+		local jobs = sm.stalker_jobs
+		if type(jobs) == "table" then
+			local cnt, busy = {}, {}
+			for _, job in ipairs(jobs) do
+				local jt = job.job_type_id or -1
+				local jn = JOB_NAMES[jt] or (jt == -1 and "other" or ("type" .. tostring(jt)))
+				cnt[jn] = (cnt[jn] or 0) + 1
+				local holder = sm.npc_by_job_section and sm.npc_by_job_section[job.section]
+				if holder then busy[jn] = (busy[jn] or 0) + 1 end
+				if JOB_DETAIL[jt] then
+					local path = tostring(job.section):gsub("^logic@", ""):gsub("^follower_", "")
+					local pt
+					if S(level.patrol_path_exists, path) then
+						pt = S(function() return patrol(path):point(0) end)
+					end
+					local dy = pt and sm.position and (pt.y - sm.position.y) or nil
+					local hobj = holder and S(level.object_by_id, holder)
+					L[#L + 1] = string.format("    job %s %s prior=%s point=%s dy=%s%s holder=%s", jn, path,
+						tostring(job.priority or job.prior or (gulag_general and S(gulag_general.get_job_prior, job))),
+						vec3(pt), dy and fnum(dy, 1) or "-", (dy and dy >= 2.5) and " ELEVATED" or "",
+						holder and (hobj and oname(hobj) or ("id " .. tostring(holder))) or "-")
+				end
+			end
+			local parts = {}
+			for jn, n in pairs(cnt) do parts[#parts + 1] = string.format("%s %d/%d", jn, busy[jn] or 0, n) end
+			table.sort(parts)
+			L[#L + 1] = "    jobs busy/total: " .. table.concat(parts, ", ")
+		else
+			L[#L + 1] = "    jobs: not loaded"
+		end
+	end
+	L[#L + 1] = ""
+end
+
+local snap_n = 0
+
+function build_snapshot()
+	local L = {}
+	snap_n = snap_n + 1
+	L[#L + 1] = string.format("===== Ost AI Probe v%s SNAPSHOT #%d =====", VERSION, snap_n)
+	local parts = { snap_env, snap_cvars, snap_stalkers, snap_smarts }
+	for i = 1, #parts do
+		local ok, err = pcall(parts[i], L)
+		if not ok then L[#L + 1] = "! section error: " .. tostring(err) end
+	end
+	return L
+end
+
+local function write_snapshot()
+	if not db.actor then return false end
+	local L = build_snapshot()
+	local f = io.open(app_path(FILE_SNAP), "a")
+	if not f then
+		printf("! [Ost AI Probe] cannot open %s", FILE_SNAP)
+		tip("st_ostprobe_write_fail")
+		return false
+	end
+	f:write(table.concat(L, "\n"), "\n\n")
+	f:close()
+	printf("[Ost AI Probe] snapshot #%d written, %d lines", snap_n, #L)
+	tip("st_ostprobe_snap")
+	return true
+end
+
+-------------------------------------------------------------------------------
+-- ЗАПИСЬ
+-------------------------------------------------------------------------------
+local R = { on = false }
+local OPN = {}
+local on_update -- объявлена ниже, подписывается только на время записи
+
+local OP_NAMES = {
+	"action_dead", "action_dying", "action_gather_items", "action_no_alife", "action_smart_terrain_task",
+	"action_solve_zone_puzzle", "action_reach_task_location", "action_accomplish_task", "action_reach_customer_location",
+	"action_communicate_with_customer", "get_out_of_anomaly", "detect_anomaly", "action_get_item_to_kill",
+	"action_find_item_to_kill", "action_make_item_killing", "action_find_ammo", "action_aim_enemy", "action_get_ready_to_kill",
+	"action_kill_enemy", "action_retreat_from_enemy", "action_take_cover", "action_look_out", "action_hold_position",
+	"action_get_distance", "action_detour_enemy", "action_search_enemy", "action_hide_from_grenade", "action_sudden_attack",
+	"action_kill_enemy_if_not_visible", "action_reach_wounded_enemy", "action_aim_wounded_enemy",
+	"action_prepare_wounded_enemy", "action_kill_wounded_enemy", "action_post_combat_wait",
+	"action_kill_if_player_on_the_path", "action_critically_wounded", "action_kill_if_enemy_critically_wounded",
+	"action_danger_unknown_planner", "action_danger_in_direction_planner", "action_danger_grenade_planner",
+	"action_danger_by_sound_planner", "action_danger_unknown_take_cover", "action_danger_unknown_look_around",
+	"action_danger_unknown_search", "action_danger_in_direction_take_cover", "action_danger_in_direction_look_out",
+	"action_danger_in_direction_hold_position", "action_danger_in_direction_detour", "action_danger_in_direction_search",
+	"action_danger_grenade_take_cover", "action_danger_grenade_wait_for_explosion",
+	"action_danger_grenade_take_cover_after_explosion", "action_danger_grenade_look_around", "action_danger_grenade_search",
+	"action_death_planner", "action_alife_planner", "action_combat_planner", "action_anomaly_planner",
+	"action_danger_planner", "action_throw_grenade", "action_script",
+}
+
+local function build_opn()
+	if next(OPN) or not stalker_ids then return end
+	for i = 1, #OP_NAMES do
+		local v = S(function() return stalker_ids[OP_NAMES[i]] end)
+		if type(v) == "number" and not OPN[v] then OPN[v] = OP_NAMES[i]:gsub("^action_", "") end
+	end
+end
+
+local function opn(id)
+	return OPN[id] or tostring(id)
+end
+
+local function acc(tbl, key, v)
+	if type(v) ~= "number" then return end
+	local a = tbl[key]
+	if not a then a = { n = 0, s = 0, mn = math.huge, mx = -math.huge } tbl[key] = a end
+	a.n = a.n + 1
+	a.s = a.s + v
+	if v < a.mn then a.mn = v end
+	if v > a.mx then a.mx = v end
+end
+
+local function inc(tbl, key, by)
+	tbl[key] = (tbl[key] or 0) + (by or 1)
+end
+
+local function nrec(id)
+	local r = R.npc[id]
+	if not r then
+		r = { shots = 0, shots_actor = 0, hits = 0, burst = 0 }
+		R.npc[id] = r
+	end
+	return r
+end
+
+local function ev(fmt, ...)
+	if not R.on then return end
+	R.lines = R.lines + 1
+	if R.lines > MAX_LINES then return end
+	R.buf[#R.buf + 1] = string.format("%8.1f | ", (now_ms() - R.t0) / 1000) .. string.format(fmt, ...)
+end
+
+local function flush()
+	if R.f and R.buf and #R.buf > 0 then
+		R.f:write(table.concat(R.buf, "\n"), "\n")
+		R.f:flush()
+		R.buf = {}
+	end
+end
+
+local function enemy_info(npc)
+	local be = M(npc, "best_enemy")
+	if not be then return "-", nil, nil end
+	local p1, p2 = M(npc, "position"), M(be, "position")
+	return oname(be), (p1 and p2) and p1:distance_to(p2) or nil, be
+end
+
+-- обработчики. Имя = имя колбэка. Флаги колбэков не меняются.
+local H = {}
+
+H.npc_on_combat_action_changed = function(npc, old_op, new_op)
+	local l = label(npc)
+	local now = now_ms()
+	local la = R.last_act[l.id]
+	if la then inc(R.act_time, l.comm .. " | " .. opn(la.op), now - la.t) end
+	R.last_act[l.id] = { op = new_op, t = now }
+	ev("ACTION | %s | %s -> %s", l.txt, opn(old_op), opn(new_op))
+end
+
+H.npc_on_combat_action_switch = function(npc, from_op, to_op)
+	inc(R.switch, opn(from_op) .. " -> " .. opn(to_op))
+end
+
+H.npc_on_get_min_combat_dist = function(npc, base)
+	local _, kind = wkind(M(npc, "active_item"))
+	acc(R.mind, label(npc).comm .. " | " .. kind, base)
+end
+
+H.npc_on_get_max_combat_dist = function(npc, base)
+	local _, kind = wkind(M(npc, "active_item"))
+	acc(R.maxd, label(npc).comm .. " | " .. kind, base)
+end
+
+H.npc_on_best_cover_repick = function() end
+
+H.npc_on_best_cover_changed = function(npc, cover_pos, is_smart, sc_name)
+	local l = label(npc)
+	local en, _, be = enemy_info(npc)
+	local dn = cover_pos and npc:position():distance_to(cover_pos)
+	local de = (cover_pos and be) and M(be, "position"):distance_to(cover_pos) or nil
+	if de then acc(R.cover, l.comm, de) end
+	ev("COVER | %s | to_cover=%s cover_to_enemy=%s enemy=%s smart_cover=%s", l.txt, dn and fnum(dn) or "lost",
+		de and fnum(de) or "-", en, tostring(is_smart and sc_name or false))
+end
+
+H.npc_on_take_cover_destination = function(npc, cover_pos, enemy)
+	local l = label(npc)
+	local dn = cover_pos and npc:position():distance_to(cover_pos)
+	local de = (cover_pos and enemy) and M(enemy, "position"):distance_to(cover_pos) or nil
+	ev("TAKE_COVER | %s | to_cover=%s cover_to_enemy=%s enemy=%s", l.txt, dn and fnum(dn) or "-", de and fnum(de) or "-",
+		oname(enemy))
+end
+
+H.npc_on_combat_set_body_state = function() end
+H.npc_set_body_state = function() end
+H.npc_on_eval_danger = function() end
+
+H.npc_on_should_throw = function(npc)
+	local en, d = enemy_info(npc)
+	ev("GRENADE_GATE | %s | enemy=%s dist=%s", label(npc).txt, en, d and fnum(d) or "-")
+end
+
+H.npc_on_missile_throw_force = function(npc, base_force)
+	local en, d = enemy_info(npc)
+	ev("GRENADE_THROW | %s | force=%s enemy=%s dist=%s", label(npc).txt, fnum(base_force, 2), en, d and fnum(d) or "-")
+end
+
+H.npc_on_member_death_reaction = function(npc, member, is_alive)
+	ev("MEMBER_DOWN | %s | member=%s wounded_not_dead=%s", label(npc).txt, oname(member), tostring(is_alive))
+end
+
+H.npc_on_enemy_selected = function(npc, new_enemy)
+	local l = label(npc)
+	local rec = nrec(l.id)
+	local now = now_ms()
+	if rec.sel_t and now - rec.sel_t < 1000 then inc(R.skipped, "ENEMY") return end
+	rec.sel_t = now
+	ev("ENEMY | %s | new=%s", l.txt, oname(new_enemy))
+end
+
+H.npc_on_enemy_wounded_or_killed = function(npc, victim)
+	ev("VICTIM | %s | victim=%s victim_alive=%s", label(npc).txt, oname(victim), tostring(M(victim, "alive")))
+end
+
+H.npc_on_danger_location_add = function(npc, pos, radius, in_open, cover_threatened)
+	local l = label(npc)
+	inc(R.danger, l.comm .. " | in_open=" .. tostring(in_open) .. " cover_threatened=" .. tostring(cover_threatened))
+	R.dng_n = R.dng_n + 1
+	if R.dng_n % 10 == 1 then
+		ev("DANGER_LOC | %s | radius=%s in_open=%s cover_threatened=%s", l.txt, fnum(radius), tostring(in_open),
+			tostring(cover_threatened))
+	end
+end
+
+H.npc_on_weapon_shot_start = function(npc, wpn)
+	local l = label(npc)
+	local rec = nrec(l.id)
+	rec.burst = 0
+	local sec, kind = wkind(wpn)
+	rec.kind = kind
+	local en, d, be = enemy_info(npc)
+	ev("FIRE_START | %s | wpn=%s kind=%s enemy=%s dist=%s see=%s", l.txt, sec, kind, en, d and fnum(d) or "-",
+		tostring(be and M(npc, "see", be)))
+end
+
+H.npc_on_weapon_shot_stop = function(npc)
+	local l = label(npc)
+	local rec = nrec(l.id)
+	if rec.burst and rec.burst > 0 then acc(R.burst, l.comm .. " | " .. l.rank .. " | " .. tostring(rec.kind), rec.burst) end
+	ev("FIRE_STOP | %s | shots_in_burst=%d", l.txt, rec.burst or 0)
+	rec.burst = 0
+end
+
+H.npc_on_weapon_reload_start = function(npc, wpn)
+	ev("RELOAD_START | %s | wpn=%s cover=%s", label(npc).txt, (wkind(wpn)), tostring(M(npc, "affect_cover")))
+end
+
+H.npc_on_weapon_reload_stop = function(npc)
+	ev("RELOAD_STOP | %s", label(npc).txt)
+end
+
+H.npc_on_critically_wounded = function(npc, hit, bone_id)
+	ev("CRIT_WOUNDED | %s | bone=%s", label(npc).txt, tostring(bone_id))
+end
+
+H.npc_shot_dispersion = function(npc, wpn, body_state, move_type, t)
+	local l = label(npc)
+	local sec, kind = wkind(wpn)
+	local disp = type(t) == "table" and t.dispersion or nil
+	acc(R.disp, l.comm .. " | " .. l.rank .. " | " .. kind, disp)
+	-- v1.3: тот же разброс в разрезе стойки и движения (снимок показал, что точность зависит от движения)
+	acc(R.disp_state, kind .. " | body=" .. tostring(body_state) .. " move=" .. tostring(move_type), disp)
+	local rec = nrec(l.id)
+	rec.shots = rec.shots + 1
+	rec.burst = (rec.burst or 0) + 1
+	local en, d, be = enemy_info(npc)
+	if be and M(be, "id") == 0 then
+		rec.shots_actor = rec.shots_actor + 1
+		if d then inc(R.shotb, dist_bucket(d)) end
+		if not rec.first_shot then
+			rec.first_shot = now_ms()
+			ev("FIRST_SHOT_AT_ACTOR | %s | dist=%s since_first_see=%s", l.txt, d and fnum(d) or "-",
+				rec.first_see and fnum((rec.first_shot - rec.first_see) / 1000) or "not_seen_in_samples")
+		end
+	end
+	R.shot_n = R.shot_n + 1
+	if R.shot_n % 10 == 1 then
+		ev("SHOT | %s | wpn=%s disp=%s body=%s move=%s enemy=%s dist=%s", l.txt, sec, disp and fnum(disp, 4) or "-",
+			tostring(body_state), tostring(move_type), en, d and fnum(d) or "-")
+	end
+end
+
+H.actor_on_before_hit = function(shit, bone_id)
+	local who = shit and shit.draftsman
+	local wid = who and M(who, "id")
+	if not (wid and wid ~= 0 and IsStalker(who, M(who, "clsid"))) then
+		ev("HIT_ACTOR | by=%s power=%s type=%s", oname(who), fnum(shit and shit.power, 2), tostring(shit and shit.type))
+		return
+	end
+	local l = label(who)
+	local rec = nrec(l.id)
+	local now = now_ms()
+	rec.hits = rec.hits + 1
+	local d = who:position():distance_to(db.actor:position())
+	inc(R.hitb, dist_bucket(d))
+	local first = not rec.first_hit
+	if first then rec.first_hit = now end
+	-- v1.3: попадания по костям (голова или нет) и задержка первого попадания от первого выстрела
+	inc(R.hit_bone, dist_bucket(d) .. " | bone=" .. tostring(bone_id))
+	if first and rec.first_shot then acc(R.hit_delay, l.comm .. " | " .. l.rank, (now - rec.first_shot) / 1000) end
+	ev("HIT_ACTOR | %s | dist=%s power=%s type=%s bone=%s%s since_first_see=%s since_first_shot=%s", l.txt, fnum(d),
+		fnum(shit.power, 2), tostring(shit.type), tostring(bone_id), first and " FIRST" or "",
+		rec.first_see and fnum((now - rec.first_see) / 1000) or "-",
+		rec.first_shot and fnum((now - rec.first_shot) / 1000) or "-")
+end
+
+H.npc_on_before_hit = function(npc, shit, bone_id)
+	local who = shit and shit.draftsman
+	if who and M(who, "id") == 0 then
+		ev("ACTOR_HITS | %s | power=%s bone=%s", label(npc).txt, fnum(shit.power, 2), tostring(bone_id))
+	else
+		inc(R.skipped, "NPC_HIT_BY_NPC")
+	end
+end
+
+H.npc_on_death_callback = function(npc, who)
+	ev("DEATH | %s | by=%s", oname(npc), oname(who))
+end
+
+H.npc_on_hear_callback = function(npc, who_id, s_type, s_dist, s_power)
+	if who_id ~= 0 then return end
+	local l = label(npc)
+	inc(R.hear, l.comm .. " | type=" .. tostring(s_type))
+	R.hear_n = R.hear_n + 1
+	if R.hear_n % 20 == 1 then
+		ev("HEAR_ACTOR | %s | type=%s dist=%s power=%s", l.txt, tostring(s_type), fnum(s_dist), fnum(s_power, 2))
+	end
+end
+
+-- симуляция
+H.squad_on_enter_smart = function(squad, smart)
+	ev("SQUAD_ENTER | %s | smart=%s", squad_txt(squad), M(smart, "name") or "?")
+end
+
+H.squad_on_leave_smart = function(squad, smart)
+	ev("SQUAD_LEAVE | %s | smart=%s", squad_txt(squad), M(smart, "name") or "?")
+end
+
+H.squad_on_npc_death = function(squad, se_npc, killer)
+	ev("SQUAD_LOSS | %s | npc=%s killer=%s", squad_txt(squad), M(se_npc, "name") or "?", M(killer, "name") or "-")
+end
+
+H.squad_on_npc_creation = function(squad, se_npc, smart)
+	ev("SQUAD_NPC_NEW | %s | npc=%s smart=%s", squad_txt(squad), M(se_npc, "name") or "?", M(smart, "name") or "-")
+end
+
+H.squad_on_after_level_change = function(squad, old_level, new_level)
+	ev("SQUAD_LEVEL | %s | %s -> %s", squad_txt(squad), tostring(old_level), tostring(new_level))
+end
+
+H.server_entity_on_register = function(se_obj, type_name)
+	if type_name == "sim_squad_scripted" then ev("SQUAD_NEW | %s", squad_txt(se_obj)) end
+end
+
+H.server_entity_on_unregister = function(se_obj, type_name)
+	if type_name == "sim_squad_scripted" then ev("SQUAD_GONE | %s", squad_txt(se_obj)) end
+end
+
+local GROUPS = {
+	combat = {
+		"npc_on_combat_action_changed", "npc_on_combat_action_switch", "npc_on_get_min_combat_dist",
+		"npc_on_get_max_combat_dist", "npc_on_best_cover_repick", "npc_on_best_cover_changed",
+		"npc_on_take_cover_destination", "npc_on_combat_set_body_state", "npc_set_body_state", "npc_on_eval_danger",
+		"npc_on_should_throw", "npc_on_missile_throw_force", "npc_on_member_death_reaction", "npc_on_enemy_selected",
+		"npc_on_enemy_wounded_or_killed", "npc_on_danger_location_add", "npc_on_critically_wounded",
+		"npc_on_death_callback", "npc_on_hear_callback",
+	},
+	shots = {
+		"npc_on_weapon_shot_start", "npc_on_weapon_shot_stop", "npc_on_weapon_reload_start",
+		"npc_on_weapon_reload_stop", "npc_shot_dispersion", "actor_on_before_hit", "npc_on_before_hit",
+	},
+	sim = {
+		"squad_on_enter_smart", "squad_on_leave_smart", "squad_on_npc_death", "squad_on_npc_creation",
+		"squad_on_after_level_change", "server_entity_on_register", "server_entity_on_unregister",
+	},
+}
+
+local function wrap(name, fn)
+	return function(...)
+		local c = R.counts
+		if not c then return end
+		c[name] = (c[name] or 0) + 1
+		local ok, err = pcall(fn, ...)
+		if not ok then
+			local e = R.errs[name]
+			if not e then R.errs[name] = { n = 1, msg = tostring(err) } else e.n = e.n + 1 end
+		end
+	end
+end
+
+-- таблица подписчиков axr_main (local intercepts): нужна только чтобы не подписываться на то, чего нет
+local function find_intercepts()
+	if not (debug and debug.getupvalue and axr_main and type(axr_main.make_callback) == "function") then return nil end
+	local i = 1
+	while true do
+		local n, v = debug.getupvalue(axr_main.make_callback, i)
+		if not n then return nil end
+		if n == "intercepts" and type(v) == "table" then return v end
+		i = i + 1
+	end
+end
+
+local function subscribe()
+	R.reg, R.missing = {}, {}
+	local ic = S(find_intercepts)
+	local function add(list)
+		for i = 1, #list do
+			local name = list[i]
+			if ic and ic[name] == nil then
+				R.missing[#R.missing + 1] = name
+			else
+				local w = wrap(name, H[name])
+				R.reg[name] = w
+				R.counts[name] = 0
+				RegisterScriptCallback(name, w)
+			end
+		end
+	end
+	if C.rec_combat then add(GROUPS.combat) end
+	if C.rec_shots then add(GROUPS.shots) end
+	if C.rec_sim then add(GROUPS.sim) end
+	R.ic_found = ic ~= nil
+end
+
+local function unsubscribe()
+	if not R.reg then return end
+	for name, w in pairs(R.reg) do UnregisterScriptCallback(name, w) end
+	R.reg = nil
+end
+
+local function sample()
+	local a = db.actor
+	if not a then return end
+	local head = actor_points()
+	local now = now_ms()
+	local n = 0
+	each_stalker(C.ray_radius, function(npc, d)
+		n = n + 1
+		if n > 40 then return end
+		local l = label(npc)
+		local rec = nrec(l.id)
+		local see = M(npc, "see", a) and true or false
+		local enemy = M(npc, "relation", a) == 2
+		local eye = eye_pos(npc)
+		local cone = in_cone(npc, eye, head, d)
+		local r
+		if C.rec_rays then
+			r = ray_walk(eye, head)
+			local key = string.format("%s | cone=%s", ray_class(r), tostring(cone))
+			local f = R.fol[key]
+			if not f then f = { seen = 0, total = 0 } R.fol[key] = f end
+			f.total = f.total + 1
+			if see then f.seen = f.seen + 1 end
+		end
+		if see ~= (rec.see or false) then
+			rec.see = see
+			if see and not rec.first_see then rec.first_see = now end
+			ev("%s | %s | dist=%s enemy=%s cone=%s ray: %s", see and "SEE_ON" or "SEE_OFF", l.txt, fnum(d), tostring(enemy),
+				tostring(cone), r and ray_txt(r) or "off")
+		end
+		local be = M(npc, "best_enemy")
+		if be and M(be, "id") == 0 and now >= (rec.next_stat or 0) then
+			rec.next_stat = now + 5000
+			local la = R.last_act[l.id]
+			ev("STATE | %s | dist=%s see=%s action=%s body=%s move=%s can_kill=%s fire_sense=%s in_cover=%s ray: %s", l.txt,
+				fnum(d), tostring(see), la and opn(la.op) or "-", tostring(M(npc, "body_state")),
+				tostring(M(npc, "movement_type")), tostring(M(npc, "can_kill_enemy")), tostring(M(npc, "fire_make_sense")),
+				tostring(M(npc, "affect_cover")), r and ray_txt(r) or "off")
+		end
+	end)
+	R.samples = R.samples + 1
+end
+
+local function sorted_keys(t)
+	local k = {}
+	for key in pairs(t) do k[#k + 1] = key end
+	table.sort(k)
+	return k
+end
+
+function build_summary()
+	local L = {}
+	local dur = (now_ms() - R.t0) / 1000
+	L[#L + 1] = string.format("----- SUMMARY: %.0f s game time, %d samples, %d event lines%s -----", dur, R.samples, R.lines,
+		R.lines > MAX_LINES and " (limit hit, tail not written)" or "")
+	L[#L + 1] = "[CALLBACKS] fired count; 0 = never fired during this recording"
+	L[#L + 1] = "intercepts table found: " .. tostring(R.ic_found)
+	for _, name in ipairs(sorted_keys(R.counts)) do
+		local e = R.errs[name]
+		L[#L + 1] = string.format("%-34s %7d%s", name, R.counts[name],
+			e and string.format("   ! handler errors %d, first: %s", e.n, e.msg) or "")
+	end
+	for _, name in ipairs(R.missing or {}) do L[#L + 1] = string.format("%-34s  ABSENT in this game build", name) end
+
+	local function stat_block(title, tbl, unit)
+		L[#L + 1] = title
+		for _, k in ipairs(sorted_keys(tbl)) do
+			local a = tbl[k]
+			L[#L + 1] = string.format("%-46s n=%-6d avg=%-9s min=%-9s max=%s%s", k, a.n, fnum(a.s / a.n, 4), fnum(a.mn, 4),
+				fnum(a.mx, 4), unit or "")
+		end
+	end
+	local function count_block(title, tbl)
+		L[#L + 1] = title
+		for _, k in ipairs(sorted_keys(tbl)) do L[#L + 1] = string.format("%-60s %d", k, tbl[k]) end
+	end
+
+	stat_block("[DISPERSION] per shot: community | rank | weapon kind", R.disp)
+	stat_block("[DISPERSION_BY_STATE] per shot: weapon kind | body state, move type", R.disp_state)
+	stat_block("[BURST] shots per burst: community | rank | weapon kind", R.burst)
+	count_block("[HITS_ON_ACTOR_BY_BONE] distance | bone id", R.hit_bone)
+	stat_block("[FIRST_HIT_DELAY] seconds from first shot at actor to first hit: community | rank", R.hit_delay, " s")
+	stat_block("[MIN_COMBAT_DIST] community | weapon kind", R.mind, " m")
+	stat_block("[MAX_COMBAT_DIST] community | weapon kind", R.maxd, " m")
+	stat_block("[COVER_TO_ENEMY] distance from chosen cover to enemy, by community", R.cover, " m")
+	count_block("[ACTION_TIME_MS] community | combat action", R.act_time)
+	count_block("[ACTION_SWITCH_ASKED] from -> to (asked by planner, not vetoed by probe)", R.switch)
+	count_block("[DANGER_LOCATIONS] community | flags", R.danger)
+	count_block("[HEARD_ACTOR] community | sound type", R.hear)
+	count_block("[SKIPPED_LINES]", R.skipped)
+
+	L[#L + 1] = "[SHOTS_AT_ACTOR vs HITS] by distance, m"
+	local b = {}
+	for k in pairs(R.shotb) do b[k] = true end
+	for k in pairs(R.hitb) do b[k] = true end
+	for _, k in ipairs(sorted_keys(b)) do
+		local s, h = R.shotb[k] or 0, R.hitb[k] or 0
+		L[#L + 1] = string.format("%-10s shots=%-6d hits=%-5d rate=%s", k, s, h, s > 0 and fnum(100 * h / s, 1) .. "%" or "-")
+	end
+
+	L[#L + 1] = "[PER_NPC] who shot at the actor"
+	for id, r in pairs(R.npc) do
+		if r.shots_actor > 0 or r.hits > 0 then
+			local l = lab[id]
+			L[#L + 1] = string.format("%s shots=%d at_actor=%d hits=%d see_to_shot=%s see_to_hit=%s shot_to_hit=%s",
+				l and l.txt or tostring(id), r.shots, r.shots_actor, r.hits,
+				(r.first_see and r.first_shot) and fnum((r.first_shot - r.first_see) / 1000) or "-",
+				(r.first_see and r.first_hit) and fnum((r.first_hit - r.first_see) / 1000) or "-",
+				(r.first_shot and r.first_hit) and fnum((r.first_hit - r.first_shot) / 1000) or "-")
+		end
+	end
+
+	L[#L + 1] = "[FOLIAGE] ray class | actor in view cone -> seen / samples (thresholds are in the snapshot [VISION])"
+	for _, k in ipairs(sorted_keys(R.fol)) do
+		local f = R.fol[k]
+		L[#L + 1] = string.format("%-28s seen %d / %d (%s%%)", k, f.seen, f.total, fnum(100 * f.seen / f.total, 0))
+	end
+	L[#L + 1] = "----- END -----"
+	return L
+end
+
+local rec_reset
+local function rec_start()
+	if R.on or not db.actor then return false end
+	local f = io.open(app_path(FILE_EV), "a")
+	if not f then
+		printf("! [Ost AI Probe] cannot open %s", FILE_EV)
+		tip("st_ostprobe_write_fail")
+		return false
+	end
+	build_opn()
+	rec_reset(f)
+	subscribe()
+	RegisterScriptCallback("actor_on_update", on_update)
+	printf("[Ost AI Probe] recording started")
+	tip("st_ostprobe_rec_on")
+	return true
+end
+
+-- новое состояние записи и заголовок в файл (старт и смена куска)
+rec_reset = function(f)
+	R = {
+		on = true, f = f, buf = {}, lines = 0, t0 = now_ms(), real0 = real_ms(), samples = 0, next_sample = 0,
+		counts = {}, errs = {}, disp = {}, burst = {}, mind = {}, maxd = {}, cover = {}, act_time = {}, switch = {},
+		danger = {}, hear = {}, skipped = {}, shotb = {}, hitb = {}, fol = {}, npc = {}, last_act = {},
+		disp_state = {}, hit_bone = {}, hit_delay = {},
+		shot_n = 0, dng_n = 0, hear_n = 0,
+	}
+	f:write(string.format("===== Ost AI Probe v%s RECORDING level=%s game_time=%s:%s =====\n", VERSION, tostring(S(level.name)),
+		tostring(S(level.get_time_hours)), tostring(S(level.get_time_minutes))))
+	f:write(string.format("settings: ray_radius=%s sample_sec=%s combat=%s shots=%s sim=%s rays=%s\n", tostring(C.ray_radius),
+		tostring(C.sample_sec), tostring(C.rec_combat), tostring(C.rec_shots), tostring(C.rec_sim), tostring(C.rec_rays)))
+end
+
+-- итог текущего куска в файл; подписки и файл остаются
+local function rec_close_chunk()
+	local now = now_ms()
+	for id, la in pairs(R.last_act) do
+		local l = lab[id]
+		if l then inc(R.act_time, l.comm .. " | " .. opn(la.op), now - la.t) end
+	end
+	flush()
+	local ok, L = pcall(build_summary)
+	if ok then
+		R.f:write(table.concat(L, "\n"), "\n\n")
+	else
+		R.f:write("! summary error: " .. tostring(L) .. "\n\n")
+	end
+end
+
+-- автозапись: закрыть кусок и сразу начать следующий, без перерегистрации колбэков
+local function rec_roll()
+	if not R.on then return end
+	rec_close_chunk()
+	local f, reg, missing = R.f, R.reg, R.missing
+	f:flush()
+	rec_reset(f)
+	R.reg, R.missing = reg, missing
+	for name in pairs(reg or {}) do R.counts[name] = 0 end
+end
+
+local function rec_stop()
+	if not R.on then return end
+	unsubscribe()
+	UnregisterScriptCallback("actor_on_update", on_update)
+	rec_close_chunk()
+	R.f:close()
+	local lines = R.lines
+	R = { on = false }
+	printf("[Ost AI Probe] recording stopped, %d event lines", lines)
+	tip("st_ostprobe_rec_off")
+end
+
+-------------------------------------------------------------------------------
+-- MCM кнопки
+-------------------------------------------------------------------------------
+function btn_snapshot()
+	if C.enable then write_snapshot() end
+end
+
+function btn_record()
+	if not C.enable then return end
+	if R.on then rec_stop() else rec_start() end
+end
+
+
+-------------------------------------------------------------------------------
+-- ПЕРЕПИСЬ
+-------------------------------------------------------------------------------
+local RANK_ORDER = { "novice", "trainee", "experienced", "professional", "veteran", "expert", "master", "legend" }
+local CS = { on = false, squads = {}, deaths = {}, births = {}, next_check = 0, last_sec = nil, rows = 0 }
+
+local function game_sec()
+	return S(function() return game.get_game_time():diffSec(level.get_start_time()) end)
+end
+
+local function is_squad_se(se)
+	local c = se and M(se, "clsid")
+	return c ~= nil and (c == clsid.online_offline_group_s or c == clsid.online_offline_group)
+end
+
+local function se_level(se)
+	return S(function() return alife():level_name(game_graph():vertex(se.m_game_vertex_id):level_id()) end) or "?"
+end
+
+local function cs_key(se)
+	return se_level(se) .. ";" .. tostring(se.player_id or "?")
+end
+
+local function census_scan_all()
+	CS.squads = {}
+	local n = 0
+	for i = 1, 65534 do
+		local se = alife_object(i)
+		if se and is_squad_se(se) then
+			CS.squads[i] = true
+			n = n + 1
+		end
+	end
+	return n
+end
+
+local CH = {}
+CH.server_entity_on_register = function(se, type_name)
+	if type_name == "sim_squad_scripted" then CS.squads[se.id] = true end
+end
+CH.server_entity_on_unregister = function(se, type_name)
+	if type_name == "sim_squad_scripted" then CS.squads[se.id] = nil end
+end
+CH.squad_on_npc_death = function(squad)
+	local k = cs_key(squad)
+	CS.deaths[k] = (CS.deaths[k] or 0) + 1
+end
+CH.squad_on_npc_creation = function(squad)
+	local k = cs_key(squad)
+	CS.births[k] = (CS.births[k] or 0) + 1
+end
+
+local CHW = {}
+for name, fn in pairs(CH) do
+	CHW[name] = function(...)
+		local ok, err = pcall(fn, ...)
+		if not ok then CS.err = tostring(err) end
+	end
+end
+
+function build_census_rows(day_txt)
+	local agg = {}
+	local function get(k)
+		local a = agg[k]
+		if not a then
+			a = { squads = 0, npcs = 0, rank_sum = 0, tiers = {}, points = 0 }
+			for i = 1, #RANK_ORDER do a.tiers[RANK_ORDER[i]] = 0 end
+			agg[k] = a
+		end
+		return a
+	end
+	local sim = alife()
+	for id in pairs(CS.squads) do
+		local sq = sim:object(id)
+		if not (sq and is_squad_se(sq)) then
+			CS.squads[id] = nil
+		else
+			pcall(function() -- сломанный отряд пропускаем, остальные пишем
+			local a = get(cs_key(sq))
+			a.squads = a.squads + 1
+			for m in sq:squad_members() do
+				local se = m.object or (m.id and sim:object(m.id))
+				if se then
+					a.npcs = a.npcs + 1
+					local r = M(se, "rank") or 0
+					a.rank_sum = a.rank_sum + r
+					local c = M(se, "clsid")
+					if c and IsStalker(nil, c) then
+						local tn = S(ranks.get_se_obj_rank_name, se)
+						if tn and a.tiers[tn] then a.tiers[tn] = a.tiers[tn] + 1 end
+					end
+				end
+			end
+			end)
+		end
+	end
+	-- занятые точки: точка считается за группировкой её первого отряда
+	local board = rawget(_G, "SIMBOARD")
+	if board and board.smarts then
+		for sid, t in pairs(board.smarts) do
+			if type(t.squads) == "table" then
+				for qid in pairs(t.squads) do
+					local sq = sim:object(qid)
+					if sq and is_squad_se(sq) then
+						local smart = t.smrt
+						local lvl = smart and se_level(smart) or "?"
+						local a = get(lvl .. ";" .. tostring(sq.player_id or "?"))
+						a.points = a.points + 1
+						break
+					end
+				end
+			end
+		end
+	end
+	for k in pairs(CS.deaths) do get(k) end
+	for k in pairs(CS.births) do get(k) end
+	local keys = {}
+	for k in pairs(agg) do keys[#keys + 1] = k end
+	table.sort(keys)
+	local out = {}
+	for _, k in ipairs(keys) do
+		local a = agg[k]
+		local t = {}
+		for i = 1, #RANK_ORDER do t[i] = a.tiers[RANK_ORDER[i]] end
+		out[#out + 1] = string.format("%s;%s;%d;%d;%d;%d;%s;%d;%d", day_txt, k, a.squads, a.npcs, a.points, a.rank_sum,
+			table.concat(t, ";"), CS.deaths[k] or 0, CS.births[k] or 0)
+	end
+	CS.deaths, CS.births = {}, {}
+	return out
+end
+
+local function census_write()
+	local path = app_path(FILE_CEN)
+	local exists = io.open(path, "r")
+	if exists then exists:close() end
+	local f = io.open(path, "a")
+	if not f then
+		printf("! [Ost AI Probe] cannot open %s", FILE_CEN)
+		return false
+	end
+	if not exists then
+		f:write("game_day;game_time;level;faction;squads;npcs;points;rank_sum;" .. table.concat(RANK_ORDER, ";") .. ";deaths;new_npcs\n")
+	end
+	local day = S(level.get_time_days) or 0
+	local hh, mm = S(level.get_time_hours) or 0, S(level.get_time_minutes) or 0
+	local rows = build_census_rows(string.format("%d;%02d:%02d", day, hh, mm))
+	f:write(table.concat(rows, "\n"), "\n")
+	f:close()
+	CS.rows = CS.rows + #rows
+	return true
+end
+
+local function census_update()
+	if not CS.on then return end
+	local now = real_ms()
+	if now < CS.next_check then return end
+	CS.next_check = now + 5000
+	local gs = game_sec()
+	if not gs then return end
+	if not CS.last_sec then CS.last_sec = gs return end
+	local period = math.max(0.5, tonumber(C.census_hours) or 2) * 3600
+	if gs - CS.last_sec >= period then
+		CS.last_sec = gs
+		local ok, err = pcall(census_write)
+		if not ok then printf("! [Ost AI Probe] census error: %s", tostring(err)) end
+	end
+end
+
+local function census_start()
+	if CS.on or not db.actor then return end
+	local ok, n = pcall(census_scan_all)
+	if not ok then
+		printf("! [Ost AI Probe] census scan error: %s", tostring(n))
+		return
+	end
+	CS.on, CS.deaths, CS.births, CS.last_sec, CS.next_check = true, {}, {}, nil, 0
+	for name, w in pairs(CHW) do RegisterScriptCallback(name, w) end
+	RegisterScriptCallback("actor_on_update", census_update)
+	printf("[Ost AI Probe] census on, %d squads", n)
+end
+
+local function census_stop()
+	if not CS.on then return end
+	for name, w in pairs(CHW) do UnregisterScriptCallback(name, w) end
+	UnregisterScriptCallback("actor_on_update", census_update)
+	CS.on = false
+	CS.squads = {}
+end
+
+local function census_sync()
+	if C.enable and C.census_on and db.actor then census_start() else census_stop() end
+end
+
+-------------------------------------------------------------------------------
+-- колбэки
+-------------------------------------------------------------------------------
+local function apply_cfg()
+	load_cfg()
+	if not C.enable and R.on then rec_stop() end
+	if C.enable and C.auto_rec and not R.on and db.actor then rec_start() end
+	census_sync()
+end
+
+on_update = function()
+	if not R.on then return end
+	local now = now_ms()
+	if now >= R.next_sample then
+		R.next_sample = now + math.max(0.25, tonumber(C.sample_sec) or 1) * 1000
+		local ok, err = pcall(sample)
+		if not ok then
+			local e = R.errs.sampler
+			if not e then R.errs.sampler = { n = 1, msg = tostring(err) } R.counts.sampler = 0 else e.n = e.n + 1 end
+		end
+		flush()
+	end
+	if (tonumber(C.rec_max_min) or 0) > 0 and real_ms() - R.real0 >= C.rec_max_min * 60000 then
+		if C.auto_rec then rec_roll() else rec_stop() end
+	end
+end
+
+local function mod_ok(m)
+	if ui_mcm and ui_mcm.get_mod_key then return ui_mcm.get_mod_key(m) end
+	return true
+end
+
+local function on_key_press(key)
+	if not C.enable then return end
+	if C.key_snap ~= -1 and key == C.key_snap and mod_ok(C.key_snap_mod) then
+		write_snapshot()
+	elseif C.key_rec ~= -1 and key == C.key_rec and mod_ok(C.key_rec_mod) then
+		if R.on then rec_stop() else rec_start() end
+	end
+end
+
+local function on_first_update()
+	load_cfg()
+	lab = {}
+	if C.enable and C.auto_rec and not R.on then rec_start() end
+	census_sync()
+end
+
+local function on_net_destroy()
+	if R.on then rec_stop() end
+	census_stop()
+	lab = {}
+end
+
+function on_mcm_load()
+	local radio = ui_mcm and ui_mcm.kb_mod_radio or "radio_h"
+	local mods = { { 0, "mcm_kb_mod_none" }, { 1, "mcm_kb_mod_shift" }, { 2, "mcm_kb_mod_ctrl" }, { 3, "mcm_kb_mod_alt" } }
+	return { id = MCM_ID, sh = true, gr = {
+		{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_ostprobe_title", size = { 512, 50 }, spacing = 20 },
+		{ id = "enable", type = "check", val = 1, def = false },
+		{ id = "notify", type = "check", val = 1, def = true },
+		{ id = "div1", type = "line" },
+		{ id = "key_snap", type = "key_bind", val = 2, def = -1 },
+		{ id = "key_snap_mod", type = radio, val = 2, def = 0, hint = "mcm_kb_modifier", content = mods },
+		{ id = "btn_snapshot", type = "button", functor = { btn_snapshot } },
+		{ id = "radius", type = "track", val = 2, min = 50, max = 300, step = 10, def = 150 },
+		{ id = "div2", type = "line" },
+		{ id = "key_rec", type = "key_bind", val = 2, def = -1 },
+		{ id = "key_rec_mod", type = radio, val = 2, def = 0, hint = "mcm_kb_modifier", content = mods },
+		{ id = "btn_record", type = "button", functor = { btn_record } },
+		{ id = "rec_combat", type = "check", val = 1, def = true },
+		{ id = "rec_shots", type = "check", val = 1, def = true },
+		{ id = "rec_sim", type = "check", val = 1, def = true },
+		{ id = "rec_rays", type = "check", val = 1, def = true },
+		{ id = "ray_radius", type = "track", val = 2, min = 20, max = 150, step = 10, def = 80 },
+		{ id = "sample_sec", type = "track", val = 2, min = 0.5, max = 5, step = 0.5, def = 1 },
+		{ id = "rec_max_min", type = "track", val = 2, min = 1, max = 60, step = 1, def = 10 },
+		{ id = "div3", type = "line" },
+		{ id = "auto_rec", type = "check", val = 1, def = true },
+		{ id = "census_on", type = "check", val = 1, def = true },
+		{ id = "census_hours", type = "track", val = 2, min = 0.5, max = 12, step = 0.5, def = 2 },
+	} }
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", on_first_update)
+	RegisterScriptCallback("on_key_press", on_key_press)
+	RegisterScriptCallback("actor_on_net_destroy", on_net_destroy)
+	RegisterScriptCallback("on_option_change", apply_cfg)
+	RegisterScriptCallback("mcm_option_change", apply_cfg)
+end
+
+-- для тестов
+function _test_api()
+	return {
+		C = C, H = H, GROUPS = GROUPS, rec_start = rec_start, rec_stop = rec_stop, snapshot = write_snapshot,
+		R = function() return R end, sample = sample, load_cfg = load_cfg, on_update = function() return on_update() end,
+		on_key_press = on_key_press, ray_txt = ray_txt, ray_class = ray_class, in_cone = in_cone,
+		CS = function() return CS end, census_update = census_update, CH = CH,
+	}
+end

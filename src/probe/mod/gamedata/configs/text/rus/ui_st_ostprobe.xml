@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_ostprobe">
+		<text>Ost — AI Probe</text>
+	</string>
+	<string id="ui_mcm_ostprobe_title">
+		<text>Ost — зонд ИИ</text>
+	</string>
+	<string id="ui_mcm_ostprobe_enable">
+		<text>Включить зонд</text>
+	</string>
+	<string id="ui_mcm_ostprobe_enable_desc">
+		<text>Зонд ничего не меняет в игре, только читает данные и пишет их в файлы в папке appdata. Пока выключен, кнопки и клавиши зонда не работают.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_notify">
+		<text>Уведомления</text>
+	</string>
+	<string id="ui_mcm_ostprobe_notify_desc">
+		<text>Короткое сообщение на экране при снимке, старте и остановке записи.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_key_snap">
+		<text>Клавиша «снимок»</text>
+	</string>
+	<string id="ui_mcm_ostprobe_key_snap_desc">
+		<text>Пишет снимок в файл ost_ai_probe_snapshot.txt: настройки ИИ, сталкеры рядом, лучи от них до игрока, точки уровня и работы на них. По умолчанию не назначена.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_btn_snapshot">
+		<text>Сделать снимок сейчас</text>
+	</string>
+	<string id="ui_mcm_ostprobe_btn_snapshot_desc">
+		<text>То же, что клавиша «снимок». Работает, когда зонд включён и игра загружена.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_radius">
+		<text>Радиус снимка, м</text>
+	</string>
+	<string id="ui_mcm_ostprobe_radius_desc">
+		<text>Сталкеры ближе этого расстояния попадают в снимок.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_key_rec">
+		<text>Клавиша «запись»</text>
+	</string>
+	<string id="ui_mcm_ostprobe_key_rec_desc">
+		<text>Первое нажатие начинает запись событий в файл ost_ai_probe_events.txt, второе останавливает и дописывает сводку. По умолчанию не назначена.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_btn_record">
+		<text>Начать или остановить запись</text>
+	</string>
+	<string id="ui_mcm_ostprobe_btn_record_desc">
+		<text>То же, что клавиша «запись». Во время записи игра нагружена сильнее обычного.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_combat">
+		<text>Записывать бой</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_combat_desc">
+		<text>Смена боевых действий, укрытия, гранаты, выбор врага, реакция на гибель товарища, слух.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_shots">
+		<text>Записывать стрельбу</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_shots_desc">
+		<text>Разброс каждого выстрела, очереди, перезарядки, попадания по игроку и по NPC.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_sim">
+		<text>Записывать симуляцию</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_sim_desc">
+		<text>Приход и уход отрядов на точки, потери, новые отряды, переходы между уровнями.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_rays">
+		<text>Записывать лучи</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_rays_desc">
+		<text>При каждом опросе проверяет, что стоит между глазами NPC и игроком: листва, стены. Нужно для проверки кустов.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_ray_radius">
+		<text>Радиус лучей и опроса, м</text>
+	</string>
+	<string id="ui_mcm_ostprobe_ray_radius_desc">
+		<text>Сталкеры ближе этого расстояния опрашиваются при записи и получают лучи в снимке.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_sample_sec">
+		<text>Период опроса, с</text>
+	</string>
+	<string id="ui_mcm_ostprobe_sample_sec_desc">
+		<text>Как часто при записи опрашиваются сталкеры рядом.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_max_min">
+		<text>Авто-стоп записи, мин</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_max_min_desc">
+		<text>Запись сама остановится через столько минут реального времени.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_auto_rec">
+		<text>Автозапись</text>
+	</string>
+	<string id="ui_mcm_ostprobe_auto_rec_desc">
+		<text>Запись событий идёт сама с момента загрузки сейва, кусками (длина куска — «предел записи, минут»). Клавиша записи не нужна. Выключи, если хочешь записывать только по клавише.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_census_on">
+		<text>Перепись Зоны</text>
+	</string>
+	<string id="ui_mcm_ostprobe_census_on_desc">
+		<text>Раз в несколько игровых часов пишет в ost_ai_probe_census.csv по каждой локации и группировке, включая мутантов: отряды, бойцы, ранги, занятые точки, смерти и новые бойцы за период. Можно держать включённой долго, нагрузка маленькая.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_census_hours">
+		<text>Период переписи, игровых часов</text>
+	</string>
+	<string id="ui_mcm_ostprobe_census_hours_desc">
+		<text>Как часто перепись делает запись.</text>
+	</string>
+	<string id="st_ostprobe_snap">
+		<text>Зонд: снимок записан</text>
+	</string>
+	<string id="st_ostprobe_rec_on">
+		<text>Зонд: запись идёт</text>
+	</string>
+	<string id="st_ostprobe_rec_off">
+		<text>Зонд: запись остановлена</text>
+	</string>
+	<string id="st_ostprobe_write_fail">
+		<text>Зонд: не удалось открыть файл</text>
+	</string>
+</string_table>

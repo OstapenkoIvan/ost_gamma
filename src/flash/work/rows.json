@@ -1,0 +1,3302 @@
+{
+"wpn_9a91": {
+"kind": "rifle",
+"size": "flash_m",
+"pp": "05",
+"lr": 0.01,
+"lt": 0.2,
+"ld": true,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_abakan": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_abakan_n": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_ace21": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ace52": {
+"kind": "rifle",
+"size": "l",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_adar2_15": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_aek": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak101": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak101_camo": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak102": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak103": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak103_camo": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak104": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak104_alfa": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak105": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak105_shakal": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak105_sp": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak105_swamp": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak12": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak12_custom": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak12_custom_mono_kit": {
+"kind": "rifle",
+"size": "m",
+"pp": "",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak12_m1": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak5c_bas": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak5c_isg": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak74": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak74_isg": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak74_n": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak74_pmc": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak74m": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak74m_beard": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak74m_camo": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak74m_n": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak74u": {
+"kind": "rifle",
+"size": "flash_m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak74u_isg": {
+"kind": "rifle",
+"size": "flash_m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak74u_m1_isg": {
+"kind": "rifle",
+"size": "flash_m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak74u_n1": {
+"kind": "rifle",
+"size": "flash_m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ak74u_tac": {
+"kind": "rifle",
+"size": "flash_m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_akm": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_akm_alfa": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_akm_bas": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_akm_isg": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_akms": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_akms_alt": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_akms_bas": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_aks": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_aks74_new": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_am17": {
+"kind": "rifle",
+"size": "flash_m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_amb17": {
+"kind": "rifle",
+"size": "sil_m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_aps": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_aps_bas": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_aps_bas_apsabigo": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ar15_freedom": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ash12": {
+"kind": "rifle",
+"size": "m",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_ash12_sup": {
+"kind": "rifle",
+"size": "m",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_aug": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_aug_a1_bas": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_aug_a1_custom_bas": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_aug_a3": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_aug_a3_bas": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_aug_a3_custom_bas": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_aug_freedom": {
+"kind": "smg",
+"size": "s",
+"pp": "03",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_aug_merc": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_aug_modern": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_benelli_m1014": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_beretta": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_beretta_camo": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_bizon": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_bm16": {
+"kind": "shotgun",
+"size": "flash_xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_bm16_full": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_bm16_full_alt_23": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_brn180": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_colt1911": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_colt1911_camo": {
+"kind": "",
+"size": "s",
+"pp": "",
+"lr": 0.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_colt1911_custom": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_colt1911_duty": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_colt1911_n": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_cz52": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_cz75": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_cz75_auto": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_desert_eagle": {
+"kind": "pistol",
+"size": "flash_l",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_desert_eagle_nimble": {
+"kind": "pistol",
+"size": "flash_l",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_dtmdr": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_dtmdr_black": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_dtmdr_black_sup": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_dtmdr_sup": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_dvl10": {
+"kind": "sniper",
+"size": "xl",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_dvl10_m1": {
+"kind": "sniper",
+"size": "sil_m",
+"pp": "",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_eft_mts_255": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_eft_rsh12": {
+"kind": "pistol",
+"size": "flash_l",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_fal": {
+"kind": "rifle",
+"size": "l",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_fal_aus": {
+"kind": "rifle",
+"size": "l",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_fal_sa58_osw": {
+"kind": "rifle",
+"size": "flash_m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_famas3": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_fn2000": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_fn2000_camo": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_fn2000_custom": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_fn2000_nimble": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_fn57": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_fnc": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_fnp45": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_fnx45": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_fnx45_custom": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_fort": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_fort17": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_fort500": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_fort_snag": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_g3": {
+"kind": "rifle",
+"size": "l",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_g36": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_g36_camo": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_g36k_rwap": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_g36ka4_rwap": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_g36nimble_rwap": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_g36v_rwap": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_g36v_rwap_cut_kit": {
+"kind": "rifle",
+"size": "flash_m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_g3sg1": {
+"kind": "rifle",
+"size": "l",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_g43": {
+"kind": "sniper",
+"size": "l",
+"pp": "06",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_gauss": {
+"kind": "sniper",
+"size": "?",
+"pp": "",
+"lr": 4.0,
+"lt": 0.5,
+"ld": false,
+"ss": "0",
+"flame_removed": false
+},
+"wpn_glock": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_glock17": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_glock17_m1": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_glock_custom": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_glock_modern": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_grot": {
+"kind": "rifle",
+"size": "m",
+"pp": "03",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_grot_short": {
+"kind": "rifle",
+"size": "flash_m",
+"pp": "03",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_grot_short_tan": {
+"kind": "rifle",
+"size": "flash_m",
+"pp": "03",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_grot_tan": {
+"kind": "rifle",
+"size": "m",
+"pp": "03",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_groza": {
+"kind": "rifle",
+"size": "flash_m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_groza_nimble": {
+"kind": "rifle",
+"size": "flash_m",
+"pp": "",
+"lr": 0.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_gsh18": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_gsh18_custom": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_hk21": {
+"kind": "rifle",
+"size": "l",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_hk416": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_hk417": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_howa20": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_hpsa": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_ithacam37": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_ithacam37_mag": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_ithacam37_sawnoff": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_ithacam37_stakeout": {
+"kind": "shotgun",
+"size": "flash_xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_ithacam37_stakeout_20x70": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_ithacam37_trench": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_k98": {
+"kind": "sniper",
+"size": "xl",
+"pp": "05",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_k98_mod": {
+"kind": "sniper",
+"size": "xl",
+"pp": "05",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_kiparis": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_korth": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_korth_custom": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_kriss_vector": {
+"kind": "smg",
+"size": "s",
+"pp": "",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ks23": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_ks23_23_up": {
+"kind": "shotgun",
+"size": "flash_xl",
+"pp": "",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_ks23_ecolog": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_ks23_kaban": {
+"kind": "shotgun",
+"size": "flash_xl",
+"pp": "",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_ks23_kaban_kab_up": {
+"kind": "shotgun",
+"size": "flash_xl",
+"pp": "",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ksg23": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_l85": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_l85_m1": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_l85_m2": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_l85_m3": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_l85_modern": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_l96a1": {
+"kind": "sniper",
+"size": "xl",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_l96a1m": {
+"kind": "",
+"size": "xl",
+"pp": "",
+"lr": 0.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_lr300": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_lr300_camo": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_m16": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_m16a2": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_m24": {
+"kind": "sniper",
+"size": "xl",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_m249": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_m4": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_m4_butcher": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_m4_ru556": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_m4_tac": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_m4a1_camo": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_m4a1_siber": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_m60": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_m79": {
+"kind": "explosive",
+"size": "grenade",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_m82": {
+"kind": "sniper",
+"size": "m",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_m98b": {
+"kind": "sniper",
+"size": "xl",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_mk14": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_mk47": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_mk47_sup": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_mosin": {
+"kind": "sniper",
+"size": "xl",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_mosin_obrez": {
+"kind": "sniper",
+"size": "flash_xl",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_mossberg590_rail": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_mp133": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_mp153": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_mp153_m1": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_mp155": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_mp412": {
+"kind": "pistol",
+"size": "flash_l",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_mp443": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_mp5": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_mp5_kurtz": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_mp5_nimble": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_mp5sd": {
+"kind": "smg",
+"size": "sil_s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_mp7": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_mp9": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_oc33": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 2.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_p90": {
+"kind": "smg",
+"size": "s",
+"pp": "03",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_p90_gs": {
+"kind": "smg",
+"size": "s",
+"pp": "03",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_p90gamma": {
+"kind": "smg",
+"size": "s",
+"pp": "03",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_pb": {
+"kind": "pistol",
+"size": "sil_s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_pb_bas": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_pb_bas_custom": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_pkm_siber": {
+"kind": "rifle",
+"size": "l",
+"pp": "",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_pkm_zenit_siber": {
+"kind": "rifle",
+"size": "l",
+"pp": "",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_pkp_siber": {
+"kind": "rifle",
+"size": "l",
+"pp": "",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_pl15": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_pl15_pl15_scolaz": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_pl15_tan": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_pl15_tan_pl15_scolaz": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_pm": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_pm_actor": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_pm_bas": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_pm_bas_actor": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_pm_bas_custom": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_pm_custom": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_pmm_bas": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_pp2000": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_pp2000_operator": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ppsh41": {
+"kind": "smg",
+"size": "s",
+"pp": "03",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_ppsh41_rednew": {
+"kind": "smg",
+"size": "s",
+"pp": "03",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_ppsh41_woodnew": {
+"kind": "smg",
+"size": "s",
+"pp": "03",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_protecta": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_protecta_aim": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_protecta_camo": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_protecta_custom": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_protecta_nimble": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_raptr": {
+"kind": "shotgun",
+"size": "flash_m",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_remington700": {
+"kind": "sniper",
+"size": "xl",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_remington700_lapua700": {
+"kind": "",
+"size": "xl",
+"pp": "",
+"lr": 0.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_remington870": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_rg-6": {
+"kind": "explosive",
+"size": "grenade",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_rpd": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_rpg7": {
+"kind": "explosive",
+"size": "?",
+"pp": "",
+"lr": 20.0,
+"lt": 0.75,
+"ld": false,
+"ss": "0",
+"flame_removed": false
+},
+"wpn_rpk": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_rpk74": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_rpk74_16": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_saiga12s": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_saiga12s_isg": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_saiga12s_m1": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_saiga12s_m2": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_scar_new": {
+"kind": "rifle",
+"size": "l",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_scar_siber": {
+"kind": "rifle",
+"size": "l",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_scar_siber_black": {
+"kind": "rifle",
+"size": "l",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_scar_siber_m1": {
+"kind": "rifle",
+"size": "l",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_scar_siber_m1_black": {
+"kind": "rifle",
+"size": "l",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_scar_siber_m2": {
+"kind": "rifle",
+"size": "l",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_scar_siber_m2_custom": {
+"kind": "rifle",
+"size": "l",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sig220": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_sig220_n": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_sig220_n_u2p2g0r": {
+"kind": "",
+"size": "s",
+"pp": "",
+"lr": 0.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sig220_n_upg220": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sig226": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_sig550": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sig550_camo": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sig550_custom": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sig550_luckygun": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sig550_sniper": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sig552": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sks": {
+"kind": "sniper",
+"size": "m",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_sks_b": {
+"kind": "sniper",
+"size": "m",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sks_modern": {
+"kind": "sniper",
+"size": "m",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_sks_molot": {
+"kind": "sniper",
+"size": "m",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sks_tac": {
+"kind": "sniper",
+"size": "m",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_spas12": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_spas12_custom": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_spas12_nimble": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sr1m": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_sr1m_gurza_up": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sr1m_sr1upgr1": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sr25": {
+"kind": "sniper",
+"size": "l",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sr2_m1": {
+"kind": "smg",
+"size": "s",
+"pp": "",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sr2_veresk": {
+"kind": "smg",
+"size": "s",
+"pp": "",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sr2_veresk_sr2_upkit": {
+"kind": "smg",
+"size": "s",
+"pp": "",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_steyr_scout": {
+"kind": "sniper",
+"size": "xl",
+"pp": "",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_steyr_scout_big": {
+"kind": "sniper",
+"size": "xl",
+"pp": "",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_sv98": {
+"kind": "sniper",
+"size": "xl",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_svd": {
+"kind": "sniper",
+"size": "l",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_svd_m1": {
+"kind": "sniper",
+"size": "l",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_svd_nimble": {
+"kind": "sniper",
+"size": "l",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_svds": {
+"kind": "sniper",
+"size": "l",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_svds_pmc": {
+"kind": "sniper",
+"size": "l",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_svt40": {
+"kind": "sniper",
+"size": "l",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_svu": {
+"kind": "sniper",
+"size": "l",
+"pp": "05",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_svu_alt": {
+"kind": "sniper",
+"size": "l",
+"pp": "05",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_svu_nimble": {
+"kind": "sniper",
+"size": "l",
+"pp": "05",
+"lr": 4.0,
+"lt": 0.2,
+"ld": true,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_thompson_m1a1": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_toz106": {
+"kind": "shotgun",
+"size": "flash_l",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_toz106_m1": {
+"kind": "shotgun",
+"size": "flash_l",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_toz34": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_toz34_bull": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_toz34_mark4_23": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_toz34_obrez": {
+"kind": "shotgun",
+"size": "flash_xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_trg": {
+"kind": "",
+"size": "xl",
+"pp": "",
+"lr": 0.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_tt33": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_tt33_modern": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_type63": {
+"kind": "rifle",
+"size": "m",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_udp9": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ump45": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_ump45_custom": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_usp": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_usp_tac": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_usp_tac_45": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_uzi": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_uzi_micro": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_uzi_mini": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_val": {
+"kind": "rifle",
+"size": "sil_m",
+"pp": "05",
+"lr": 0.01,
+"lt": 0.2,
+"ld": true,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_val_modern": {
+"kind": "rifle",
+"size": "sil_m",
+"pp": "05",
+"lr": 0.01,
+"lt": 0.2,
+"ld": true,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_val_tac": {
+"kind": "rifle",
+"size": "sil_m",
+"pp": "05",
+"lr": 0.01,
+"lt": 0.2,
+"ld": true,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_vepr": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_vihr": {
+"kind": "rifle",
+"size": "flash_m",
+"pp": "05",
+"lr": 0.01,
+"lt": 0.2,
+"ld": true,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_vintorez": {
+"kind": "rifle",
+"size": "sil_m",
+"pp": "05",
+"lr": 0.01,
+"lt": 0.2,
+"ld": true,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_vintorez_isg": {
+"kind": "rifle",
+"size": "sil_m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_vintorez_m1": {
+"kind": "rifle",
+"size": "sil_m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_vintorez_m2": {
+"kind": "rifle",
+"size": "sil_m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_vintorez_n1": {
+"kind": "rifle",
+"size": "sil_m",
+"pp": "05",
+"lr": 0.01,
+"lt": 0.2,
+"ld": true,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_vintorez_nimble": {
+"kind": "rifle",
+"size": "sil_m",
+"pp": "05",
+"lr": 0.01,
+"lt": 0.2,
+"ld": true,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_vityaz": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_vsk94": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 0.01,
+"lt": 0.2,
+"ld": true,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_vssk": {
+"kind": "sniper",
+"size": "sil_m",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "1",
+"flame_removed": true
+},
+"wpn_vz61": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_vz61_alt": {
+"kind": "smg",
+"size": "s",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_wa2000": {
+"kind": "sniper",
+"size": "m",
+"pp": "06",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_walther": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_walther_p99": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_walther_p99_mod9": {
+"kind": "pistol",
+"size": "s",
+"pp": "03",
+"lr": 3.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_wincheaster1300": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_wincheaster1300_trapper": {
+"kind": "shotgun",
+"size": "xl",
+"pp": "05",
+"lr": 6.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_winchester1873": {
+"kind": "sniper",
+"size": "xl",
+"pp": "05",
+"lr": 4.0,
+"lt": 0.2,
+"ld": false,
+"ss": "0",
+"flame_removed": true
+},
+"wpn_xm4": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+},
+"wpn_xm8": {
+"kind": "rifle",
+"size": "m",
+"pp": "05",
+"lr": 5.0,
+"lt": 0.2,
+"ld": false,
+"ss": "2",
+"flame_removed": true
+}
+}

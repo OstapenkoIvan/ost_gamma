@@ -1,0 +1,442 @@
+--[[
+	Ost - Perf (ускорение скриптов) v1.0
+
+	Три независимых патча, каждый выключается в MCM:
+	1. cache  - кэш порядка подписчиков в axr_main.make_callback
+	            (игра сортирует список на каждой рассылке; здесь - один раз до изменения списка);
+	2. guards - быстрый on_enemy_eval для xcvb's Guards Spawner (таблица id охранника -> точка);
+	3. speed  - speed.add_speed не пересчитывает скорость, если множитель не изменился.
+
+	Файлы игры не перезаписываются: все подмены делаются в памяти и снимаются при выключении.
+	Совместим с Ost Profiler v1.1+: профайлер берёт порядок вызова через get_order().
+]]
+
+local MCM_ID = "ostperf"
+
+local DEF = {
+	cache     = true,
+	guards    = true,
+	speed     = true,
+	selfcheck = true,   -- раз в ~2 с сверять кэш с настоящим списком
+}
+local C = {}
+for k, v in pairs(DEF) do C[k] = v end
+
+local function load_cfg()
+	for k, v in pairs(DEF) do
+		local x
+		if ui_mcm and ui_mcm.get then x = ui_mcm.get(MCM_ID .. "/" .. k) end
+		if x == nil then x = v end
+		C[k] = x
+	end
+end
+
+local function find_upvalue(fn, wanted)
+	if not (debug and debug.getupvalue and type(fn) == "function") then return nil end
+	local i = 1
+	while true do
+		local n, v = debug.getupvalue(fn, i)
+		if not n then return nil end
+		if n == wanted then return v end
+		i = i + 1
+	end
+end
+
+-- то же, но заглядывает внутрь функций-обёрток (наша обёртка callback_set, обёртки других модов)
+local function find_upvalue_deep(fn, wanted, depth)
+	if not (debug and debug.getupvalue and type(fn) == "function") then return nil end
+	local i = 1
+	local inner = {}
+	while true do
+		local n, v = debug.getupvalue(fn, i)
+		if not n then break end
+		if n == wanted then return v end
+		if type(v) == "function" then inner[#inner + 1] = v end
+		i = i + 1
+	end
+	if depth > 1 then
+		for j = 1, #inner do
+			local r = find_upvalue_deep(inner[j], wanted, depth - 1)
+			if r ~= nil then return r end
+		end
+	end
+	return nil
+end
+
+local function warn(fmt, ...)
+	printf("! [Ost Perf] " .. fmt, ...)
+end
+
+-------------------------------------------------------------------------------
+-- 1. Кэш порядка рассылки
+-------------------------------------------------------------------------------
+local cache_on       = false
+local cache_failed   = false   -- самопроверка нашла расхождение: до конца сессии не включать
+local orig_make, orig_set, orig_unset
+local my_make, my_set, my_unset
+local intercepts
+local order_cache = {}   -- name -> массив (после построения не меняется)
+local order_src   = {}   -- name -> таблица intercepts[name], по которой строили
+local check_at    = {}   -- name -> time_continual следующей самопроверки
+local CHECK_MS    = 2000
+
+local type, pairs, tsort = type, pairs, table.sort
+
+local function build_order(name, callbacks)
+	local list, n = {}, 0
+	for f in pairs(callbacks) do
+		n = n + 1
+		list[n] = f
+	end
+	if n > 1 then
+		tsort(list, function(a, b) return callbacks[a] < callbacks[b] end)
+	end
+	order_cache[name] = list
+	order_src[name] = callbacks
+	return list
+end
+
+-- эталон: тот же состав и возрастающие приоритеты
+local function order_valid(list, callbacks)
+	local n = 0
+	for _ in pairs(callbacks) do n = n + 1 end
+	if n ~= #list then return false end
+	local prev
+	for i = 1, n do
+		local p = callbacks[list[i]]
+		if p == nil or (prev and p < prev) then return false end
+		prev = p
+	end
+	return true
+end
+
+-- функция из самого axr_main (а не обёртка другого мода, например профайлера)
+local function is_pristine(fn)
+	if not (debug and debug.getinfo) then return false end
+	local info = debug.getinfo(fn, "S")
+	local src = info and info.source
+	return type(src) == "string" and src:find("axr_main", 1, true) ~= nil
+end
+
+local cache_stop, sync_hook  -- forward
+
+-- актуальный порядок вызова или nil, если кэш только что отключился по самопроверке
+local function current_order(name, callbacks)
+	local list = order_cache[name]
+	if not list or order_src[name] ~= callbacks then
+		return build_order(name, callbacks)
+	end
+	if C.selfcheck then
+		local now = time_continual()
+		if now >= (check_at[name] or 0) then
+			check_at[name] = now + CHECK_MS
+			if not order_valid(list, callbacks) then
+				warn("cache mismatch on %s: someone changed callbacks bypassing axr_main; cache disabled", name)
+				cache_failed = true
+				cache_stop()
+				return nil
+			end
+		end
+	end
+	return list
+end
+
+local function cached_make_callback(name, ...)
+	if not cache_on then
+		return orig_make(name, ...)
+	end
+	local callbacks = intercepts[name]
+	if not callbacks then
+		return orig_make(name, ...)   -- то же сообщение об ошибке, что в оригинале
+	end
+	local list = current_order(name, callbacks)
+	if not list then
+		return orig_make(name, ...)
+	end
+	for i = 1, #list do
+		local f = list[i]
+		-- снятый во время рассылки подписчик не вызывается (как в оригинале)
+		if callbacks[f] ~= nil then
+			if type(f) == "function" then
+				f(...)
+			elseif f[name] then
+				f[name](f, ...)
+			end
+		end
+	end
+end
+my_make = cached_make_callback
+
+-- Ставит или снимает нашу рассылку. Чужую обёртку (профайлер) не трогает:
+-- пока она стоит, кэш работает через get_order().
+sync_hook = function()
+	if not (axr_main and type(axr_main.make_callback) == "function") then return end
+	local cur = axr_main.make_callback
+	if cache_on then
+		if cur ~= my_make and is_pristine(cur) then
+			orig_make = cur
+			axr_main.make_callback = my_make
+		end
+	elseif cur == my_make and orig_make then
+		axr_main.make_callback = orig_make
+	end
+end
+
+local function cache_start()
+	if cache_on or cache_failed then
+		sync_hook()
+		return cache_on
+	end
+	if not (axr_main and type(axr_main.make_callback) == "function"
+		and type(axr_main.callback_set) == "function" and type(axr_main.callback_unset) == "function") then
+		warn("axr_main functions not found, cache not started")
+		return false
+	end
+	local t = find_upvalue_deep(axr_main.make_callback, "intercepts", 3)
+	if type(t) ~= "table" then
+		warn("intercepts upvalue not found (axr_main changed?), cache not started")
+		return false
+	end
+	intercepts = t
+	orig_set, orig_unset = axr_main.callback_set, axr_main.callback_unset
+	my_set = function(name, ...)
+		order_cache[name] = nil
+		local a, b, c = orig_set(name, ...)
+		order_cache[name] = nil
+		return a, b, c
+	end
+	my_unset = function(name, ...)
+		order_cache[name] = nil
+		local a, b, c = orig_unset(name, ...)
+		order_cache[name] = nil
+		return a, b, c
+	end
+	axr_main.callback_set, axr_main.callback_unset = my_set, my_unset
+	order_cache, order_src, check_at = {}, {}, {}
+	cache_on = true
+	sync_hook()
+	printf("[Ost Perf] dispatch cache on%s", axr_main.make_callback == my_make and "" or " (through another mod's dispatcher)")
+	return true
+end
+
+cache_stop = function()
+	if not cache_on then
+		sync_hook()
+		return
+	end
+	-- возвращаем оригинал только там, где всё ещё стоит наша функция
+	if axr_main.callback_set == my_set then axr_main.callback_set = orig_set end
+	if axr_main.callback_unset == my_unset then axr_main.callback_unset = orig_unset end
+	order_cache, order_src, check_at = {}, {}, {}
+	cache_on = false
+	sync_hook()
+	printf("[Ost Perf] dispatch cache off")
+end
+
+-- Для Ost Profiler: порядок вызова, который сейчас использует игра (nil = кэш выключен).
+-- Второе значение - таблица подписчиков: перед вызовом проверять callbacks[f] ~= nil.
+function get_order(name)
+	if not cache_on then return nil end
+	local callbacks = intercepts[name]
+	if not callbacks then return nil end
+	local list = current_order(name, callbacks)
+	if not list then return nil end
+	return list, callbacks
+end
+
+-- Для Ost Profiler: вызвать после того, как он вернул свой make_callback на место.
+function rehook()
+	sync_hook()
+end
+
+-------------------------------------------------------------------------------
+-- 2. Guards Spawner: on_enemy_eval за O(1)
+-------------------------------------------------------------------------------
+local guards_on     = false
+local guards_orig   = nil     -- оригинальный обработчик guards_spawner.on_enemy_eval
+local guards_t      = nil     -- upvalue: настройки точек (smart_faction)
+local guard_smart   = {}      -- id npc -> имя точки
+local guards_next   = 0
+local GUARDS_MS     = 1000
+
+local function guards_rebuild()
+	local map = {}
+	local gs = guards_spawner and guards_spawner.guarded_smarts
+	if type(gs) == "table" then
+		for smart_name, ids in pairs(gs) do
+			if guards_t[smart_name] and guards_t[smart_name].smart_faction then
+				for i = 1, #ids do
+					local squad = alife_object(ids[i])
+					if squad and squad.commander_id then
+						for se_npc in squad:squad_members() do
+							map[se_npc.id] = smart_name
+						end
+					end
+				end
+			end
+		end
+	end
+	guard_smart = map
+end
+
+local function guards_enemy_eval(obj, enemy, flags)
+	local tg = time_global()
+	if tg >= guards_next then
+		guards_next = tg + GUARDS_MS
+		guards_rebuild()
+	end
+	local s_obj, s_enemy = guard_smart[obj:id()], guard_smart[enemy:id()]
+	if not (s_obj or s_enemy) then return end
+
+	if s_obj then
+		local fac = guards_t[s_obj].smart_faction
+		if game_relations.is_factions_enemies(fac, character_community(enemy)) == false then
+			flags.override = true
+			flags.result = false
+		end
+	end
+	if s_enemy then
+		local fac = guards_t[s_enemy].smart_faction
+		if game_relations.is_factions_enemies(fac, character_community(obj)) == false then
+			flags.override = true
+			flags.result = false
+		end
+	end
+	-- охранники одной точки не враждуют
+	if s_obj and s_obj == s_enemy then
+		flags.override = true
+		flags.result = false
+	end
+end
+
+-- Заменить подписчика, сохранив его место в очереди вызова.
+-- axr_main хранит порядок регистрации в локальной таблице callback_order: переносим номер старой функции на новую.
+local function swap_callback(name, old_fn, new_fn)
+	local co = find_upvalue_deep(axr_main.callback_set, "callback_order", 4)
+	local idx = type(co) == "table" and co[name] and co[name][old_fn]
+	UnregisterScriptCallback(name, old_fn)
+	if idx then
+		co[name][new_fn] = idx
+	else
+		warn("callback_order not found for %s: handler moved to the end of the queue", name)
+	end
+	RegisterScriptCallback(name, new_fn)
+end
+
+local function guards_start()
+	if guards_on then return true end
+	if not (guards_spawner and type(guards_spawner.on_enemy_eval) == "function") then return false end
+	local t = find_upvalue(guards_spawner.on_enemy_eval, "guards_t")
+	if type(t) ~= "table" then
+		warn("guards_t upvalue not found, guards patch not started")
+		return false
+	end
+	guards_t = t
+	guards_orig = guards_spawner.on_enemy_eval
+	guards_next = 0
+	swap_callback("on_enemy_eval", guards_orig, guards_enemy_eval)
+	guards_on = true
+	printf("[Ost Perf] guards patch on")
+	return true
+end
+
+local function guards_stop()
+	if not guards_on then return end
+	swap_callback("on_enemy_eval", guards_enemy_eval, guards_orig)
+	guard_smart = {}
+	guards_on = false
+	printf("[Ost Perf] guards patch off")
+end
+
+-------------------------------------------------------------------------------
+-- 3. speed.add_speed: не пересчитывать одинаковое значение
+-------------------------------------------------------------------------------
+local speed_on = false
+local speed_orig, speed_mine
+local sprint_mods, run_mods
+
+local function speed_start()
+	if speed_on then return true end
+	if not (speed and type(speed.add_speed) == "function") then return false end
+	local s = find_upvalue(speed.add_speed, "sprint_modifiers")
+	local r = find_upvalue(speed.add_speed, "run_modifiers")
+	if type(s) ~= "table" or type(r) ~= "table" then
+		warn("speed.script upvalues not found, speed patch not started")
+		return false
+	end
+	sprint_mods, run_mods = s, r
+	speed_orig = speed.add_speed
+	speed_mine = function(speed_key, speed_mult, is_sprint, force)
+		-- настоящие таблицы speed.script: сравнение точное, даже если кто-то зовёт оригинал напрямую
+		if force then
+			local cur
+			if is_sprint then cur = sprint_mods[speed_key] else cur = run_mods[speed_key] end
+			if cur ~= nil and cur == speed_mult then return true end
+		end
+		return speed_orig(speed_key, speed_mult, is_sprint, force)
+	end
+	speed.add_speed = speed_mine
+	speed_on = true
+	printf("[Ost Perf] speed patch on")
+	return true
+end
+
+local function speed_stop()
+	if not speed_on then return end
+	if speed.add_speed == speed_mine then speed.add_speed = speed_orig end
+	speed_on = false
+	printf("[Ost Perf] speed patch off")
+end
+
+-------------------------------------------------------------------------------
+-- управление
+-------------------------------------------------------------------------------
+local function apply_cfg()
+	load_cfg()
+	if C.cache then cache_start() else cache_stop() end
+	if C.guards then guards_start() else guards_stop() end
+	if C.speed then speed_start() else speed_stop() end
+end
+
+local function on_net_destroy()
+	cache_stop()
+	guards_stop()
+	speed_stop()
+end
+
+function on_mcm_load()
+	return { id = MCM_ID, sh = true, gr = {
+		{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_ostperf_title", size = {512,50}, spacing = 20 },
+		{ id = "cache", type = "check", val = 1, def = true },
+		{ id = "selfcheck", type = "check", val = 1, def = true },
+		{ id = "guards", type = "check", val = 1, def = true },
+		{ id = "speed", type = "check", val = 1, def = true },
+	}}
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", apply_cfg)
+	RegisterScriptCallback("actor_on_net_destroy", on_net_destroy)
+	RegisterScriptCallback("on_option_change", apply_cfg)
+	RegisterScriptCallback("mcm_option_change", apply_cfg)
+end
+
+-- Для Ost Profiler: строка состояния в отчёт.
+function status()
+	local function b(x) return x and "on" or "off" end
+	local via = ""
+	if cache_on and axr_main.make_callback ~= my_make then via = "(via profiler)" end
+	return string.format("cache=%s%s%s guards=%s speed=%s", b(cache_on), via, cache_failed and "(FAILED self-check)" or "", b(guards_on), b(speed_on))
+end
+
+-- для тестов
+function _test_api()
+	return {
+		C = C, apply_cfg = apply_cfg, stop_all = on_net_destroy,
+		cache_start = cache_start, cache_stop = cache_stop,
+		guards_start = guards_start, guards_stop = guards_stop, guards_eval = guards_enemy_eval,
+		speed_start = speed_start, speed_stop = speed_stop,
+		state = function() return cache_on, guards_on, speed_on, cache_failed end,
+		hooked = function() return axr_main.make_callback == my_make end,
+	}
+end

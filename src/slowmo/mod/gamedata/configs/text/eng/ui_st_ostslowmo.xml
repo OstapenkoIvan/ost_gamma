@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_ostslowmo">
+		<text>Ost — Slow-mo</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_title">
+		<text>Ost — Slow motion</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_enable">
+		<text>Slow-mo on aiming</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_enable_desc">
+		<text>Time slows down when you aim down sights. Triggers again only after you stop aiming and the cooldown ends.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_factor">
+		<text>Strength (aim)</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_factor_desc">
+		<text>World speed: 0.5 is half speed, 0.1 is ten times slower.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_time">
+		<text>Duration (aim), s</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_time_desc">
+		<text>Real-time seconds the slow-mo lasts.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_end_on_out">
+		<text>Stop aiming cancels</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_end_on_out_desc">
+		<text>If on, slow-mo ends as soon as you stop aiming.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_scope_only">
+		<text>Scopes only</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_scope_only_desc">
+		<text>Triggers only when aiming through a sight. Binoculars never trigger it.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_wait">
+		<text>Wait until fully aimed</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_wait_desc">
+		<text>Slow-mo starts once the weapon is fully raised, not when you press aim: uses the weapon's own aim time (or its aim-in animation if longer). Leave aim earlier and slow-mo does not start and no cooldown is spent.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_wait_mult">
+		<text>Wait: multiplier</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_wait_mult_desc">
+		<text>Multiplier for the weapon's aim time. Above 1 if slow-mo starts before the sight settles (e.g. suppressor or heavy optics).</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_wait_extra">
+		<text>Wait: extra, ms</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_wait_extra_desc">
+		<text>Extra delay after the weapon is raised.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_key_enable">
+		<text>Slow-mo on key</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_key_enable_desc">
+		<text>Press to start; press again or let the timer run out to stop.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_key">
+		<text>Key</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_key_desc">
+		<text>Unbound by default.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_key_factor">
+		<text>Strength (key)</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_key_factor_desc">
+		<text>World speed: 0.5 is half speed, 0.1 is ten times slower.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_key_time">
+		<text>Timer (key), s</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_key_time_desc">
+		<text>Real-time seconds before slow-mo turns itself off.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_player_comp">
+		<text>Player speed compensation, %</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_player_comp_desc">
+		<text>0: the player slows with the world. 100: running and sprinting stay at normal speed. Walking, crouching, weapon animations and reloads always slow with the world.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ramp">
+		<text>Ease in/out, ms</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ramp_desc">
+		<text>How many milliseconds time takes to slow down and to recover. 0 is instant.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_cooldown">
+		<text>Cooldown, s</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_cooldown_desc">
+		<text>Seconds after it ends before slow-mo can start again. Shared by aim and key.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_refund">
+		<text>Cooldown refund, %</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_refund_desc">
+		<text>If you end slow-mo early, the cooldown is cut by this percent of the unused share. Example at 50%: used 40% of the time, 60% left, cooldown 30% shorter. 0 = no refund.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_enable">
+		<text>Indicator</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_enable_desc">
+		<text>Shows the remaining slow-mo time.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_cd">
+		<text>Show cooldown</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_cd_desc">
+		<text>In grey: seconds until it can start again.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_pos">
+		<text>Indicator position</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_pos_desc">
+		<text>Near the crosshair or bottom left above the buff icons.</text>
+	</string>
+	<string id="ui_mcm_lst_ostslowmo_pos_center">
+		<text>Crosshair</text>
+	</string>
+	<string id="ui_mcm_lst_ostslowmo_pos_left">
+		<text>Bottom left</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_dx">
+		<text>Horizontal offset</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_dx_desc">
+		<text>In UI units.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_dy">
+		<text>Vertical offset</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_dy_desc">
+		<text>In UI units.</text>
+	</string>
+	<string id="st_ostslowmo_s">
+		<text>S</text>
+	</string>
+</string_table>

@@ -1,0 +1,104 @@
+-- Ost — Faction Balance: множители урона, пробития и взрывов по фракции цели.
+-- Сами множители применяются в grok_bo.script (копия файла GAMMA с тремя вставками).
+-- Выключенный мод = точные значения GAMMA.
+
+FACTIONS = { "stalker", "bandit", "dolg", "freedom", "csky", "ecolog", "killer", "army", "renegade", "monolith", "isg", "greh", "zombied" }
+
+-- значения GAMMA 0.9.5.1 (grok_bo.script, G.A.M.M.A. Close Quarter Combat)
+GAMMA = {
+	bandit   = { dmg = 1,   pen = 1.1,  expl = 1 },
+	monolith = { dmg = 0.8, pen = 0.9,  expl = 0.8 },
+	isg      = { dmg = 0.7, pen = 0.65, expl = 0.45 },
+	greh     = { dmg = 0.3, pen = 0.9,  expl = 0.3 },
+	zombied  = { dmg = 0.6, pen = 1,    expl = 0.6 },
+}
+local ONE = { dmg = 1, pen = 1, expl = 1 }
+
+-- по умолчанию в моде: пробитие у всех 1, урон и взрывы как в GAMMA
+local function def(f, k)
+	if k == "pen" then return 1 end
+	return (GAMMA[f] or ONE)[k]
+end
+
+local enabled = true
+local cache = {}
+
+local function read(f, k)
+	local v = ui_mcm and ui_mcm.get and ui_mcm.get("ostfb/" .. f .. "_" .. k)
+	v = tonumber(v)
+	if v == nil then v = def(f, k) end
+	return v
+end
+
+function load_cfg()
+	local e = ui_mcm and ui_mcm.get and ui_mcm.get("ostfb/enable")
+	if e == nil then e = true end
+	enabled = e and true or false
+	cache = {}
+	for _, f in ipairs(FACTIONS) do
+		cache[f] = { dmg = read(f, "dmg"), pen = read(f, "pen"), expl = read(f, "expl") }
+	end
+end
+
+-- для grok_bo: таблица множителей или nil (тогда grok_bo берёт значения GAMMA)
+function get(faction)
+	if not enabled then return nil end
+	if not cache.stalker then load_cfg() end
+	return cache[faction]
+end
+
+-- для индикатора цели и стелс-мода: множитель пробития, который сейчас действует
+function get_pen(faction)
+	local t = get(faction)
+	if t then return t.pen end
+	return (GAMMA[faction] or ONE).pen
+end
+
+-- кнопка в MCM: записать во все ползунки значения GAMMA и обновить страницу
+function apply_gamma(ui)
+	if not (ui_mcm and ui_mcm.set) then return end
+	-- сбросить несохранённые правки этой страницы, иначе «Применить» перезапишет наши значения
+	if ui and ui.OnButton_Reset then pcall(ui.OnButton_Reset, ui) end
+	for _, f in ipairs(FACTIONS) do
+		local g = GAMMA[f] or ONE
+		ui_mcm.set("ostfb/" .. f .. "_pen", g.pen)
+		ui_mcm.set("ostfb/" .. f .. "_dmg", g.dmg)
+		ui_mcm.set("ostfb/" .. f .. "_expl", g.expl)
+	end
+	load_cfg()
+	if ui and ui.Reset_opt and ui.last_curr_tree and ui.last_path then
+		pcall(ui.Reset_opt, ui, ui.last_curr_tree, ui.last_path)
+	end
+end
+
+local function on_first_update()
+	load_cfg()
+	if not (grok_bo and grok_bo.OST_FB_PATCHED) then
+		local msg = game.translate_string("st_ostfb_not_active")
+		if news_manager and news_manager.send_tip then
+			news_manager.send_tip(db.actor, msg, nil, nil, 15000)
+		end
+		printf("! Ost Faction Balance: grok_bo.script is not overridden, check mod priority")
+	end
+end
+
+function on_mcm_load()
+	local gr = {
+		{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_ostfb_title", size = {512,50}, spacing = 20 },
+		{ id = "enable", type = "check", val = 1, def = true },
+		{ id = "gamma_values", type = "button", functor_ui = { apply_gamma } },
+	}
+	for _, f in ipairs(FACTIONS) do
+		gr[#gr + 1] = { id = "div_" .. f, type = "line" }
+		gr[#gr + 1] = { id = f .. "_pen",  type = "track", val = 2, min = 0.5, max = 1.5, step = 0.05, def = def(f, "pen") }
+		gr[#gr + 1] = { id = f .. "_dmg",  type = "track", val = 2, min = 0.1, max = 2,   step = 0.05, def = def(f, "dmg") }
+		gr[#gr + 1] = { id = f .. "_expl", type = "track", val = 2, min = 0.1, max = 2,   step = 0.05, def = def(f, "expl") }
+	end
+	return { id = "ostfb", sh = true, gr = gr }
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", on_first_update)
+	RegisterScriptCallback("on_option_change", load_cfg)
+	RegisterScriptCallback("mcm_option_change", load_cfg)
+end

@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_ostfb">
+		<text>Ost — Баланс фракций</text>
+	</string>
+	<string id="ui_mcm_ostfb_title">
+		<text>Ost — Урон и пробитие по фракциям</text>
+	</string>
+	<string id="ui_mcm_ostfb_enable">
+		<text>Включить</text>
+	</string>
+	<string id="ui_mcm_ostfb_enable_desc">
+		<text>Выключено — мод ни на что не влияет: урон, пробитие и взрывы точно как в GAMMA, ползунки игнорируются. Включено — действуют ползунки ниже. Переключается прямо в игре.</text>
+	</string>
+	<string id="st_ostfb_not_active">
+		<text>Ost — Баланс фракций не работает: файл grok_bo.script перекрыт другим модом. Поставьте Ost-мод ниже G.A.M.M.A. Close Quarter Combat в списке модов.</text>
+	</string>
+	<string id="ui_mcm_ostfb_stalker_pen">
+		<text>Сталкеры: пробитие</text>
+	</string>
+	<string id="ui_mcm_ostfb_stalker_pen_desc">
+		<text>Множитель пробития пули по этой фракции. 1 — без изменений. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_stalker_dmg">
+		<text>Сталкеры: урон по ним</text>
+	</string>
+	<string id="ui_mcm_ostfb_stalker_dmg_desc">
+		<text>Множитель урона пуль. 0,5 — то же, что вдвое больше здоровья. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_stalker_expl">
+		<text>Сталкеры: урон от взрывов</text>
+	</string>
+	<string id="ui_mcm_ostfb_stalker_expl_desc">
+		<text>Множитель урона гранат и взрывов. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_bandit_pen">
+		<text>Бандиты: пробитие</text>
+	</string>
+	<string id="ui_mcm_ostfb_bandit_pen_desc">
+		<text>Множитель пробития пули по этой фракции. 1 — без изменений. В GAMMA: 1.1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_bandit_dmg">
+		<text>Бандиты: урон по ним</text>
+	</string>
+	<string id="ui_mcm_ostfb_bandit_dmg_desc">
+		<text>Множитель урона пуль. 0,5 — то же, что вдвое больше здоровья. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_bandit_expl">
+		<text>Бандиты: урон от взрывов</text>
+	</string>
+	<string id="ui_mcm_ostfb_bandit_expl_desc">
+		<text>Множитель урона гранат и взрывов. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_dolg_pen">
+		<text>Долг: пробитие</text>
+	</string>
+	<string id="ui_mcm_ostfb_dolg_pen_desc">
+		<text>Множитель пробития пули по этой фракции. 1 — без изменений. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_dolg_dmg">
+		<text>Долг: урон по ним</text>
+	</string>
+	<string id="ui_mcm_ostfb_dolg_dmg_desc">
+		<text>Множитель урона пуль. 0,5 — то же, что вдвое больше здоровья. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_dolg_expl">
+		<text>Долг: урон от взрывов</text>
+	</string>
+	<string id="ui_mcm_ostfb_dolg_expl_desc">
+		<text>Множитель урона гранат и взрывов. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_freedom_pen">
+		<text>Свобода: пробитие</text>
+	</string>
+	<string id="ui_mcm_ostfb_freedom_pen_desc">
+		<text>Множитель пробития пули по этой фракции. 1 — без изменений. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_freedom_dmg">
+		<text>Свобода: урон по ним</text>
+	</string>
+	<string id="ui_mcm_ostfb_freedom_dmg_desc">
+		<text>Множитель урона пуль. 0,5 — то же, что вдвое больше здоровья. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_freedom_expl">
+		<text>Свобода: урон от взрывов</text>
+	</string>
+	<string id="ui_mcm_ostfb_freedom_expl_desc">
+		<text>Множитель урона гранат и взрывов. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_csky_pen">
+		<text>Чистое небо: пробитие</text>
+	</string>
+	<string id="ui_mcm_ostfb_csky_pen_desc">
+		<text>Множитель пробития пули по этой фракции. 1 — без изменений. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_csky_dmg">
+		<text>Чистое небо: урон по ним</text>
+	</string>
+	<string id="ui_mcm_ostfb_csky_dmg_desc">
+		<text>Множитель урона пуль. 0,5 — то же, что вдвое больше здоровья. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_csky_expl">
+		<text>Чистое небо: урон от взрывов</text>
+	</string>
+	<string id="ui_mcm_ostfb_csky_expl_desc">
+		<text>Множитель урона гранат и взрывов. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_ecolog_pen">
+		<text>Учёные: пробитие</text>
+	</string>
+	<string id="ui_mcm_ostfb_ecolog_pen_desc">
+		<text>Множитель пробития пули по этой фракции. 1 — без изменений. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_ecolog_dmg">
+		<text>Учёные: урон по ним</text>
+	</string>
+	<string id="ui_mcm_ostfb_ecolog_dmg_desc">
+		<text>Множитель урона пуль. 0,5 — то же, что вдвое больше здоровья. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_ecolog_expl">
+		<text>Учёные: урон от взрывов</text>
+	</string>
+	<string id="ui_mcm_ostfb_ecolog_expl_desc">
+		<text>Множитель урона гранат и взрывов. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_killer_pen">
+		<text>Наёмники: пробитие</text>
+	</string>
+	<string id="ui_mcm_ostfb_killer_pen_desc">
+		<text>Множитель пробития пули по этой фракции. 1 — без изменений. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_killer_dmg">
+		<text>Наёмники: урон по ним</text>
+	</string>
+	<string id="ui_mcm_ostfb_killer_dmg_desc">
+		<text>Множитель урона пуль. 0,5 — то же, что вдвое больше здоровья. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_killer_expl">
+		<text>Наёмники: урон от взрывов</text>
+	</string>
+	<string id="ui_mcm_ostfb_killer_expl_desc">
+		<text>Множитель урона гранат и взрывов. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_army_pen">
+		<text>Военные: пробитие</text>
+	</string>
+	<string id="ui_mcm_ostfb_army_pen_desc">
+		<text>Множитель пробития пули по этой фракции. 1 — без изменений. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_army_dmg">
+		<text>Военные: урон по ним</text>
+	</string>
+	<string id="ui_mcm_ostfb_army_dmg_desc">
+		<text>Множитель урона пуль. 0,5 — то же, что вдвое больше здоровья. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_army_expl">
+		<text>Военные: урон от взрывов</text>
+	</string>
+	<string id="ui_mcm_ostfb_army_expl_desc">
+		<text>Множитель урона гранат и взрывов. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_renegade_pen">
+		<text>Ренегаты: пробитие</text>
+	</string>
+	<string id="ui_mcm_ostfb_renegade_pen_desc">
+		<text>Множитель пробития пули по этой фракции. 1 — без изменений. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_renegade_dmg">
+		<text>Ренегаты: урон по ним</text>
+	</string>
+	<string id="ui_mcm_ostfb_renegade_dmg_desc">
+		<text>Множитель урона пуль. 0,5 — то же, что вдвое больше здоровья. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_renegade_expl">
+		<text>Ренегаты: урон от взрывов</text>
+	</string>
+	<string id="ui_mcm_ostfb_renegade_expl_desc">
+		<text>Множитель урона гранат и взрывов. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_monolith_pen">
+		<text>Монолит: пробитие</text>
+	</string>
+	<string id="ui_mcm_ostfb_monolith_pen_desc">
+		<text>Множитель пробития пули по этой фракции. 1 — без изменений. В GAMMA: 0.9.</text>
+	</string>
+	<string id="ui_mcm_ostfb_monolith_dmg">
+		<text>Монолит: урон по ним</text>
+	</string>
+	<string id="ui_mcm_ostfb_monolith_dmg_desc">
+		<text>Множитель урона пуль. 0,5 — то же, что вдвое больше здоровья. В GAMMA: 0.8.</text>
+	</string>
+	<string id="ui_mcm_ostfb_monolith_expl">
+		<text>Монолит: урон от взрывов</text>
+	</string>
+	<string id="ui_mcm_ostfb_monolith_expl_desc">
+		<text>Множитель урона гранат и взрывов. В GAMMA: 0.8.</text>
+	</string>
+	<string id="ui_mcm_ostfb_isg_pen">
+		<text>ИИГ: пробитие</text>
+	</string>
+	<string id="ui_mcm_ostfb_isg_pen_desc">
+		<text>Множитель пробития пули по этой фракции. 1 — без изменений. В GAMMA: 0.65.</text>
+	</string>
+	<string id="ui_mcm_ostfb_isg_dmg">
+		<text>ИИГ: урон по ним</text>
+	</string>
+	<string id="ui_mcm_ostfb_isg_dmg_desc">
+		<text>Множитель урона пуль. 0,5 — то же, что вдвое больше здоровья. В GAMMA: 0.7.</text>
+	</string>
+	<string id="ui_mcm_ostfb_isg_expl">
+		<text>ИИГ: урон от взрывов</text>
+	</string>
+	<string id="ui_mcm_ostfb_isg_expl_desc">
+		<text>Множитель урона гранат и взрывов. В GAMMA: 0.45.</text>
+	</string>
+	<string id="ui_mcm_ostfb_greh_pen">
+		<text>Грех: пробитие</text>
+	</string>
+	<string id="ui_mcm_ostfb_greh_pen_desc">
+		<text>Множитель пробития пули по этой фракции. 1 — без изменений. В GAMMA: 0.9.</text>
+	</string>
+	<string id="ui_mcm_ostfb_greh_dmg">
+		<text>Грех: урон по ним</text>
+	</string>
+	<string id="ui_mcm_ostfb_greh_dmg_desc">
+		<text>Множитель урона пуль. 0,5 — то же, что вдвое больше здоровья. В GAMMA: 0.3.</text>
+	</string>
+	<string id="ui_mcm_ostfb_greh_expl">
+		<text>Грех: урон от взрывов</text>
+	</string>
+	<string id="ui_mcm_ostfb_greh_expl_desc">
+		<text>Множитель урона гранат и взрывов. В GAMMA: 0.3.</text>
+	</string>
+	<string id="ui_mcm_ostfb_zombied_pen">
+		<text>Зомбированные: пробитие</text>
+	</string>
+	<string id="ui_mcm_ostfb_zombied_pen_desc">
+		<text>Множитель пробития пули по этой фракции. 1 — без изменений. В GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_zombied_dmg">
+		<text>Зомбированные: урон по ним</text>
+	</string>
+	<string id="ui_mcm_ostfb_zombied_dmg_desc">
+		<text>Множитель урона пуль. 0,5 — то же, что вдвое больше здоровья. В GAMMA: 0.6.</text>
+	</string>
+	<string id="ui_mcm_ostfb_zombied_expl">
+		<text>Зомбированные: урон от взрывов</text>
+	</string>
+	<string id="ui_mcm_ostfb_zombied_expl_desc">
+		<text>Множитель урона гранат и взрывов. В GAMMA: 0.6.</text>
+	</string>
+	<string id="ui_mcm_ostfb_gamma_values">
+		<text>Подставить значения GAMMA</text>
+	</string>
+	<string id="ui_mcm_ostfb_gamma_values_desc">
+		<text>Сразу записывает во все ползунки исходные значения GAMMA, включая бонус пробития бандитам и штрафы Монолиту, ИИГ и Греху. Кнопка «По умолчанию» внизу MCM возвращает настройки мода: пробитие 1 у всех.</text>
+	</string>
+</string_table>

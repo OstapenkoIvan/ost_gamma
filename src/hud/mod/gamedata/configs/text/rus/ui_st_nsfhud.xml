@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="st_nsfhud_m">
+		<text>м</text>
+	</string>
+	<string id="st_nsfhud_bullet">
+		<text>П</text>
+	</string>
+	<string id="st_nsfhud_head">
+		<text>Г</text>
+	</string>
+	<string id="st_nsfhud_body">
+		<text>К</text>
+	</string>
+	<string id="ui_mcm_menu_nsfhud">
+		<text>Ost — Индикатор цели</text>
+	</string>
+	<string id="ui_mcm_nsfhud_title">
+		<text>Ost — Индикатор цели</text>
+	</string>
+	<string id="ui_mcm_nsfhud_dist_enable">
+		<text>Дистанция</text>
+	</string>
+	<string id="ui_mcm_nsfhud_mutant_dist">
+		<text>Дистанция до мутантов</text>
+	</string>
+	<string id="ui_mcm_nsfhud_dist_pos">
+		<text>Дистанция: положение</text>
+	</string>
+	<string id="ui_mcm_nsfhud_dist_dx">
+		<text>Дистанция: сдвиг по X</text>
+	</string>
+	<string id="ui_mcm_nsfhud_dist_dy">
+		<text>Дистанция: сдвиг по Y</text>
+	</string>
+	<string id="ui_mcm_nsfhud_pen_enable">
+		<text>Пробитие пули</text>
+	</string>
+	<string id="ui_mcm_nsfhud_armor_enable">
+		<text>Броня (голова / корпус)</text>
+	</string>
+	<string id="ui_mcm_nsfhud_info_pos">
+		<text>Пробитие и броня: положение</text>
+	</string>
+	<string id="ui_mcm_nsfhud_info_dx">
+		<text>Пробитие и броня: сдвиг по X</text>
+	</string>
+	<string id="ui_mcm_nsfhud_info_dy">
+		<text>Пробитие и броня: сдвиг по Y</text>
+	</string>
+	<string id="ui_mcm_lst_nsfhud_pos_center">
+		<text>У прицела (ниже и правее)</text>
+	</string>
+	<string id="ui_mcm_lst_nsfhud_pos_left">
+		<text>Внизу слева, над здоровьем</text>
+	</string>
+	<string id="ui_mcm_nsfhud_pen_enable_desc">
+		<text>Пробитие твоего текущего патрона по этой цели, по формуле мода баллистики: с поправкой на расстояние, ствол, глушитель и сложность. П — пробитие пули, Г — голова, К — корпус. Зелёная броня — пробьёт, красная — нет.</text>
+	</string>
+	<string id="ui_mcm_nsfhud_armor_enable_desc">
+		<text>Текущая броня головы и корпуса. Мод баллистики снижает её с каждым попаданием.</text>
+	</string>
+	<string id="ui_mcm_nsfhud_color">
+		<text>Цвет (зелёный — пробьёт, красный — нет)</text>
+	</string>
+	<string id="ui_mcm_nsfhud_color_desc">
+		<text>Если вместо цвета видны лишние символы с цифрами в скобках, сними галочку: будут пометки + и -.</text>
+	</string>
+</string_table>

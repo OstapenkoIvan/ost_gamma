@@ -1,0 +1,645 @@
+--[[
+	Ost — Profiler v1.2
+	(v1.2: включён по умолчанию и стартует сам с загрузки сейва (опция «on»);
+	 режим A/B для Ost Perf: каждое окно замера Perf попеременно выключен/включён,
+	 сводка сравнения пишется в ost_profiler_ab.txt.)
+	(v1.1: совместимость с Ost Perf — рассылка идёт через его кэш порядка, если он включён;
+	 в отчёте строка «Ost Perf: ...» с состоянием патчей.)
+	Замеряет, сколько времени тратит каждый обработчик скриптовых колбэков
+	(actor_on_update, npc_on_update, хиты, клавиши и т.д.) и очереди таймер-событий.
+	Пишет отчёт в файл ost_profiler_report.txt (папка appdata) и короткую сводку в лог.
+
+	Как работает: на время замера подменяет axr_main.make_callback версией,
+	которая вызывает тех же обработчиков в том же порядке, но с таймером
+	движка profile_timer (микросекунды) вокруг каждого. Выключение возвращает
+	оригинальную функцию — ноль накладных расходов.
+	Ошибки внутри обработчиков не перехватываются: поведение и стек вылета как без мода.
+]]
+
+local MCM_ID = "ostprof"
+
+local DEF = {
+	on         = true,      -- v1.2: замер идёт сам с загрузки сейва (старый ключ enable больше не читается)
+	ab         = false,     -- v1.2: A/B-тест Ost Perf по окнам
+	report_min = 5,     -- авто-отчёт каждые N минут реального времени, 0 = выкл
+	top        = 40,
+	key        = -1,
+	key_mod    = 0,
+	notify     = true,
+	log_top    = 15,
+}
+local C = {}
+for k, v in pairs(DEF) do C[k] = v end
+
+local function load_cfg()
+	for k, v in pairs(DEF) do
+		local x
+		if ui_mcm and ui_mcm.get then x = ui_mcm.get(MCM_ID .. "/" .. k) end
+		if x == nil then x = v end
+		C[k] = x
+	end
+end
+
+-------------------------------------------------------------------------------
+-- состояние
+-------------------------------------------------------------------------------
+local active        = false
+local orig_make_cb  = nil     -- оригинальный axr_main.make_callback
+local my_make_cb    = nil
+local intercepts    = nil     -- upvalue axr_main
+local perf_get_order = nil    -- ost_perf_mcm.get_order, если стоит Ost Perf
+local wraps         = {}      -- { {tbl, field, orig, wrapper, label} }
+
+local recs   = {}   -- recs[name][key] = rec
+local cbs    = {}   -- cbs[name] = { t, acc, us, calls, top_us, top_calls, depth }
+local depth  = 0    -- глобальная вложенность make_callback
+local fkey   = setmetatable({}, { __mode = "k" })
+local win    = { t0 = 0, frames = 0, lua_us = 0, cached = 0, sorted = 0 }
+local calib_in, calib_out = 0, 0
+local report_n = 0
+local next_auto = 0
+local status_msg = nil
+local ab_cur = nil        -- состояние Perf в текущем окне A/B (true/false), nil = A/B не идёт
+local ab_sum = { [true] = { n = 0, frame = 0, lua = 0 }, [false] = { n = 0, frame = 0, lua = 0 } }
+
+local function perf_mod()
+	local p = rawget(_G, "ost_perf_mcm")
+	if type(p) == "table" and type(p.set_ab) == "function" then return p end
+end
+
+local RESET_US = 1000000 -- таймер движка отдаёт float, переводим на свежий после 1 с накопления
+
+local function now_ms() return time_continual() end
+
+-------------------------------------------------------------------------------
+-- имена обработчиков
+-------------------------------------------------------------------------------
+local function find_name_in_module(modname, fn)
+	local m = rawget(_G, modname)
+	if type(m) ~= "table" then return nil end
+	for k, v in pairs(m) do
+		if v == fn then return k end
+	end
+end
+
+local function key_of(f, name)
+	local k = fkey[f]
+	if k then return k end
+	local fn = f
+	if type(f) ~= "function" then
+		local ok, m = pcall(function() return f[name] end)
+		fn = ok and m or nil
+	end
+	k = "?"
+	if type(fn) == "function" then
+		local info = debug.getinfo(fn, "S")
+		local src = info and (info.short_src or info.source) or "?"
+		local file = src:match("([^\\/]+)%.script") or src:match("([^\\/]+)$") or src
+		local line = info and info.linedefined or 0
+		local fname = (info and info.what == "C") and "[C]" or find_name_in_module(file, fn)
+		if fname then
+			k = file .. "." .. fname .. ":" .. line
+		else
+			k = file .. ":" .. line
+		end
+		if type(f) ~= "function" then k = k .. " (object)" end
+	end
+	fkey[f] = k
+	return k
+end
+
+local function get_rec(name, f)
+	local byname = recs[name]
+	if not byname then byname = {}; recs[name] = byname end
+	local k = key_of(f, name)
+	local r = byname[k]
+	if not r then
+		r = { t = profile_timer(), acc = 0, us = 0, calls = 0, max = 0, depth = 0 }
+		byname[k] = r
+	end
+	return r
+end
+
+local function get_cb(name)
+	local c = cbs[name]
+	if not c then
+		c = { t = profile_timer(), acc = 0, us = 0, calls = 0, top_us = 0, top_calls = 0, depth = 0 }
+		cbs[name] = c
+	end
+	return c
+end
+
+-- замер одного вызова; возвращает микросекунды
+local function measure(r, fn, ...)
+	local t = r.t
+	r.depth = r.depth + 1
+	t:start()
+	fn(...)
+	t:stop()
+	r.depth = r.depth - 1
+	local cur = t:time()
+	local dt = cur - r.acc
+	if r.depth == 0 and cur > RESET_US then
+		r.t = profile_timer(); r.acc = 0
+	else
+		r.acc = cur
+	end
+	if dt < 0 then dt = 0 end
+	return dt
+end
+
+-------------------------------------------------------------------------------
+-- подменённый make_callback (логика 1:1 с axr_main GAMMA)
+-------------------------------------------------------------------------------
+local function build_make_cb()
+	return function(name, ...)
+		local list = intercepts[name]
+		if not list then
+			return orig_make_cb(name, ...)
+		end
+		local c = get_cb(name)
+		-- actor_on_update никогда не рассылается изнутри другого колбэка:
+		-- если счётчик вложенности не ноль, значит его сбила ошибка, перехваченная выше
+		if name == "actor_on_update" and c.depth == 0 then depth = 0 end
+		local top = (depth == 0)
+		depth = depth + 1
+		c.depth = c.depth + 1
+		c.t:start()
+		-- Ost Perf: если включён кэш порядка, идём по нему (так же, как сама игра с этим модом),
+		-- иначе - по сортировке, как в оригинале
+		local order
+		if perf_get_order then order = perf_get_order(name) end
+		if order then
+			win.cached = win.cached + 1
+			for i = 1, #order do
+				local func_or_userdata = order[i]
+				if list[func_or_userdata] ~= nil then
+					if (type(func_or_userdata) == "function") then
+						local r = get_rec(name, func_or_userdata)
+						local dt = measure(r, func_or_userdata, ...)
+						dt = dt - calib_in
+						if dt < 0 then dt = 0 end
+						r.us = r.us + dt
+						r.calls = r.calls + 1
+						if dt > r.max then r.max = dt end
+					elseif (func_or_userdata[name]) then
+						local r = get_rec(name, func_or_userdata)
+						local m = func_or_userdata[name]
+						local dt = measure(r, m, func_or_userdata, ...)
+						dt = dt - calib_in
+						if dt < 0 then dt = 0 end
+						r.us = r.us + dt
+						r.calls = r.calls + 1
+						if dt > r.max then r.max = dt end
+					end
+				end
+			end
+		else
+			win.sorted = win.sorted + 1
+			for func_or_userdata, v in spairs(list, sort_func_values_ascend) do
+				if (type(func_or_userdata) == "function") then
+					local r = get_rec(name, func_or_userdata)
+					local dt = measure(r, func_or_userdata, ...)
+					dt = dt - calib_in
+					if dt < 0 then dt = 0 end
+					r.us = r.us + dt
+					r.calls = r.calls + 1
+					if dt > r.max then r.max = dt end
+				elseif (func_or_userdata[name]) then
+					local r = get_rec(name, func_or_userdata)
+					local m = func_or_userdata[name]
+					local dt = measure(r, m, func_or_userdata, ...)
+					dt = dt - calib_in
+					if dt < 0 then dt = 0 end
+					r.us = r.us + dt
+					r.calls = r.calls + 1
+					if dt > r.max then r.max = dt end
+				end
+			end
+		end
+		c.t:stop()
+		c.depth = c.depth - 1
+		depth = depth - 1
+		local cur = c.t:time()
+		local dt = cur - c.acc
+		if c.depth == 0 and cur > RESET_US then c.t = profile_timer(); c.acc = 0 else c.acc = cur end
+		if dt < 0 then dt = 0 end
+		c.us = c.us + dt
+		c.calls = c.calls + 1
+		if top then
+			c.top_us = c.top_us + dt
+			c.top_calls = c.top_calls + 1
+			win.lua_us = win.lua_us + dt
+		end
+		if name == "actor_on_update" and top then
+			win.frames = win.frames + 1
+		end
+	end
+end
+
+-------------------------------------------------------------------------------
+-- обёртки функций целиком (очереди таймер-событий)
+-------------------------------------------------------------------------------
+local function wrap_field(tbl, field, label)
+	if type(tbl) ~= "table" then return end
+	local orig = rawget(tbl, field)
+	if type(orig) ~= "function" then return end
+	local r = { t = profile_timer(), acc = 0, us = 0, calls = 0, max = 0, depth = 0, label = label }
+	local w = function(...)
+		local res
+		local t = r.t
+		r.depth = r.depth + 1
+		t:start()
+		res = orig(...)
+		t:stop()
+		r.depth = r.depth - 1
+		local cur = t:time()
+		local dt = cur - r.acc
+		if r.depth == 0 and cur > RESET_US then r.t = profile_timer(); r.acc = 0 else r.acc = cur end
+		dt = dt - calib_in
+		if dt < 0 then dt = 0 end
+		r.us = r.us + dt
+		r.calls = r.calls + 1
+		if dt > r.max then r.max = dt end
+		return res
+	end
+	tbl[field] = w
+	wraps[#wraps + 1] = { tbl = tbl, field = field, orig = orig, w = w, r = r, label = label }
+end
+
+local function unwrap_all()
+	for i = #wraps, 1, -1 do
+		local x = wraps[i]
+		-- возвращаем оригинал, только если нас никто не перекрыл после
+		if rawget(x.tbl, x.field) == x.w then x.tbl[x.field] = x.orig end
+		wraps[i] = nil
+	end
+end
+
+-------------------------------------------------------------------------------
+-- калибровка собственных накладных расходов
+-------------------------------------------------------------------------------
+local function calibrate()
+	local r = { t = profile_timer(), acc = 0, depth = 0 }
+	local empty = function() end
+	local N = 500
+	local sum = 0
+	for i = 1, N do sum = sum + measure(r, empty) end
+	calib_in = sum / N
+	local outer = profile_timer()
+	outer:start()
+	for i = 1, N do measure(r, empty) end
+	outer:stop()
+	calib_out = outer:time() / N
+end
+
+-------------------------------------------------------------------------------
+-- сброс окна
+-------------------------------------------------------------------------------
+local function reset_stats()
+	recs, cbs = {}, {}
+	for _, x in ipairs(wraps) do
+		x.r.t = profile_timer(); x.r.acc = 0; x.r.us = 0; x.r.calls = 0; x.r.max = 0; x.r.depth = 0
+	end
+	depth = 0
+	win.t0 = now_ms(); win.frames = 0; win.lua_us = 0; win.cached = 0; win.sorted = 0
+	next_auto = (C.report_min > 0) and (now_ms() + C.report_min * 60000) or 0
+end
+
+-------------------------------------------------------------------------------
+-- включение / выключение
+-------------------------------------------------------------------------------
+local function find_upvalue(fn, wanted)
+	local i = 1
+	while true do
+		local n, v = debug.getupvalue(fn, i)
+		if not n then return nil end
+		if n == wanted then return v end
+		i = i + 1
+	end
+end
+
+local function tip(msg)
+	if C.notify and db.actor and news_manager and news_manager.send_tip then
+		news_manager.send_tip(db.actor, msg, nil, nil, 7000)
+	end
+end
+
+local function start()
+	if active then return true end
+	if not (axr_main and type(axr_main.make_callback) == "function") then
+		status_msg = "axr_main.make_callback not found"
+		printf("! [Ost Profiler] %s", status_msg)
+		return false
+	end
+	if not (debug and debug.getupvalue and profile_timer and spairs and sort_func_values_ascend) then
+		status_msg = "debug/profile_timer/spairs unavailable"
+		printf("! [Ost Profiler] %s", status_msg)
+		return false
+	end
+	-- make_callback может быть уже подменён модом Ost Perf: у его функции тот же upvalue
+	local ic = find_upvalue(axr_main.make_callback, "intercepts")
+	local perf = rawget(_G, "ost_perf_mcm")
+	perf_get_order = (type(perf) == "table" and type(perf.get_order) == "function") and perf.get_order or nil
+	if type(ic) ~= "table" then
+		status_msg = "intercepts upvalue not found (axr_main changed?)"
+		printf("! [Ost Profiler] %s", status_msg)
+		return false
+	end
+	intercepts = ic
+	calibrate()
+	orig_make_cb = axr_main.make_callback
+	my_make_cb = build_make_cb()
+	axr_main.make_callback = my_make_cb
+	wrap_field(_G, "ProcessEventQueue", "time events (_G.ProcessEventQueue)")
+	if rawget(_G, "demonized_time_events") then
+		wrap_field(demonized_time_events, "ProcessEventQueue", "time events (demonized_time_events.ProcessEventQueue)")
+	end
+	active = true
+	status_msg = nil
+	reset_stats()
+	printf("[Ost Profiler] started, calibration in=%.2f us out=%.2f us", calib_in, calib_out)
+	return true
+end
+
+local function stop()
+	if not active then return end
+	if axr_main.make_callback == my_make_cb then
+		axr_main.make_callback = orig_make_cb
+	else
+		printf("! [Ost Profiler] make_callback was replaced by another mod, leaving it as is")
+	end
+	-- Ost Perf мог включиться, пока стоял профайлер: пусть поставит свою рассылку
+	local perf = rawget(_G, "ost_perf_mcm")
+	if type(perf) == "table" and type(perf.rehook) == "function" then perf.rehook() end
+	unwrap_all()
+	active = false
+	depth = 0
+	printf("[Ost Profiler] stopped")
+end
+
+-------------------------------------------------------------------------------
+-- отчёт
+-------------------------------------------------------------------------------
+local function fmt(n, d) return string.format("%." .. (d or 2) .. "f", n) end
+
+local function pad(s, n, left)
+	s = tostring(s)
+	local len = s:len()
+	if len >= n then return s end
+	if left then return s .. string.rep(" ", n - len) end
+	return string.rep(" ", n - len) .. s
+end
+
+function build_report()
+	local win_ms = math.max(1, now_ms() - win.t0)
+	local frames = math.max(1, win.frames)
+	local frame_ms = win_ms / frames
+	local lines = {}
+	local function add(s) lines[#lines + 1] = s end
+
+	report_n = report_n + 1
+	add(string.format("Ost Profiler - report #%d", report_n))
+	add(string.format("Window: %s s real time, frames: %d, avg frame: %s ms (~%s FPS)",
+		fmt(win_ms / 1000, 1), win.frames, fmt(frame_ms, 2), fmt(1000 / frame_ms, 0)))
+	add(string.format("Lua in script callbacks (top level): %s ms per frame = %s%% of frame time",
+		fmt(win.lua_us / 1000 / frames, 3), fmt(win.lua_us / 1000 / win_ms * 100, 1)))
+	add(string.format("Calibration: %s us subtracted from each sample; profiler self-cost ~%s us per call",
+		fmt(calib_in, 2), fmt(calib_out, 2)))
+	do
+		local perf = rawget(_G, "ost_perf_mcm")
+		if type(perf) == "table" and type(perf.status) == "function" then
+			add(string.format("Ost Perf: %s; dispatches in window: %d through cache, %d sorted", perf.status(), win.cached or 0, win.sorted or 0))
+		else
+			add("Ost Perf: not installed")
+		end
+		if ab_cur ~= nil then
+			add(string.format("A/B test window: Ost Perf %s", ab_cur and "ON" or "OFF"))
+		end
+	end
+	add("Handler time is inclusive: it contains nested callbacks the handler triggers.")
+	add("")
+
+	-- обработчики
+	local all = {}
+	local total_calls = 0
+	for name, byname in pairs(recs) do
+		for k, r in pairs(byname) do
+			all[#all + 1] = { name = name, key = k, r = r }
+			total_calls = total_calls + r.calls
+		end
+	end
+	for _, x in ipairs(wraps) do
+		all[#all + 1] = { name = "(queue)", key = x.label, r = x.r }
+	end
+	table.sort(all, function(a, b) return a.r.us > b.r.us end)
+
+	add(string.format("Profiler itself added ~%s ms per frame (%d samples in window)",
+		fmt(total_calls * calib_out / 1000 / frames, 3), total_calls))
+	add("")
+	add(string.format("TOP-%d handlers by total time", C.top))
+	add(pad("#", 3) .. " " .. pad("ms/frame", 9) .. " " .. pad("% frame", 8) .. " " .. pad("calls/frame", 13) .. " "
+		.. pad("avg us", 9) .. " " .. pad("max us", 9) .. "  " .. pad("callback", 28, true) .. " handler")
+	for i = 1, math.min(C.top, #all) do
+		local x = all[i]
+		local r = x.r
+		local avg = r.calls > 0 and r.us / r.calls or 0
+		add(pad(i, 3) .. " " .. pad(fmt(r.us / 1000 / frames, 4), 9) .. " " .. pad(fmt(r.us / 1000 / win_ms * 100, 2), 8) .. " "
+			.. pad(fmt(r.calls / frames, 2), 13) .. " " .. pad(fmt(avg, 1), 9) .. " " .. pad(fmt(r.max, 0), 9) .. "  "
+			.. pad(x.name, 28, true) .. " " .. x.key)
+	end
+	add("")
+
+	-- колбэки целиком и цена самой рассылки (сортировка spairs)
+	local cl = {}
+	for name, c in pairs(cbs) do
+		local hs, hn = 0, 0
+		if recs[name] then for _, r in pairs(recs[name]) do hs = hs + r.us; hn = hn + 1 end end
+		cl[#cl + 1] = { name = name, c = c, hsum = hs, hn = hn }
+	end
+	table.sort(cl, function(a, b) return a.c.us > b.c.us end)
+	add("CALLBACKS AS A WHOLE (dispatch = cost of the dispatch itself: sorting the subscriber list etc.)")
+	add(pad("ms/frame", 9) .. " " .. pad("dispatch ms/fr", 17) .. " " .. pad("per frame", 9) .. " " .. pad("subs", 8) .. "  callback")
+	for i = 1, math.min(40, #cl) do
+		local x = cl[i]
+		local disp = x.c.us - x.hsum
+		if disp < 0 then disp = 0 end
+		add(pad(fmt(x.c.us / 1000 / frames, 4), 9) .. " " .. pad(fmt(disp / 1000 / frames, 4), 17) .. " "
+			.. pad(fmt(x.c.calls / frames, 2), 9) .. " " .. pad(x.hn, 8) .. "  " .. x.name)
+	end
+	add("")
+
+	-- по файлам
+	local byfile = {}
+	for _, x in ipairs(all) do
+		local f = (x.name == "(queue)") and x.key or ((x.key:match("^([^%.:]+)") or x.key) .. ".script")
+		byfile[f] = (byfile[f] or 0) + x.r.us
+	end
+	local fl = {}
+	for f, us in pairs(byfile) do fl[#fl + 1] = { f = f, us = us } end
+	table.sort(fl, function(a, b) return a.us > b.us end)
+	add("BY SCRIPT FILE (sum of all handlers in the file)")
+	for i = 1, math.min(30, #fl) do
+		add(pad(fmt(fl[i].us / 1000 / frames, 4), 9) .. " ms/frame  " .. fl[i].f)
+	end
+	return lines, all, frames, win_ms
+end
+
+local function ab_line(v)
+	local x = ab_sum[v]
+	if x.n == 0 then return string.format("Perf %-3s: no windows yet", v and "ON" or "OFF") end
+	return string.format("Perf %-3s: windows %d, avg frame %s ms (~%s FPS), Lua %s ms/frame",
+		v and "ON" or "OFF", x.n, fmt(x.frame / x.n, 2), fmt(1000 / (x.frame / x.n), 1), fmt(x.lua / x.n, 3))
+end
+
+local function ab_record(win_ms, frames)
+	if ab_cur == nil then return end
+	local x = ab_sum[ab_cur]
+	x.n = x.n + 1
+	x.frame = x.frame + win_ms / frames
+	x.lua = x.lua + win.lua_us / 1000 / frames
+	local f = io.open(getFS():update_path("$app_data_root$", "ost_profiler_ab.txt"), "a")
+	if f then
+		f:write(string.format("report #%d  window: Perf %s  avg frame %s ms  Lua %s ms/frame\n", report_n, ab_cur and "ON" or "OFF",
+			fmt(win_ms / frames, 2), fmt(win.lua_us / 1000 / frames, 3)))
+		f:write("  totals: ", ab_line(false), " | ", ab_line(true), "\n")
+		f:close()
+	end
+end
+
+-- A/B: выставить Perf для следующего окна (v = true/false) или вернуть к MCM (nil)
+local function ab_set(v)
+	local p = perf_mod()
+	if not p then ab_cur = nil; return end
+	ab_cur = v
+	p.set_ab(v)
+end
+
+local function write_report()
+	if not active then return end
+	local win_ms = math.max(1, now_ms() - win.t0)
+	local frames0 = math.max(1, win.frames)
+	local lines, all, frames = build_report()
+	local text = table.concat(lines, "\n")
+	local ok = false
+	local path = getFS():update_path("$app_data_root$", "ost_profiler_report.txt")
+	local f = io.open(path, "w")
+	if f then f:write(text, "\n"); f:close(); ok = true end
+	local fa = io.open(getFS():update_path("$app_data_root$", "ost_profiler_history.txt"), "a")
+	if fa then fa:write(text, "\n\n==========\n\n"); fa:close() end
+
+	printf("[Ost Profiler] ---- report #%d (full: %s) ----", report_n, path)
+	for i = 1, math.min(5, #lines) do printf("[Ost Profiler] %s", lines[i]) end
+	for i = 1, math.min(C.log_top, #all) do
+		local x = all[i]
+		printf("[Ost Profiler] %2d. %s ms/frame  max %s us  %s | %s", i, fmt(x.r.us / 1000 / frames, 4), fmt(x.r.max, 0), x.name, x.key)
+	end
+	tip(ok and game.translate_string("st_ostprof_written") or game.translate_string("st_ostprof_write_fail"))
+	if ab_cur ~= nil then
+		ab_record(win_ms, frames0)
+		ab_set(not ab_cur)
+		reset_stats()
+	end
+end
+
+-------------------------------------------------------------------------------
+-- MCM кнопки
+-------------------------------------------------------------------------------
+function btn_write()
+	if active then write_report() end
+end
+
+function btn_reset()
+	if active then reset_stats(); tip(game.translate_string("st_ostprof_reset")) end
+end
+
+-------------------------------------------------------------------------------
+-- колбэки
+-------------------------------------------------------------------------------
+local function ab_sync()
+	if active and C.ab and C.report_min > 0 and perf_mod() then
+		if ab_cur == nil then ab_set(false); reset_stats() end   -- первое окно: Perf выключен
+	elseif ab_cur ~= nil then
+		local p = perf_mod()
+		ab_cur = nil
+		if p then p.set_ab(nil) end
+	end
+end
+
+local function apply_cfg()
+	load_cfg()
+	if C.on and not active then
+		if start() then tip(game.translate_string("st_ostprof_on")) end
+	elseif not C.on and active then
+		stop()
+		tip(game.translate_string("st_ostprof_off"))
+	end
+	if active then
+		next_auto = (C.report_min > 0) and (now_ms() + C.report_min * 60000) or 0
+	end
+	ab_sync()
+end
+
+local function on_first_update()
+	load_cfg()
+	if C.on then start() end
+	ab_sync()
+end
+
+local function on_update()
+	if active and next_auto > 0 and now_ms() >= next_auto then
+		write_report()
+		next_auto = now_ms() + C.report_min * 60000
+	end
+end
+
+local function on_key_press(key)
+	if not active or C.key == -1 or key ~= C.key then return end
+	if ui_mcm and ui_mcm.get_mod_key and not ui_mcm.get_mod_key(C.key_mod) then return end
+	write_report()
+end
+
+local function on_net_destroy()
+	-- при выходе из игры возвращаем оригинал, чтобы следующая загрузка стартовала чисто
+	if ab_cur ~= nil then
+		local p = perf_mod()
+		ab_cur = nil
+		if p then p.set_ab(nil) end
+	end
+	stop()
+end
+
+function on_mcm_load()
+	return { id = MCM_ID, sh = true, gr = {
+		{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_ostprof_title", size = {512,50}, spacing = 20 },
+		{ id = "on", type = "check", val = 1, def = true },
+		{ id = "ab", type = "check", val = 1, def = false },
+		{ id = "report_min", type = "track", val = 2, min = 0, max = 30, step = 1, def = 5 },
+		{ id = "top", type = "track", val = 2, min = 10, max = 100, step = 5, def = 40 },
+		{ id = "log_top", type = "track", val = 2, min = 0, max = 40, step = 1, def = 15 },
+		{ id = "notify", type = "check", val = 1, def = true },
+		{ id = "div1", type = "line" },
+		{ id = "key", type = "key_bind", val = 2, def = -1 },
+		{ id = "key_mod", type = ui_mcm and ui_mcm.kb_mod_radio or "radio_h", val = 2, def = 0, hint = "mcm_kb_modifier",
+			content = { {0, "mcm_kb_mod_none"}, {1, "mcm_kb_mod_shift"}, {2, "mcm_kb_mod_ctrl"}, {3, "mcm_kb_mod_alt"} } },
+		{ id = "btn_write", type = "button", functor = { btn_write } },
+		{ id = "btn_reset", type = "button", functor = { btn_reset } },
+	}}
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", on_first_update)
+	RegisterScriptCallback("actor_on_update", on_update)
+	RegisterScriptCallback("on_key_press", on_key_press)
+	RegisterScriptCallback("actor_on_net_destroy", on_net_destroy)
+	RegisterScriptCallback("on_option_change", apply_cfg)
+	RegisterScriptCallback("mcm_option_change", apply_cfg)
+end
+
+-- для тестов
+function _test_api()
+	return { start = start, stop = stop, reset = reset_stats, report = build_report, write = write_report,
+		C = C, active = function() return active end, recs = function() return recs end, cbs = function() return cbs end,
+		win = win, calib = function() return calib_in, calib_out end,
+		ab_cur = function() return ab_cur end, ab_sum = ab_sum }
+end

@@ -1,0 +1,2455 @@
+{
+ "miss": {
+  "Oleh's Miscellaneous Sound Improvements": [
+   "configs/text/eng/ui_st_oleh_sounds.xml",
+   "configs/text/eng/ui_st_oleh_misc_sounds.xml"
+  ],
+  "197- New Storylines (DLTX minimodpack) - Demonized": [
+   "configs/gameplay/npc_profile_ah.xml",
+   "configs/gameplay/AH_dialogs.xml",
+   "configs/gameplay/character_desc_ah.xml",
+   "configs/gameplay/character_desc_marsh.xml",
+   "configs/gameplay/info_hidden_threat.xml",
+   "configs/gameplay/npc_profile_hidden_threat.xml",
+   "configs/gameplay/ah_info.xml",
+   "configs/gameplay/dialogs_hidden_threat.xml",
+   "configs/gameplay/character_criticals_1.xml",
+   "configs/gameplay/character_desc_agroprom.xml",
+   "configs/gameplay/character_desc_escape.xml",
+   "configs/gameplay/character_desc_hidden_threat.xml",
+   "configs/ui/textures_descr/ui_pda_encyclopedia.xml",
+   "configs/ui/ui_detector_artefact.xml",
+   "configs/text/eng/st_dialogs_ah_2.xml",
+   "configs/text/eng/st_quests_hidden_threat.xml",
+   "configs/text/eng/st_items_quest_hidden_threat.xml",
+   "configs/text/eng/st_dialogs_ah_story_line.xml",
+   "configs/text/eng/st_dialogs_ah.xml",
+   "configs/text/eng/st_ah_items_artefacts.xml",
+   "configs/text/eng/st_ah_quest_ah.xml",
+   "configs/text/eng/st_characters_hidden_threat.xml",
+   "configs/text/eng/st_dialogs_hidden_threat.xml",
+   "configs/text/eng/st_characters_ah.xml",
+   "configs/text/rus/st_dialogs_ah_2.xml",
+   "configs/text/rus/st_quests_hidden_threat.xml",
+   "configs/text/rus/st_items_quest_hidden_threat.xml",
+   "configs/text/rus/st_dialogs_ah_story_line.xml",
+   "configs/text/rus/st_dialogs_ah.xml",
+   "configs/text/rus/st_ah_items_artefacts.xml",
+   "configs/text/rus/st_ah_quest_ah.xml",
+   "configs/text/rus/st_characters_hidden_threat.xml",
+   "configs/text/rus/st_dialogs_hidden_threat.xml",
+   "configs/text/rus/st_dialogs_deadcity.xml",
+   "configs/text/rus/st_characters_ah.xml"
+  ],
+  "G.A.M.M.A. Starting Loadouts": [
+   "configs/gameplay/dialogs_escape.xml"
+  ],
+  "76- BAS patch 28-12-21 (2nd 76) - Mich": [
+   "configs/text/eng/st_items_weapons_bas_eng.xml",
+   "configs/text/eng/st_items_ammo_bas_eng.xml",
+   "configs/text/eng/st_items_weapons_addons_bas_eng.xml",
+   "configs/text/rus/st_items_ammo_bas_rus.xml",
+   "configs/text/rus/st_items_weapons_bas_rus.xml",
+   "configs/text/rus/st_items_weapons_addons_bas_rus.xml"
+  ],
+  "201- SquareDOV (square minimap) - RavenAscendant": [
+   "configs/ui/zone_map_16.xml",
+   "configs/ui/zone_map.xml",
+   "configs/ui/textures_descr/ui_SquareDOV.xml",
+   "configs/ui/motion_icon.xml",
+   "configs/ui/zone_map_21.xml"
+  ],
+  "262- MP412 Rex Reanimation - Aoldri": [
+   "configs/text/eng/st_mp412_scopes.xml",
+   "configs/text/eng/ui_st_upgrades.xml",
+   "configs/text/rus/st_mp412_scopes.xml",
+   "configs/text/rus/ui_st_upgrades.xml"
+  ],
+  "416- Devices of Anomaly Redone - BarryBogs": [
+   "configs/ui/textures_descr/ui_ingame2_common.xml",
+   "configs/ui/textures_descr/catsy_nerfs_images.xml",
+   "configs/ui/rax_rf_indicator.xml",
+   "configs/text/eng/st_catsy_nerfs.xml",
+   "configs/text/rus/st_catsy_nerfs.xml"
+  ],
+  "SaloEater's Double Click to Use Tools": [
+   "configs/text/eng/z_ui_st_inventory_actually_open_correct_workbench.xml",
+   "configs/text/rus/z_ui_st_inventory_actually_open_correct_workbench.xml"
+  ],
+  "169- Body Dots on Minimap - RavenAscendant": [
+   "configs/ui/map_spots_relations.xml"
+  ],
+  "467- Lower Weapon Sprint Optimized - Spaicrab": [
+   "configs/text/eng/ui_st_lower_weapon_sprint.xml",
+   "configs/text/rus/ui_st_lower_weapon_sprint.xml"
+  ],
+  "426- Dynamic Emission Cover - Utjan": [
+   "configs/ui/ui_dynamic_cover.xml",
+   "configs/text/eng/st_dynamic_cover.xml",
+   "configs/text/rus/st_dynamic_cover.xml"
+  ],
+  "424- Weapon Inertia Expanded - lizzardman": [
+   "configs/text/eng/ui_st_liz_inex.xml",
+   "configs/text/rus/ui_st_liz_inex.xml"
+  ],
+  "7- EFT Jump and Land SFX - HarukaSai": [
+   "configs/text/eng/ui_mcm_haruka_eft_jump_sounds.xml",
+   "configs/text/rus/ui_mcm_haruka_eft_jump_sounds.xml"
+  ],
+  "399- Tosox Mini Mods Repo - Tosox": [
+   "configs/text/eng/ui_mcm_tmmr_npc_wounded_anim_fix.xml",
+   "configs/text/rus/ui_mcm_tmmr_npc_wounded_anim_fix.xml"
+  ],
+  "G.A.M.M.A. Sleep Balance": [
+   "configs/text/eng/st_items_tools.xml"
+  ],
+  "G.A.M.M.A. Rostok Mutant Arena Remover": [
+   "configs/gameplay/dialogs_bar.xml",
+   "configs/text/eng/z_st_dialogs_bar.xml",
+   "configs/text/rus/z_st_dialogs_bar.xml"
+  ],
+  "29- Dux's Innemurable Characters Kit - DuxFortis": [
+   "configs/gameplay/character_desc_garbage.xml",
+   "configs/gameplay/character_desc_zaton.xml",
+   "configs/gameplay/character_desc_deadcity.xml",
+   "configs/gameplay/character_desc_pripyat.xml",
+   "configs/gameplay/character_desc_general_killer_dux.xml",
+   "configs/gameplay/character_desc_truck.xml",
+   "configs/gameplay/npc_profile.xml",
+   "configs/gameplay/character_desc_general_monolith_dux.xml",
+   "configs/gameplay/character_desc_general.xml",
+   "configs/gameplay/character_desc_general_renegade_dux.xml",
+   "configs/gameplay/character_desc_general_bandit_dux.xml",
+   "configs/gameplay/character_desc_general_greh_dux.xml",
+   "configs/gameplay/character_desc_general_ecolog.xml",
+   "configs/gameplay/character_desc_general_freedom_dux.xml",
+   "configs/gameplay/character_desc_general_isg_dux.xml",
+   "configs/gameplay/character_desc_military.xml",
+   "configs/gameplay/character_desc_bar.xml",
+   "configs/gameplay/character_desc_general_dolg.xml",
+   "configs/gameplay/character_desc_yantar.xml",
+   "configs/gameplay/character_desc_general_stalker.xml",
+   "configs/gameplay/character_desc_general_renegade.xml",
+   "configs/gameplay/character_desc_general_zombied_dux.xml",
+   "configs/gameplay/character_desc_jupiter.xml",
+   "configs/gameplay/character_desc_general_monolith.xml",
+   "configs/gameplay/character_desc_red_forest.xml",
+   "configs/gameplay/character_desc_general_isg.xml",
+   "configs/gameplay/character_desc_general_greh.xml",
+   "configs/gameplay/character_desc_general_dolg_dux.xml",
+   "configs/gameplay/character_desc_general_bandit.xml",
+   "configs/gameplay/character_desc_general_zombied.xml",
+   "configs/gameplay/character_desc_general_ecolog_dux.xml",
+   "configs/gameplay/character_desc_general_freedom.xml",
+   "configs/gameplay/character_desc_general_army.xml",
+   "configs/gameplay/character_desc_general_killer.xml",
+   "configs/gameplay/character_desc_general_army_dux.xml",
+   "configs/gameplay/character_desc_general_stalker_dux.xml",
+   "configs/gameplay/character_desc_general_csky.xml",
+   "configs/gameplay/profiles/character_desc_killer_4.xml",
+   "configs/gameplay/profiles/character_desc_killer_3.xml",
+   "configs/gameplay/profiles/character_desc_dolg_3.xml",
+   "configs/gameplay/profiles/character_desc_ecolog_3.xml",
+   "configs/gameplay/profiles/character_desc_greh_2.xml",
+   "configs/gameplay/profiles/character_desc_zombied_1.xml",
+   "configs/gameplay/profiles/character_desc_renegade_3.xml",
+   "configs/gameplay/profiles/character_desc_army_3.xml",
+   "configs/gameplay/profiles/character_desc_freedom_4.xml",
+   "configs/gameplay/profiles/character_desc_isg_3.xml",
+   "configs/gameplay/profiles/character_desc_stalker_2.xml",
+   "configs/gameplay/profiles/character_desc_army_5.xml",
+   "configs/gameplay/profiles/character_desc_zombied_4.xml",
+   "configs/gameplay/profiles/character_desc_stalker_3.xml",
+   "configs/gameplay/profiles/character_desc_zombied_3.xml",
+   "configs/gameplay/profiles/character_desc_isg_2.xml",
+   "configs/gameplay/profiles/character_desc_bandit_2.xml",
+   "configs/gameplay/profiles/character_desc_monolith_2.xml",
+   "configs/gameplay/profiles/character_desc_killer_5.xml",
+   "configs/gameplay/profiles/character_desc_csky_1.xml",
+   "configs/gameplay/profiles/character_desc_bandit_0.xml",
+   "configs/gameplay/profiles/character_desc_greh_3.xml",
+   "configs/gameplay/profiles/character_desc_renegade_special.xml",
+   "configs/gameplay/profiles/character_desc_zombied_0.xml",
+   "configs/gameplay/profiles/character_desc_zombied_2.xml",
+   "configs/gameplay/profiles/character_desc_dolg_1.xml",
+   "configs/gameplay/profiles/character_desc_dolg_special.xml",
+   "configs/gameplay/profiles/character_desc_monolith_4.xml",
+   "configs/gameplay/profiles/character_desc_greh_0.xml",
+   "configs/gameplay/profiles/character_desc_freedom_2.xml",
+   "configs/gameplay/profiles/character_desc_csky_0.xml",
+   "configs/gameplay/profiles/character_desc_freedom_0.xml",
+   "configs/gameplay/profiles/character_desc_killer_2.xml",
+   "configs/gameplay/profiles/character_desc_stalker_0.xml",
+   "configs/gameplay/profiles/character_desc_ecolog_0.xml",
+   "configs/gameplay/profiles/character_desc_csky_2.xml",
+   "configs/gameplay/profiles/character_desc_ecolog_5.xml",
+   "configs/gameplay/profiles/character_desc_freedom_3.xml",
+   "configs/gameplay/profiles/character_desc_renegade_2.xml",
+   "configs/gameplay/profiles/character_desc_greh_4.xml",
+   "configs/gameplay/profiles/character_desc_csky_4.xml",
+   "configs/gameplay/profiles/character_desc_bandit_1.xml",
+   "configs/gameplay/profiles/character_desc_monolith_special.xml",
+   "configs/gameplay/profiles/character_desc_renegade_4.xml",
+   "configs/gameplay/profiles/character_desc_stalker_1.xml",
+   "configs/gameplay/profiles/character_desc_greh_special.xml",
+   "configs/gameplay/profiles/character_desc_dolg_4.xml",
+   "configs/gameplay/profiles/character_desc_dolg_2.xml",
+   "configs/gameplay/profiles/character_desc_freedom_special.xml",
+   "configs/gameplay/profiles/character_desc_isg_5.xml",
+   "configs/gameplay/profiles/character_desc_killer_1.xml",
+   "configs/gameplay/profiles/character_desc_greh_1.xml",
+   "configs/gameplay/profiles/character_desc_bandit_special.xml",
+   "configs/gameplay/profiles/character_desc_isg_special.xml",
+   "configs/gameplay/profiles/character_desc_renegade_1.xml",
+   "configs/gameplay/profiles/character_desc_ecolog_4.xml",
+   "configs/gameplay/profiles/character_desc_monolith_3.xml",
+   "configs/gameplay/profiles/character_desc_bandit_4.xml",
+   "configs/gameplay/profiles/character_desc_monolith_0.xml",
+   "configs/gameplay/profiles/character_desc_ecolog_special.xml",
+   "configs/gameplay/profiles/character_desc_dolg_0.xml",
+   "configs/gameplay/profiles/character_desc_army_special.xml",
+   "configs/gameplay/profiles/character_desc_army_2.xml",
+   "configs/gameplay/profiles/character_desc_csky_special.xml",
+   "configs/gameplay/profiles/character_desc_killer_0.xml",
+   "configs/gameplay/profiles/character_desc_csky_3.xml",
+   "configs/gameplay/profiles/character_desc_killer_special.xml",
+   "configs/gameplay/profiles/character_desc_army_1.xml",
+   "configs/gameplay/profiles/character_desc_isg_4.xml",
+   "configs/gameplay/profiles/character_desc_stalker_4.xml",
+   "configs/gameplay/profiles/character_desc_army_0.xml",
+   "configs/gameplay/profiles/character_desc_isg_0.xml",
+   "configs/gameplay/profiles/character_desc_ecolog_01.xml",
+   "configs/gameplay/profiles/character_desc_monolith_1.xml",
+   "configs/gameplay/profiles/character_desc_ecolog_2.xml",
+   "configs/gameplay/profiles/character_desc_ecolog_1.xml",
+   "configs/gameplay/profiles/character_desc_isg_1.xml",
+   "configs/gameplay/profiles/character_desc_bandit_3.xml",
+   "configs/gameplay/profiles/character_desc_stalker_special.xml",
+   "configs/gameplay/profiles/character_desc_renegade_0.xml",
+   "configs/gameplay/profiles/character_desc_freedom_1.xml",
+   "configs/gameplay/profiles/character_desc_army_4.xml",
+   "configs/gameplay/character_desc_general_csky_dux.xml",
+   "configs/ui/textures_descr/ui_actor_d_portraits.xml",
+   "configs/ui/textures_descr/ui_actor_d_neutral_portraits.xml",
+   "configs/ui/textures_descr/ui_actor_d_bandit_portraits.xml",
+   "configs/text/eng/st_generate_fnames_women.xml",
+   "configs/text/eng/st_generate_fnames_isg.xml",
+   "configs/text/eng/st_generate_snames_women.xml",
+   "configs/text/eng/st_generate_snames_isg.xml",
+   "configs/text/rus/st_generate_fnames_women.xml",
+   "configs/text/rus/st_generate_fnames_isg.xml",
+   "configs/text/rus/st_generate_snames_women.xml",
+   "configs/text/rus/st_generate_snames_isg.xml"
+  ],
+  "281- Axes Remodel and Reanimation - BarryBogs": [
+   "configs/text/eng/st_items_heavy_melee.xml",
+   "configs/text/rus/st_items_heavy_melee.xml"
+  ],
+  "110- SortingPlus - RavenAscendant": [
+   "configs/text/eng/ui_st_sortingplus.xml",
+   "configs/text/rus/ui_st_sortingplus.xml"
+  ],
+  "336- Item UI Improvements - Utjan": [
+   "configs/ui/textures_descr/ui_dyn_eq_icons.xml",
+   "configs/ui/ui_utjan_icon_info.xml",
+   "configs/text/eng/ui_st_item_icon_info.xml",
+   "configs/text/rus/ui_st_item_icon_info.xml"
+  ],
+  "316- SPAS12 Reanimation & Remodel - Firebreath": [
+   "configs/text/eng/st_items_weapons_spas12_new.xml",
+   "configs/text/rus/st_items_weapons_spas12_new.xml"
+  ],
+  "G.A.M.M.A. NPC Loot Claim Remade": [
+   "configs/text/eng/st_npc_loot_claim.xml",
+   "configs/text/rus/st_npc_loot_claim.xml"
+  ],
+  "159- Extra level transitions - Demonized": [
+   "configs/text/eng/ui_mcm_extra_level_transitions.xml",
+   "configs/text/rus/ui_mcm_extra_level_transitions.xml"
+  ],
+  "396- Glowsticks Reanimated - lizzardman": [
+   "configs/text/eng/st_items_glowstick.xml",
+   "configs/text/rus/st_items_glowstick.xml"
+  ],
+  "G.A.M.M.A. UI": [
+   "configs/ui/ui_mm_save_dlg_16.xml",
+   "configs/ui/actor_menu.xml",
+   "configs/ui/ui_mm_main_16.xml",
+   "configs/ui/ui_keybinding.xml",
+   "configs/ui/ui_inventory.xml",
+   "configs/ui/textures_descr/ui_actor_menu.xml",
+   "configs/ui/textures_descr/ui_actor_menu_new_tabs.xml",
+   "configs/ui/textures_descr/ui_mm_faction_patches.xml",
+   "configs/ui/ui_custom_msgs.xml",
+   "configs/ui/ui_mcm_16.xml",
+   "configs/ui/actor_menu_16.xml",
+   "configs/ui/ui_haruka_trade_stats_16.xml",
+   "configs/ui/ui_body_health.xml",
+   "configs/ui/ui_inventory_16.xml",
+   "configs/ui/ui_item_detail_16.xml",
+   "configs/ui/ui_haruka_trade_stats.xml",
+   "configs/ui/ui_mutant_loot.xml",
+   "configs/ui/ui_mm_load_dlg_16.xml",
+   "configs/ui/ui_mutant_loot_16.xml",
+   "configs/ui/ui_options_16.xml",
+   "configs/text/eng/ui_st_inventory.xml",
+   "configs/text/eng/_game_version.xml",
+   "configs/text/eng/st_items_devices.xml",
+   "configs/text/eng/st_items_parts.xml",
+   "configs/text/eng/st_dynamic_news.xml",
+   "configs/text/eng/st_dialog_manager.xml",
+   "configs/text/eng/ui_st_screen.xml",
+   "configs/text/eng/ui_st_loadscreen.xml",
+   "configs/text/eng/ui_st_ui_options_gamma.xml",
+   "configs/text/eng/ui_st_encyclopedia_achievements.xml",
+   "configs/text/eng/ui_mcm_haruka_faction_economy.xml",
+   "configs/text/eng/zz_grok_ui_st_mm.xml",
+   "configs/text/rus/_game_version.xml",
+   "configs/text/rus/ui_st_screen.xml",
+   "configs/text/rus/ui_st_loadscreen.xml",
+   "configs/text/rus/ui_st_ui_options_gamma.xml",
+   "configs/text/rus/ui_st_encyclopedia_achievements.xml",
+   "configs/text/rus/ui_mcm_haruka_faction_economy.xml",
+   "configs/text/rus/zz_grok_ui_st_mm.xml"
+  ],
+  "Wildkins's DAO Svarog Patch": [
+   "configs/ui/ui_detector_artefact.xml"
+  ],
+  "487- MAC10 Quality Control - SoulCrystal": [
+   "configs/text/eng/st_wpn_mac10.xml",
+   "configs/text/eng/st_items_weapon_1143_upgr.xml"
+  ],
+  "384- Armsel Protecta Reanimation - NickolasNikova": [
+   "configs/text/eng/st_item_kntl.xml",
+   "configs/text/rus/st_item_kntl.xml"
+  ],
+  "349- Hideout Furniture Expansion - Maid & HarukaSai": [
+   "configs/ui/ui_furniture_stove_dialog_16.xml",
+   "configs/ui/ui_furniture_stove_dialog.xml",
+   "configs/ui/textures_descr/ui_icon_freeze.xml",
+   "configs/ui/textures_descr/ui_maid_efp_props.xml",
+   "configs/text/eng/st_items_maid_props.xml",
+   "configs/text/eng/meat_spoiling.xml",
+   "configs/text/rus/st_items_maid_props.xml",
+   "configs/text/rus/meat_spoiling.xml"
+  ],
+  "Data's Cigarette Replacer": [
+   "configs/text/eng/zzzz_cig_replacer.xml",
+   "configs/text/rus/zzzz_cig_replacer.xml"
+  ],
+  "500- Prone Fix - Dorns": [
+   "configs/text/eng/ui_mcm_dorn_prone_fix.xml"
+  ],
+  "494- Pathfinder Clash Routing and A-life Pathing Manager - Jack_Harris": [
+   "configs/text/eng/st_clash_manager_mcm.xml",
+   "configs/text/rus/st_clash_manager_mcm.xml"
+  ],
+  "458- Repair Notifications - SaloEater": [
+   "configs/text/eng/st_repair_notifications.xml",
+   "configs/text/eng/st_items_awr_repair_notifications.xml",
+   "configs/text/rus/st_repair_notifications.xml",
+   "configs/text/rus/st_items_awr_repair_notifications.xml"
+  ],
+  "28- Black Jack - Feel_Fried": [
+   "configs/gameplay/character_desc_garbage.xml",
+   "configs/gameplay/character_desc_zaton.xml",
+   "configs/gameplay/character_desc_deadcity.xml",
+   "configs/gameplay/character_desc_truck.xml",
+   "configs/gameplay/character_desc_military.xml",
+   "configs/gameplay/character_desc_marsh.xml",
+   "configs/gameplay/character_desc_bar.xml",
+   "configs/gameplay/character_desc_yantar.xml",
+   "configs/gameplay/character_desc_jupiter.xml",
+   "configs/gameplay/character_desc_red_forest.xml",
+   "configs/gameplay/character_desc_agroprom.xml",
+   "configs/gameplay/dialogs_minigames.xml",
+   "configs/gameplay/character_desc_darkscape.xml",
+   "configs/gameplay/character_desc_escape.xml",
+   "configs/gameplay/character_desc_darkvalley.xml",
+   "configs/ui/textures_descr/ui_mod_minigames.xml",
+   "configs/ui/textures_descr/ui_mod_wnds_1.xml",
+   "configs/ui/ui_mod_elements.xml",
+   "configs/ui/ui_mod_elements_16.xml",
+   "configs/text/eng/sgm_add_include.xml",
+   "configs/text/eng/sgm_script_texts.xml",
+   "configs/text/rus/sgm_add_include.xml",
+   "configs/text/rus/sgm_script_texts.xml"
+  ],
+  "446- Quick Action Wheel - HarukaSai": [
+   "configs/ui/textures_descr/ui_haru_radial_menu.xml",
+   "configs/ui/textures_descr/ui_qaw_gui.xml",
+   "configs/ui/ui_haru_wheel_option.xml",
+   "configs/ui/ui_haru_radial_menu.xml",
+   "configs/text/eng/st_haru_qaw.xml",
+   "configs/text/rus/st_haru_qaw.xml"
+  ],
+  "181- Ballistics Overhaul (GBOOBS) - Grokitach": [
+   "configs/text/eng/st_items_ammo.xml",
+   "configs/text/eng/st_items_ammo_bas_eng.xml",
+   "configs/text/rus/st_items_ammo.xml",
+   "configs/text/rus/st_items_ammo_bas_rus.xml"
+  ],
+  "501- Zone Recycle Bin - Catspaw": [
+   "configs/ui/textures_descr/ui_catsy_recycle_bin.xml",
+   "configs/ui/map_spots_zrb.xml",
+   "configs/text/eng/catsy_recyclebin.xml",
+   "configs/text/ukr/catsy_recyclebin.xml",
+   "configs/text/rus/catsy_recyclebin.xml"
+  ],
+  "355- Steyr Scout - JMerc75": [
+   "configs/text/eng/st_wpn_steyr_scout.xml"
+  ],
+  "100- BAS Scopes Extravaganza 2d scopes - Kuez": [
+   "configs/ui/scopes_16.xml"
+  ],
+  "473- Hideout Cat for Hideout Furniture - DoktorDauerfeuer": [
+   "configs/text/eng/st_hideout_cat.xml",
+   "configs/text/rus/st_hideout_cat.xml"
+  ],
+  "320- PP2000 Remodel & Reanimation - SeDzhiMol": [
+   "configs/text/eng/pp2o.xml",
+   "configs/text/eng/pp2.xml",
+   "configs/text/rus/pp2o.xml",
+   "configs/text/rus/pp2.xml"
+  ],
+  "330- Personal Adjustable Waypoint - Catspaw": [
+   "configs/ui/map_spots_paw_pins.xml",
+   "configs/ui/map_spots_paw_patches.xml",
+   "configs/ui/map_spots_paw.xml",
+   "configs/ui/map_spots_paw_bwhr.xml",
+   "configs/ui/textures_descr/ui_catsy_paw_texd.xml",
+   "configs/ui/paw_ui_elements.xml",
+   "configs/ui/map_spots_paw_bodies.xml",
+   "configs/ui/map_spots_milpda.xml",
+   "configs/ui/ui_hud_marker.xml",
+   "configs/ui/paw_input_window.xml",
+   "configs/ui/map_spots_paw_npcs.xml",
+   "configs/ui/paw_hud_pin_icon.xml",
+   "configs/ui/paw_hud_wp_icon.xml",
+   "configs/text/eng/catsy_waypoints.xml",
+   "configs/text/rus/catsy_waypoints.xml"
+  ],
+  "472- Dark Signal Amplified Footsteps Extended - Shrike & oleh5230": [
+   "configs/text/eng/ui_st_extended_movement_sounds.xml"
+  ],
+  "132- Companion anti awol - Skieppy": [
+   "configs/text/rus/ui_st_companion_anti_awol.xml"
+  ],
+  "G.A.M.M.A. Binoculars Rework": [
+   "configs/text/eng/st_items_weapons_upgrades_zzz_gamma_weapon_pack.xml",
+   "configs/text/rus/st_items_weapons_upgrades_zzz_gamma_weapon_pack.xml"
+  ],
+  "478- Custom iTheon's PDA Taskboard - lizzardman": [
+   "configs/ui/textures_descr/ui_pda_taskboard.xml",
+   "configs/ui/pda_taskboard.xml",
+   "configs/ui/pda_taskboard_16.xml"
+  ],
+  "76- Boomsticks and Sharpsticks - Mich": [
+   "configs/ui/scopes.xml",
+   "configs/ui/textures_descr/ui_ingame.xml",
+   "configs/ui/scopes_21.xml",
+   "configs/ui/scopes_16.xml",
+   "configs/text/eng/st_items_weapons_bas_eng.xml",
+   "configs/text/eng/st_items_ammo_bas_eng.xml",
+   "configs/text/eng/st_items_weapons_addons_bas_eng.xml",
+   "configs/text/rus/st_items_ammo_bas_rus.xml",
+   "configs/text/rus/st_items_weapons_bas_rus.xml",
+   "configs/text/rus/st_items_weapons_addons_bas_rus.xml",
+   "particles.xr"
+  ],
+  "G.A.M.M.A. Lottery Rebalance": [
+   "configs/gameplay/dialogs_deadcity.xml",
+   "configs/text/eng/st_dialogs_deadcity.xml",
+   "configs/text/rus/st_dialogs_deadcity.xml"
+  ],
+  "463- Tasks QoL Pack - Serious": [
+   "configs/ui/textures_descr/ui_pda_taskboard.xml",
+   "configs/ui/pda_taskboard_16.xml",
+   "configs/text/eng/serious_the_job_can_wait.xml",
+   "configs/text/eng/ui_pda_taskboard.xml"
+  ],
+  "404- DesertTech MDR Pack - Andtheherois & Bert": [
+   "configs/text/eng/st_items_weapons_dtmdr.xml"
+  ],
+  "447- FDDA Redone - lizzardman": [
+   "configs/text/eng/st_fdda_helmet_fix.xml",
+   "configs/text/eng/ui_mcm_liz_fddar.xml",
+   "configs/text/eng/ui_mcm_liz_oa.xml",
+   "configs/text/eng/ui_mcm_liz_qht.xml",
+   "configs/text/eng/ui_st_liz_body_search.xml",
+   "configs/text/eng/ui_st_liz_ha.xml",
+   "configs/text/eng/st_enjoy_cigs.xml",
+   "configs/text/rus/st_fdda_helmet_fix.xml",
+   "configs/text/rus/ui_mcm_liz_fddar.xml",
+   "configs/text/rus/ui_mcm_liz_oa.xml",
+   "configs/text/rus/ui_st_af_inspect.xml",
+   "configs/text/rus/ui_mcm_liz_qht.xml",
+   "configs/text/rus/ui_st_liz_body_search.xml",
+   "configs/text/rus/ui_st_liz_ha.xml",
+   "configs/text/rus/st_enjoy_cigs.xml"
+  ],
+  "42- Camera Reanimation INERTIA - IENCE": [
+   "configs/text/eng/camera_reanim.xml",
+   "configs/text/rus/camera_reanim.xml"
+  ],
+  "G_FLAT's Msv Above Radiation Icon": [
+   "configs/text/eng/ui_mcm_msv_over_radiation_status.xml",
+   "configs/text/rus/ui_mcm_msv_over_radiation_status.xml"
+  ],
+  "G.A.M.M.A. Keybinds fixes": [
+   "configs/ui/ui_keybinding.xml"
+  ],
+  "432- BRN-180 Assault Rifle - JMerc75": [
+   "configs/text/eng/st_wpn_brn180.xml"
+  ],
+  "6- EFT Aim Rattle - Qudix": [
+   "configs/text/eng/ui_st_eft_rattle.xml"
+  ],
+  "47- Powered Exos - arti": [
+   "configs/ui/textures_descr/ui_exo_guide.xml",
+   "configs/text/eng/st_items_devices_exo.xml",
+   "configs/text/rus/st_items_devices_exo.xml"
+  ],
+  "G_FLAT's More Measurement Task Maps": [
+   "configs/text/eng/ui_mcm_more_measurement_task_maps.xml",
+   "configs/text/rus/ui_mcm_more_measurement_task_maps.xml"
+  ],
+  "G.A.M.M.A. Press Key to Drop Item": [
+   "configs/text/eng/drop_item.xml",
+   "configs/text/rus/drop_item.xml"
+  ],
+  "393- Disassembly Item Tweaks - Asshall": [
+   "configs/text/eng/st_dit_mcm.xml",
+   "configs/text/eng/st_dit.xml"
+  ],
+  "140- Weapon Parts Overhaul - arti": [
+   "configs/ui/textures_descr/ui_wpo_guide.xml",
+   "configs/text/eng/ui_st_jamming.xml",
+   "configs/text/rus/ui_st_jamming.xml"
+  ],
+  "470- Gadgets for Hideout Furniture - DoktorDauerfeuer": [
+   "configs/ui/ui_trading_computer_dialog_16.xml",
+   "configs/ui/ui_trading_computer_dialog.xml",
+   "configs/text/eng/st_gadgets_gamma.xml",
+   "configs/text/rus/st_gadgets_gamma.xml"
+  ],
+  "225- Placeable Campfires - xcvb": [
+   "configs/text/eng/ui_st_items_campfires.xml",
+   "configs/text/eng/st_items_campfires.xml",
+   "configs/text/rus/ui_st_items_campfires.xml",
+   "configs/text/rus/st_items_campfires.xml"
+  ],
+  "109- MCM Mod Configuration Menu - RavenAscendant": [
+   "configs/ui/ui_mm_main_16.xml",
+   "configs/ui/ui_mcm.xml",
+   "configs/ui/textures_descr/ui_mcm.xml",
+   "configs/ui/ui_mcm_16.xml",
+   "configs/ui/ui_mm_main.xml",
+   "configs/text/eng/ui_st_mcm.xml",
+   "configs/text/rus/ui_st_mcm.xml"
+  ],
+  "152- Configurable loot condition - dph": [
+   "configs/text/eng/ui_st_dph_loot_cond_ammo.xml",
+   "configs/text/eng/ui_st_dph_loot_cond_outfit.xml",
+   "configs/text/eng/ui_st_dph_loot_cond_weapon.xml"
+  ],
+  "G.A.M.M.A. Footsteps": [
+   "gamemtl.xr"
+  ],
+  "327- Semi Radiant AI - xcvb": [
+   "configs/text/eng/ui_st_rad_ai_mcm.xml",
+   "configs/text/rus/ui_st_rad_ai_mcm.xml"
+  ],
+  "461- GAMMA Immaculate Munitions Pack GIMP - andtheherois": [
+   "configs/ui/textures_descr/kmack_camo_icons.xml",
+   "configs/text/eng/st_wpn_mk47.xml",
+   "configs/text/eng/st_wpn_g36c.xml",
+   "configs/text/eng/st_kmack_mp7_camo.xml",
+   "configs/text/eng/st_new_kits.xml",
+   "configs/text/eng/st_items_weapons_base_phant0m_eng.xml",
+   "configs/text/eng/st_items_weapons_mk23.xml",
+   "configs/text/eng/st_items_weapons_svupmc.xml",
+   "configs/text/eng/st_items_weapons_shak12.xml",
+   "configs/text/eng/z_st_items_shotguns_russianshotguns.xml",
+   "configs/text/eng/st_wpn_mp155.xml",
+   "configs/text/eng/st_items_lancer308.xml",
+   "configs/text/eng/st_kurzt_kit.xml",
+   "configs/text/eng/st_items_kmack_optics.xml",
+   "configs/text/eng/st_car15.xml",
+   "configs/text/eng/z_st_items_weapons_grot.xml",
+   "configs/text/eng/z_st_items_weapons_reworked_kiparis.xml",
+   "configs/text/eng/st_wpn_rpk16.xml",
+   "configs/text/eng/st_wpn_m24.xml",
+   "configs/text/rus/zzz_st_items_weapons_reworked_kiparis.xml",
+   "configs/text/rus/zzz_st_items_shotguns_russianshotguns.xml",
+   "configs/text/rus/st_items_weapons_mk23.xml",
+   "configs/text/rus/st_items_weapons_svupmc.xml",
+   "configs/text/rus/st_items_weapons_shak12.xml",
+   "configs/text/rus/st_new_kiparis_kits.xml",
+   "configs/text/rus/st_items_weapons_base_phant0m_rus.xml",
+   "configs/text/rus/st_wpn_m24.xml"
+  ],
+  "292- Ithaca M37 Shotgun - Blackgrowl": [
+   "configs/text/eng/st_items_weapons_ithacam37.xml",
+   "configs/text/rus/st_items_weapons_ithacam37.xml"
+  ],
+  "496- UI Fixes - Jack_Harris": [
+   "configs/text/eng/ui_mod_bed_bugs.xml",
+   "configs/text/rus/ui_mod_bed_bugs.xml"
+  ],
+  "166- New sorting tabs - Bartoche": [
+   "configs/ui/actor_menu.xml",
+   "configs/ui/ui_inventory.xml",
+   "configs/ui/textures_descr/ui_actor_menu.xml",
+   "configs/ui/textures_descr/ui_actor_menu_new_tabs.xml",
+   "configs/ui/actor_menu_16.xml",
+   "configs/ui/ui_inventory_16.xml",
+   "configs/text/eng/ui_st_inventory.xml"
+  ],
+  "468- Inventory Antifreeze - Demonized": [
+   "configs/ui/ui_inventory_antifreeze.xml",
+   "configs/text/eng/st_demonized_utils_ui_uicellcontainer_optimize.xml",
+   "configs/text/rus/st_demonized_utils_ui_uicellcontainer_optimize.xml"
+  ],
+  "30- Dux's Innemurable Characters Kit Blackjack patch - DuxFortis": [
+   "configs/gameplay/character_desc_garbage.xml",
+   "configs/gameplay/character_desc_zaton.xml",
+   "configs/gameplay/character_desc_deadcity.xml",
+   "configs/gameplay/character_desc_truck.xml",
+   "configs/gameplay/character_desc_military.xml",
+   "configs/gameplay/character_desc_bar.xml",
+   "configs/gameplay/character_desc_yantar.xml",
+   "configs/gameplay/character_desc_jupiter.xml",
+   "configs/gameplay/character_desc_red_forest.xml"
+  ],
+  "139- Craft and Repair Overhaul - Grokitach": [
+   "configs/text/eng/ui_st_tool_workshop.xml",
+   "configs/text/rus/ui_st_tool_workshop.xml"
+  ],
+  "226- Display Campfires on Map - Maid": [
+   "configs/ui/textures_descr/ui_campfires_descr.xml",
+   "configs/ui/map_spots.xml",
+   "configs/ui/map_spots_campfires.xml",
+   "configs/ui/map_spots_16.xml",
+   "configs/text/eng/haruka_campfires_on_map.xml",
+   "configs/text/rus/haruka_campfires_on_map.xml"
+  ],
+  "418- Dynamic Icons Indicators - HarukaSai": [
+   "configs/ui/textures_descr/ui_buffdebuff_descr.xml",
+   "configs/ui/textures_descr/ui_buffdefuff_mcm.xml",
+   "configs/text/eng/dynamic_icon_indicators.xml",
+   "configs/text/rus/dynamic_icon_indicators.xml"
+  ],
+  "296- Custom Companions Squad Size -  CatspawMods": [
+   "configs/text/eng/catsy_customsquadsize_mcm.xml",
+   "configs/text/ukr/catsy_customsquadsize_mcm.xml",
+   "configs/text/rus/catsy_customsquadsize_mcm.xml"
+  ],
+  "245- Hideout Furniture - Aoldri": [
+   "configs/ui/ui_furniture_workshop_dialog.xml",
+   "configs/ui/ui_furniture_piano_dialog.xml",
+   "configs/ui/ui_hf_placement_hud.xml",
+   "configs/ui/textures_descr/ui_arm_gui.xml",
+   "configs/ui/textures_descr/ui_placeable_items.xml",
+   "configs/ui/textures_descr/ui_hf_radial_icons.xml",
+   "configs/ui/textures_descr/ui_hf_fun_radio.xml",
+   "configs/ui/textures_descr/ui_hf_fun_piano.xml",
+   "configs/ui/ui_hf_placement_hud_16.xml",
+   "configs/ui/ui_radial_menu_16.xml",
+   "configs/ui/ui_furniture_radio_16.xml",
+   "configs/ui/ui_furniture_radio.xml",
+   "configs/ui/ui_furniture_light_dialog_16.xml",
+   "configs/ui/ui_furniture_piano_dialog_16.xml",
+   "configs/ui/ui_furniture_workshop_dialog_16.xml",
+   "configs/ui/ui_furniture_light_dialog.xml",
+   "configs/ui/ui_radial_menu.xml",
+   "configs/text/eng/st_weapon_displays.xml",
+   "configs/text/eng/st_hf_piano.xml",
+   "configs/text/eng/st_hf_ui.xml",
+   "configs/text/eng/st_hf_nomad_lights.xml",
+   "configs/text/eng/st_hf_ui_mcm.xml",
+   "configs/text/eng/st_hf_nomad_stash.xml",
+   "configs/text/eng/st_hf_fun_radio_channels.xml",
+   "configs/text/eng/st_hf_homestead_workshop.xml",
+   "configs/text/eng/st_hf_radial_menu.xml",
+   "configs/text/eng/st_hf_popups.xml",
+   "configs/text/eng/st_hf_piano_instruments.xml",
+   "configs/text/eng/st_hf_piano_ui.xml",
+   "configs/text/eng/st_hf_fun_radio.xml",
+   "configs/text/eng/st_hf_hud.xml",
+   "configs/text/eng/st_hf_music_tags.xml",
+   "configs/text/rus/st_weapon_displays.xml",
+   "configs/text/rus/st_hf_piano.xml",
+   "configs/text/rus/st_hf_ui.xml",
+   "configs/text/rus/st_hf_nomad_lights.xml",
+   "configs/text/rus/st_hf_ui_mcm.xml",
+   "configs/text/rus/st_hf_nomad_stash.xml",
+   "configs/text/rus/st_hf_fun_radio_channels.xml",
+   "configs/text/rus/st_hf_homestead_workshop.xml",
+   "configs/text/rus/st_hf_radial_menu.xml",
+   "configs/text/rus/st_hf_popups.xml",
+   "configs/text/rus/st_hf_piano_instruments.xml",
+   "configs/text/rus/st_hf_piano_ui.xml",
+   "configs/text/rus/st_hf_fun_radio.xml",
+   "configs/text/rus/st_hf_hud.xml",
+   "configs/text/rus/st_hf_music_tags.xml"
+  ],
+  "G.A.M.M.A. Arti Recipes Overhaul": [
+   "configs/plugins/encyclopedia_custom/text/eng/st_pda_category.xml",
+   "configs/text/eng/st_items_repair_new.xml",
+   "configs/text/eng/st_items_repair.xml",
+   "configs/text/rus/st_items_repair_new.xml",
+   "configs/text/rus/st_items_repair.xml"
+  ],
+  "235- Weapon Cover Tilt - Demonized": [
+   "configs/text/eng/ui_st_weapon_cover_tilt_mcm.xml",
+   "configs/text/rus/ui_st_weapon_cover_tilt_mcm.xml"
+  ],
+  "161- Improved player and NPCs ranks (longer for player, faster for companions) - mandothreesixtee": [
+   "configs/gameplay/character_desc_pripyat.xml",
+   "configs/gameplay/character_desc_escape.xml",
+   "configs/gameplay/profiles/character_desc_killer_4.xml",
+   "configs/gameplay/profiles/character_desc_killer_3.xml",
+   "configs/gameplay/profiles/character_desc_dolg_3.xml",
+   "configs/gameplay/profiles/character_desc_ecolog_3.xml",
+   "configs/gameplay/profiles/character_desc_greh_2.xml",
+   "configs/gameplay/profiles/character_desc_zombied_1.xml",
+   "configs/gameplay/profiles/character_desc_army_3.xml",
+   "configs/gameplay/profiles/character_desc_freedom_4.xml",
+   "configs/gameplay/profiles/character_desc_isg_3.xml",
+   "configs/gameplay/profiles/character_desc_stalker_2.xml",
+   "configs/gameplay/profiles/character_desc_zombied_4.xml",
+   "configs/gameplay/profiles/character_desc_stalker_3.xml",
+   "configs/gameplay/profiles/character_desc_zombied_3.xml",
+   "configs/gameplay/profiles/character_desc_isg_2.xml",
+   "configs/gameplay/profiles/character_desc_bandit_2.xml",
+   "configs/gameplay/profiles/character_desc_monolith_2.xml",
+   "configs/gameplay/profiles/character_desc_csky_1.xml",
+   "configs/gameplay/profiles/character_desc_bandit_0.xml",
+   "configs/gameplay/profiles/character_desc_greh_3.xml",
+   "configs/gameplay/profiles/character_desc_renegade_special.xml",
+   "configs/gameplay/profiles/character_desc_zombied_2.xml",
+   "configs/gameplay/profiles/character_desc_dolg_1.xml",
+   "configs/gameplay/profiles/character_desc_dolg_special.xml",
+   "configs/gameplay/profiles/character_desc_monolith_4.xml",
+   "configs/gameplay/profiles/character_desc_greh_0.xml",
+   "configs/gameplay/profiles/character_desc_freedom_2.xml",
+   "configs/gameplay/profiles/character_desc_csky_0.xml",
+   "configs/gameplay/profiles/character_desc_freedom_0.xml",
+   "configs/gameplay/profiles/character_desc_killer_2.xml",
+   "configs/gameplay/profiles/character_desc_stalker_0.xml",
+   "configs/gameplay/profiles/character_desc_ecolog_0.xml",
+   "configs/gameplay/profiles/character_desc_csky_2.xml",
+   "configs/gameplay/profiles/character_desc_ecolog_5.xml",
+   "configs/gameplay/profiles/character_desc_freedom_3.xml",
+   "configs/gameplay/profiles/character_desc_renegade_2.xml",
+   "configs/gameplay/profiles/character_desc_greh_4.xml",
+   "configs/gameplay/profiles/character_desc_csky_4.xml",
+   "configs/gameplay/profiles/character_desc_bandit_1.xml",
+   "configs/gameplay/profiles/character_desc_monolith_special.xml",
+   "configs/gameplay/profiles/character_desc_stalker_1.xml",
+   "configs/gameplay/profiles/character_desc_greh_special.xml",
+   "configs/gameplay/profiles/character_desc_dolg_4.xml",
+   "configs/gameplay/profiles/character_desc_dolg_2.xml",
+   "configs/gameplay/profiles/character_desc_freedom_special.xml",
+   "configs/gameplay/profiles/character_desc_killer_1.xml",
+   "configs/gameplay/profiles/character_desc_greh_1.xml",
+   "configs/gameplay/profiles/character_desc_bandit_special.xml",
+   "configs/gameplay/profiles/character_desc_isg_special.xml",
+   "configs/gameplay/profiles/character_desc_renegade_1.xml",
+   "configs/gameplay/profiles/character_desc_ecolog_4.xml",
+   "configs/gameplay/profiles/character_desc_monolith_3.xml",
+   "configs/gameplay/profiles/character_desc_bandit_4.xml",
+   "configs/gameplay/profiles/character_desc_monolith_0.xml",
+   "configs/gameplay/profiles/character_desc_ecolog_special.xml",
+   "configs/gameplay/profiles/character_desc_dolg_0.xml",
+   "configs/gameplay/profiles/character_desc_army_special.xml",
+   "configs/gameplay/profiles/character_desc_army_2.xml",
+   "configs/gameplay/profiles/character_desc_csky_special.xml",
+   "configs/gameplay/profiles/character_desc_killer_0.xml",
+   "configs/gameplay/profiles/character_desc_csky_3.xml",
+   "configs/gameplay/profiles/character_desc_killer_special.xml",
+   "configs/gameplay/profiles/character_desc_army_1.xml",
+   "configs/gameplay/profiles/character_desc_isg_4.xml",
+   "configs/gameplay/profiles/character_desc_stalker_4.xml",
+   "configs/gameplay/profiles/character_desc_army_0.xml",
+   "configs/gameplay/profiles/character_desc_ecolog_01.xml",
+   "configs/gameplay/profiles/character_desc_monolith_1.xml",
+   "configs/gameplay/profiles/character_desc_ecolog_2.xml",
+   "configs/gameplay/profiles/character_desc_ecolog_1.xml",
+   "configs/gameplay/profiles/character_desc_isg_1.xml",
+   "configs/gameplay/profiles/character_desc_bandit_3.xml",
+   "configs/gameplay/profiles/character_desc_stalker_special.xml",
+   "configs/gameplay/profiles/character_desc_renegade_0.xml",
+   "configs/gameplay/profiles/character_desc_freedom_1.xml",
+   "configs/gameplay/profiles/character_desc_army_4.xml"
+  ],
+  "337- QoL Bundle - Utjan": [
+   "configs/text/eng/st_fetch_count.xml",
+   "configs/text/rus/st_fetch_count.xml"
+  ],
+  "Particles Cinematic VFX 3.5 1.1.2 BOTZ YAWM": [
+   "particles.xr"
+  ],
+  "145- Ammo Maker - arti": [
+   "configs/text/eng/st_ammo_parts.xml",
+   "configs/text/rus/st_ammo_parts.xml"
+  ],
+  "321- 9a91 Reanimation - SeDzhiMol": [
+   "configs/text/eng/9a91_vsk94.xml",
+   "configs/text/rus/9a91_vsk94.xml"
+  ],
+  "G.A.M.M.A. ZCP 1.4 Balanced Spawns": [
+   "configs/ui/pda_glitched_16.xml",
+   "configs/ui/pda_glitched.xml",
+   "configs/text/eng/ui_st_smr_mutants.xml",
+   "configs/text/eng/ui_st_smr_loot.xml",
+   "configs/text/eng/ui_st_smr_zintegration.xml",
+   "configs/text/eng/ui_st_smr_stalkers.xml",
+   "configs/text/eng/ui_st_smr_zombies.xml",
+   "configs/text/eng/ui_st_smr_amain.xml",
+   "configs/text/eng/ui_st_smr_anomalies.xml",
+   "configs/text/rus/ui_st_smr_mutants.xml",
+   "configs/text/rus/ui_st_smr_loot.xml",
+   "configs/text/rus/ui_st_smr_zintegration.xml",
+   "configs/text/rus/ui_st_smr_stalkers.xml",
+   "configs/text/rus/ui_st_smr_zombies.xml",
+   "configs/text/rus/ui_st_smr_amain.xml",
+   "configs/text/rus/ui_st_smr_anomalies.xml"
+  ],
+  "G_FLAT's Individualy Recruitable Companions": [
+   "configs/text/eng/ui_st_individually_recruitable_companions.xml",
+   "configs/text/rus/ui_st_individually_recruitable_companions.xml"
+  ],
+  "G.A.M.M.A. Killing Friends Reduces Goodwill": [
+   "configs/text/eng/st_grok_goodwill_loss.xml",
+   "configs/text/rus/st_grok_goodwill_loss.xml"
+  ],
+  "481- Non-Linear ADS - Verdatim": [
+   "configs/text/eng/st_EFT_ADS.xml"
+  ],
+  "403- New Tasks - iTheon": [
+   "configs/gameplay/dialogs_new_tasks_addon.xml",
+   "configs/gameplay/character_desc_new_tasks_addon.xml",
+   "configs/gameplay/npc_profile_new_tasks_addon.xml",
+   "configs/ui/textures_descr/new_tasks_addon_icons.xml",
+   "configs/text/eng/ui_mcm_new_tasks_addon.xml",
+   "configs/text/eng/st_dialogs_new_tasks_addon.xml",
+   "configs/text/eng/st_new_tasks_addon_tasks.xml",
+   "configs/text/fra/ui_mcm_new_tasks_addon.xml",
+   "configs/text/fra/st_dialogs_new_tasks_addon.xml",
+   "configs/text/fra/st_new_tasks_addon_tasks.xml",
+   "configs/text/spa/st_new_tasks_addon_tasks.xml",
+   "configs/text/rus/ui_mcm_new_tasks_addon.xml",
+   "configs/text/rus/st_dialogs_new_tasks_addon.xml",
+   "configs/text/rus/st_new_tasks_addon_tasks.xml"
+  ],
+  "329- Fair Fast Travel 2.7+ - Catspaw": [
+   "configs/ui/fft_ui_elements.xml",
+   "configs/ui/textures_descr/ui_circular_progress_texd.xml",
+   "configs/ui/textures_descr/ui_timed_prompt_texd.xml",
+   "configs/ui/textures_descr/npe_fair_fast_travel_texd.xml",
+   "configs/ui/textures_descr/catsy_fft_textures.xml",
+   "configs/ui/ui_circular_progress.xml",
+   "configs/ui/ui_timed_prompt.xml",
+   "configs/text/eng/ui_catsy_timed_prompt.xml",
+   "configs/text/eng/catsy_fftd_mcm.xml",
+   "configs/text/eng/npe_fair_fast_travel.xml",
+   "configs/text/ukr/ui_catsy_timed_prompt.xml",
+   "configs/text/rus/ui_catsy_timed_prompt.xml",
+   "configs/text/rus/catsy_fftd_mcm.xml",
+   "configs/text/rus/npe_fair_fast_travel.xml"
+  ],
+  "114- Aslan Lottery Fixes - Starcry_": [
+   "configs/gameplay/dialogs_deadcity.xml",
+   "configs/text/eng/st_dialogs_deadcity.xml",
+   "configs/text/rus/st_dialogs_deadcity.xml"
+  ],
+  "G.A.M.M.A. No trade with random stalkers": [
+   "configs/gameplay/character_dialogs.xml"
+  ],
+  "460- Item Sources In Details - SaloEater": [
+   "configs/text/eng/ui_get_item_from.xml",
+   "configs/text/rus/ui_get_item_from.xml"
+  ],
+  "G.A.M.M.A. BAS anm fixes": [
+   "configs/text/eng/st_items_weapons_bas_eng.xml",
+   "configs/text/rus/st_items_weapons_bas_rus.xml"
+  ],
+  "Oleh's Weapons Sounds Tweaks and Fixes": [
+   "configs/text/eng/ui_st_grok_casings_sounds.xml",
+   "configs/text/rus/ui_st_grok_casings_sounds.xml"
+  ],
+  "G.A.M.M.A. Starting Locations": [
+   "configs/text/eng/ui_st_faction_starts.xml",
+   "configs/text/rus/ui_st_faction_starts.xml"
+  ],
+  "86- G36Pack - Strogglet15": [
+   "configs/text/eng/st_wpn_g36.xml",
+   "configs/text/rus/st_wpn_g36.xml"
+  ],
+  "413- Milspec PDA - Catspaw": [
+   "configs/ui/textures_descr/ui_catsy_milpda.xml",
+   "configs/ui/map_spots_milpda.xml",
+   "configs/ui/map_spots_squadmates.xml",
+   "configs/ui/milpda_ui_elements.xml",
+   "configs/text/eng/catsy_milpda.xml",
+   "configs/text/eng/st_npc_pda_view_fix.xml",
+   "configs/text/ukr/catsy_milpda.xml",
+   "configs/text/spa/catsy_milpda.xml",
+   "configs/text/rus/catsy_milpda.xml",
+   "configs/text/rus/st_npc_pda_view_fix.xml"
+  ],
+  "111- Immersive Sleep - tkcrits": [
+   "configs/text/eng/ui_st_screen.xml",
+   "configs/text/rus/ui_st_screen.xml"
+  ],
+  "Blobs Zaton SIN Defence": [
+   "configs/text/eng/st_zaton_sin_defence.xml",
+   "configs/text/rus/st_zaton_sin_defence.xml"
+  ],
+  "203- YACS Better Campfire Saves (forces campfire saves but they are better) - Ishmaeel": [
+   "configs/text/eng/ish_campfire.xml",
+   "configs/text/rus/ish_campfire.xml"
+  ],
+  "G.A.M.M.A. Weapon Pack": [
+   "configs/text/eng/st_wpn_mac10.xml",
+   "configs/text/eng/st_item_kntl.xml",
+   "configs/text/eng/st_items_weapons_augmented.xml",
+   "configs/text/eng/st_items_magazines_m1a1_new.xml",
+   "configs/text/eng/st_items_weapons_spas12_new.xml",
+   "configs/text/eng/st_items_magazines_fix.xml",
+   "configs/text/eng/st_items_weapons_upgrades_bbw.xml",
+   "configs/text/eng/st_items_weapons_zzz_gamma_weapon_pack.xml",
+   "configs/text/eng/st_items_weapons_vityaznew.xml",
+   "configs/text/eng/st_items_weapons_grok.xml",
+   "configs/text/eng/st_items_weapons_mauser_kit.xml",
+   "configs/text/eng/st_items_weapons.xml",
+   "configs/text/eng/st_items_weapons_addons_rubrakul.xml",
+   "configs/text/eng/st_items_weapons_beretta_ppp.xml",
+   "configs/text/rus/st_wpn_mac10.xml",
+   "configs/text/rus/st_item_kntl.xml",
+   "configs/text/rus/st_items_weapons_spas12_new.xml",
+   "configs/text/rus/st_items_weapons_upgrades_bbw.xml",
+   "configs/text/rus/st_items_weapons_zzz_gamma_weapon_pack.xml",
+   "configs/text/rus/st_items_weapons_mauser_kit.xml",
+   "configs/text/rus/st_items_weapons_addons_rubrakul.xml"
+  ],
+  "490- MSBS Grot - Bert": [
+   "configs/text/eng/st_items_weapons_grot.xml",
+   "configs/text/eng/st_items_mag_grot.xml",
+   "configs/text/rus/st_items_weapons_grot.xml"
+  ],
+  "Retrogue's Additional Weapons": [
+   "configs/text/eng/st_items_weapons_amb17.xml",
+   "configs/text/eng/st_g36_rwap.xml",
+   "configs/text/eng/st_items_weapons_am17.xml",
+   "configs/text/rus/st_items_weapons_amb17.xml",
+   "configs/text/rus/st_items_weapons_am17.xml"
+  ],
+  "155- UNISG Trader Fix - Qball": [
+   "configs/gameplay/character_desc_lostzone_hb.xml"
+  ],
+  "9- Exo Servomotor Sounds - HarukaSai": [
+   "configs/text/eng/ui_mcm_haruka_exo_servo_sounds.xml",
+   "configs/text/rus/ui_mcm_haruka_exo_servo_sounds.xml"
+  ],
+  "234- Dynamic Anomalies Overhaul - Demonized": [
+   "configs/ui/textures_descr/ui_pda_encyclopedia_drx_da.xml",
+   "configs/text/eng/ui_st_drx_da_encyclopedia.xml",
+   "configs/text/eng/ui_st_drx_da_mcm.xml",
+   "configs/text/rus/ui_st_drx_da_encyclopedia.xml",
+   "configs/text/rus/ui_st_drx_da_mcm.xml"
+  ],
+  "G.A.M.M.A. Quests Rebalance": [
+   "configs/gameplay/dialogs.xml",
+   "configs/text/eng/st_dialogs.xml",
+   "configs/text/eng/st_quests_zaton.xml",
+   "configs/text/eng/st_dialogs_escape.xml",
+   "configs/text/eng/st_quests_escape.xml",
+   "configs/text/eng/st_quests_gamma.xml",
+   "configs/text/eng/st_quests_military.xml",
+   "configs/text/eng/st_quests_yantar.xml",
+   "configs/text/rus/st_dialogs.xml",
+   "configs/text/rus/st_quests_zaton.xml",
+   "configs/text/rus/st_dialogs_escape.xml",
+   "configs/text/rus/st_quests_escape.xml",
+   "configs/text/rus/st_quests_gamma.xml",
+   "configs/text/rus/st_quests_military.xml",
+   "configs/text/rus/st_quests_yantar.xml"
+  ],
+  "148- Outfit Drop Chance - arti": [
+   "configs/text/eng/st_outfit_drops.xml"
+  ],
+  "Anomaly 1.5.2 fixes": [
+   "configs/gameplay/character_desc_lostzone_oa.xml",
+   "configs/gameplay/dialogs_lostzone_oa.xml",
+   "configs/text/eng/st_dialogs_lostzone_oa.xml",
+   "configs/text/rus/st_dialogs_lostzone_oa.xml"
+  ],
+  "G.A.M.M.A. Minimalist HUD": [
+   "configs/ui/zone_map_16.xml",
+   "configs/ui/maingame.xml",
+   "configs/ui/zone_map.xml",
+   "configs/ui/ui_sidhud_component.xml",
+   "configs/ui/ui_custom_msgs.xml",
+   "configs/ui/ui_body_health.xml",
+   "configs/ui/maingame_16.xml",
+   "configs/ui/zone_map_21.xml",
+   "configs/text/eng/ui_st_sidhud_mcm.xml",
+   "configs/text/eng/ui_st_sidhud.xml",
+   "configs/text/rus/ui_st_sidhud_mcm.xml",
+   "configs/text/rus/ui_st_sidhud.xml"
+  ],
+  "410- 3DSS for GAMMA - Redotix99 & Andtheherois & party50": [
+   "configs/ui/ui_3dss_camo_wheel_16.xml",
+   "configs/ui/textures_descr/ui_3dssg_scopes.xml",
+   "configs/ui/textures_descr/ui_camo_wheel.xml",
+   "configs/ui/ui_3dss_camo_wheel.xml",
+   "configs/text/eng/scope_fov_mcm.xml",
+   "configs/text/eng/st_item_kntl.xml",
+   "configs/text/eng/st_3dss_weapon_kits.xml",
+   "configs/text/eng/ui_st_magnifier_switch.xml",
+   "configs/text/eng/ui_st_mark_switch.xml",
+   "configs/text/eng/zzz_st_items_kmack_optics.xml",
+   "configs/text/eng/st_new_aug_kits.xml",
+   "configs/text/eng/z_no_pen.xml",
+   "configs/text/eng/ui_st_3dss_scope_names.xml",
+   "configs/text/eng/zzzz_st_items_scopes.xml",
+   "configs/text/eng/st_ui_camo_names.xml",
+   "configs/text/eng/z_st_k98_modded_desc.xml",
+   "configs/text/eng/st_dII_3dssg_scopes.xml",
+   "configs/text/eng/z_st_wpn_mk47.xml",
+   "configs/text/eng/ui_st_scripted_canted_irons.xml",
+   "configs/text/eng/ui_st_3d_scopes.xml",
+   "configs/text/eng/ui_st_3dss_bipod.xml",
+   "configs/text/eng/st_wpn_mosin_trio.xml",
+   "configs/text/eng/z_st_items_weapons_reworked_aug.xml",
+   "configs/text/eng/st_grok_bo_weapon_tables.xml",
+   "configs/text/eng/ui_st_3dss_alt_laser.xml",
+   "configs/text/eng/ui_st_gamma_attachment_points.xml",
+   "configs/text/eng/zz_st_items_weapons_addons_bas_eng.xml",
+   "configs/text/eng/st_wpn_enh_handguns.xml",
+   "configs/text/eng/ui_st_3dss_hide_bones.xml",
+   "configs/text/rus/st_eft_scopes_addons.xml",
+   "configs/text/rus/ui_st_mark_switch.xml",
+   "configs/text/rus/st_new_aug_kits.xml",
+   "configs/text/rus/st_rwapmcx.xml",
+   "configs/text/rus/zzz_st_items_weapons_reworked_aug.xml",
+   "configs/text/rus/st_rwapar.xml",
+   "configs/text/rus/st_items_weapons_addons_phant0m_rus.xml",
+   "configs/text/rus/st_rwap_addons.xml",
+   "configs/text/rus/ui_st_3d_scopes.xml",
+   "configs/text/rus/st_eft_thermals_addons.xml",
+   "configs/mod_system_3dss_thermal_palettes.ltx",
+   "scripts/z_3dss_scope_late.script",
+   "scripts/z_3dss_thermal_palettes.script"
+  ],
+  "163- Identification UI - CrookR": [
+   "configs/ui/ui_patches.xml",
+   "configs/text/eng/ui_st_factionID.xml",
+   "configs/text/rus/ui_st_factionID.xml"
+  ],
+  "149- Upgrades pricing overhaul - KronQ": [
+   "configs/text/eng/ui_st_smooth_prog.xml",
+   "configs/text/rus/ui_st_smooth_prog.xml"
+  ],
+  "Darkasleif's Nimble Upgrades Guns": [
+   "configs/gameplay/character_desc_zaton.xml",
+   "configs/gameplay/dialogs_zaton.xml",
+   "configs/text/eng/st_dialogs_zaton.xml",
+   "configs/text/rus/st_dialogs_zaton.xml"
+  ],
+  "153- More Dynamic Tasks - xcvb": [
+   "configs/text/eng/st_quests_general.xml",
+   "configs/text/rus/st_quests_general.xml"
+  ],
+  "407- IWP MP9 - frostychun": [
+   "configs/text/eng/st_iwpmp9.xml",
+   "configs/text/eng/st_mp9_magazine.xml"
+  ],
+  "251- Better Portraits Icons - Lauta_ro": [
+   "configs/ui/textures_descr/ui_actor_d_portraits.xml",
+   "configs/ui/textures_descr/ui_actor_portrets.xml"
+  ],
+  "G.A.M.M.A. Psy Fields in the North": [
+   "configs/text/eng/st_gamma_grok_psi.xml",
+   "configs/text/rus/st_gamma_grok_psi.xml"
+  ],
+  "G.A.M.M.A. Economy (don't disable, turn on Black Market to buy gear)": [
+   "configs/gameplay/character_desc_pripyat.xml",
+   "configs/gameplay/dialogs_lostzone_ll.xml",
+   "configs/gameplay/dialogs_marsh.xml",
+   "configs/text/eng/zzzzz_clearsky_dolg_enemies_diaglos.xml",
+   "configs/text/eng/ui_st_encyclopedia__notes.xml",
+   "configs/text/eng/st_dialogs_yantar.xml",
+   "configs/text/rus/zzzzz_clearsky_dolg_enemies_diaglos.xml"
+  ],
+  "433- UDP-9 Carbine - Pilliii": [
+   "configs/text/eng/st_udp9.xml",
+   "configs/text/rus/st_udp9.xml"
+  ],
+  "339- XM4 Rifle - KeatonB_08": [
+   "configs/text/eng/st_wpn_xm4.xml",
+   "configs/text/rus/st_wpn_xm4.xml"
+  ],
+  "348- FN F2000 Remodel and Reanimation - SeDzhiMol": [
+   "configs/text/eng/st_items_fn2000bukake.xml",
+   "configs/text/rus/st_items_fn2000bukake.xml"
+  ],
+  "230- Repair Bonuses in Details Window - Demonized": [
+   "configs/text/eng/zz_ui_itm_details_repair_bonuses.xml",
+   "configs/text/rus/zz_ui_itm_details_repair_bonuses.xml"
+  ],
+  "G.A.M.M.A. Armors no integrated helmet": [
+   "configs/text/eng/st_items_outfit.xml"
+  ],
+  "455- EFT RSH-12 - frostychun": [
+   "configs/text/eng/st_eft_rsh12.xml",
+   "configs/text/rus/st_eft_rsh12.xml"
+  ],
+  "497- Better Upgrade Tooltips - verdatim": [
+   "configs/text/eng/better_upgrade_tooltips_mcm.xml",
+   "configs/text/eng/better_upgrade_tooltips.xml",
+   "configs/text/rus/better_upgrade_tooltips.xml"
+  ],
+  "332- QoL Patch to Tweak_Breeki's RF Receiver Hidden Packages - Cookbook": [
+   "configs/ui/textures_descr/ui_PDA_rfnote.xml",
+   "configs/text/eng/ui_mcm_RF_patch_options.xml",
+   "configs/text/eng/z_rf_package_pda_entry.xml",
+   "configs/text/eng/st_tb_radio_text.xml",
+   "configs/text/rus/ui_mcm_RF_patch_options.xml",
+   "configs/text/rus/z_rf_package_pda_entry.xml",
+   "configs/text/rus/st_tb_radio_text.xml"
+  ],
+  "G.A.M.M.A. Quick Action Wheel Balance": [
+   "configs/text/eng/st_haru_qaw.xml",
+   "configs/text/rus/st_haru_qaw.xml"
+  ],
+  "302- Minimalist companion UI - Kageeskl": [
+   "configs/ui/ui_hud.xml"
+  ],
+  "417- New Extensible RF Sources - Catspaw": [
+   "configs/ui/textures_descr/arfs_guide_images.xml",
+   "configs/ui/textures_descr/catsy_nerfs_images.xml",
+   "configs/ui/textures_descr/mcm_pos_preview_texdefs.xml",
+   "configs/ui/ui_mcm_pos_preview.xml",
+   "configs/ui/nerfs_ui_elements.xml",
+   "configs/ui/rax_rf_indicator.xml",
+   "configs/text/eng/st_catsy_nerfs.xml",
+   "configs/text/eng/st_items_letters_rftips.xml",
+   "configs/text/eng/ui_st_encyclopedia_rf_receiver_nerfs.xml",
+   "configs/text/rus/st_catsy_nerfs.xml",
+   "configs/text/rus/st_items_letters_rftips.xml",
+   "configs/text/rus/ui_st_encyclopedia_rf_receiver_nerfs.xml"
+  ],
+  "Cypret's SafeSpawn": [
+   "configs/text/eng/ui_mcm_safespawn.xml"
+  ],
+  "20- EFT footsteps and tinnitus 1.1 - Souvlakii": [
+   "gamemtl.xr"
+  ],
+  "G_FLAT's Remember Belt Items": [
+   "configs/text/eng/ui_mcm_remember_outfit_belt.xml"
+  ],
+  "268- VSSK Reanimation and Remodel - BarryBogs": [
+   "configs/ui/textures_descr/ui_barry_frogs.xml",
+   "configs/text/eng/st_vks_custom.xml",
+   "configs/text/eng/st_barry_frogs.xml"
+  ],
+  "486- Billwa's Weapon Collection - SeDzhiMol & Billwa": [
+   "configs/text/eng/st_wpn_mac10.xml",
+   "configs/text/eng/st_items_weapons_hk21e.xml",
+   "configs/text/rus/st_wpn_mac10.xml",
+   "configs/text/rus/st_items_weapons_hk21e.xml"
+  ],
+  "495- Weapon Armor Trading Fix - ilrathcxv": [
+   "configs/text/eng/st_cxv_weapon_armor_trading.xml"
+  ],
+  "319- Vihr Reanimation - SeDzhiMol": [
+   "configs/text/eng/st_wpn_vihr.xml",
+   "configs/text/rus/st_wpn_vihr.xml"
+  ],
+  "113- Knife Pistol in Binocular Slot - RavenAscendant": [
+   "configs/ui/ui_inventory.xml",
+   "configs/ui/ui_inventory_16.xml"
+  ],
+  "485- Escape From Tarkov MTS-255 Shotgun Revolver - frostychun": [
+   "configs/text/eng/st_wpn_eft_mts_255.xml",
+   "configs/text/rus/st_wpn_eft_mts_255.xml"
+  ],
+  "119- HD Glowsticks - r3zy": [
+   "configs/text/eng/st_items_glowstick.xml",
+   "configs/text/rus/st_items_glowstick.xml"
+  ],
+  "92- Vityaz Replacer Remake - Blackgrowl": [
+   "configs/text/eng/uas_mcm.xml",
+   "configs/text/eng/st_items_weapons_vityaznew.xml",
+   "configs/text/rus/uas_mcm.xml",
+   "configs/text/rus/st_items_weapons_vityaznew.xml"
+  ],
+  "Catspaw's Timed Tutorial Prompts": [
+   "configs/ui/textures_descr/ui_circular_progress_texd.xml",
+   "configs/ui/textures_descr/ui_timed_prompt_texd.xml",
+   "configs/ui/ui_circular_progress.xml",
+   "configs/ui/ui_timed_prompt.xml",
+   "configs/text/eng/ui_catsy_timed_prompt.xml",
+   "configs/text/ukr/ui_catsy_timed_prompt.xml",
+   "configs/text/rus/ui_catsy_timed_prompt.xml"
+  ],
+  "ilrathCXV's Meat Spoiling Timer in Tooltips": [
+   "configs/text/eng/st_cxv_rotting_timer_tooltip.xml",
+   "configs/text/rus/st_cxv_rotting_timer_tooltip.xml"
+  ],
+  "294- Autolooter - iTheon": [
+   "configs/text/eng/st_auto_looter.xml",
+   "configs/text/eng/ui_mcm_auto_looter.xml",
+   "configs/text/rus/st_auto_looter.xml",
+   "configs/text/rus/ui_mcm_auto_looter.xml"
+  ],
+  "93- Fire Mode Switcher - TheVoidPancake": [
+   "configs/text/eng/ui_mcm_general_fire_mode_switcher_sound.xml",
+   "configs/text/rus/ui_mcm_general_fire_mode_switcher_sound.xml"
+  ],
+  "190- Screen Space Shaders 23 - Ascii1457": [
+   "configs/text/eng/ssfx_ui_strings_mcm.xml",
+   "configs/text/eng/ssfx_ui_terrain.xml",
+   "configs/text/eng/ssfx_ui_ssr.xml",
+   "configs/text/eng/ssfx_ui_wind.xml",
+   "configs/text/eng/ssfx_ui_shadow_cascades_mcm.xml",
+   "configs/text/eng/ssfx_ui_sss.xml",
+   "configs/text/eng/ssfx_ui_interactive_grass_mcm.xml",
+   "configs/text/eng/ssfx_ui_shadows.xml",
+   "configs/text/eng/ssfx_ui_rain.xml",
+   "configs/text/eng/ssfx_ui_wet_surfaces.xml",
+   "configs/text/eng/ssfx_ui_hud_raindrops.xml",
+   "configs/text/eng/ssfx_ui_pp_taa.xml",
+   "configs/text/eng/ssfx_ui_pp_bloom.xml",
+   "configs/text/eng/ssfx_ui_wpn_dof_mcm.xml",
+   "configs/text/eng/ssfx_ui_water.xml",
+   "configs/text/eng/ssfx_ui_florafixes.xml",
+   "configs/text/eng/ssfx_ui_il.xml",
+   "configs/text/eng/ssfx_ui_fog.xml",
+   "configs/text/eng/ssfx_ui_parallax.xml",
+   "configs/text/eng/ssfx_ui_ao.xml",
+   "configs/text/eng/ssfx_ui_pp_motionblur.xml",
+   "configs/text/eng/ssfx_ui_wet_gloss.xml",
+   "configs/text/eng/ssfx_ui_rain_footsteps.xml",
+   "configs/text/rus/ssfx_ui_strings_mcm.xml",
+   "configs/text/rus/ssfx_ui_terrain.xml",
+   "configs/text/rus/ssfx_ui_ssr.xml",
+   "configs/text/rus/ssfx_ui_wind.xml",
+   "configs/text/rus/ssfx_ui_shadow_cascades_mcm.xml",
+   "configs/text/rus/ssfx_ui_sss.xml",
+   "configs/text/rus/ssfx_ui_interactive_grass_mcm.xml",
+   "configs/text/rus/ssfx_ui_shadows.xml",
+   "configs/text/rus/ssfx_ui_rain.xml",
+   "configs/text/rus/ssfx_ui_wet_surfaces.xml",
+   "configs/text/rus/ssfx_ui_hud_raindrops.xml",
+   "configs/text/rus/ssfx_ui_pp_taa.xml",
+   "configs/text/rus/ssfx_ui_pp_bloom.xml",
+   "configs/text/rus/ssfx_ui_wpn_dof_mcm.xml",
+   "configs/text/rus/ssfx_ui_water.xml",
+   "configs/text/rus/ssfx_ui_florafixes.xml",
+   "configs/text/rus/ssfx_ui_il.xml",
+   "configs/text/rus/ssfx_ui_fog.xml",
+   "configs/text/rus/ssfx_ui_parallax.xml",
+   "configs/text/rus/ssfx_ui_ao.xml",
+   "configs/text/rus/ssfx_ui_pp_motionblur.xml",
+   "configs/text/rus/ssfx_ui_wet_gloss.xml",
+   "configs/text/rus/ssfx_ui_rain_footsteps.xml"
+  ],
+  "Veerserif's Hideout Furniture Craft and Trade": [
+   "configs/text/eng/ui_st_hfx_decor.xml",
+   "configs/text/rus/ui_st_hfx_decor.xml"
+  ],
+  "Grok's and Darkasleif's Armor Exchange": [
+   "configs/gameplay/character_desc_zaton.xml",
+   "configs/gameplay/character_desc_deadcity.xml",
+   "configs/gameplay/character_desc_pripyat.xml",
+   "configs/gameplay/character_desc_lostzone_hb.xml",
+   "configs/gameplay/character_desc_military.xml",
+   "configs/gameplay/character_desc_marsh.xml",
+   "configs/gameplay/character_desc_bar.xml",
+   "configs/gameplay/character_desc_yantar.xml",
+   "configs/gameplay/character_desc_jupiter.xml",
+   "configs/gameplay/character_desc_red_forest.xml",
+   "configs/gameplay/character_desc_agroprom.xml",
+   "configs/gameplay/dialogs_grok_armor_exchange.xml",
+   "configs/gameplay/character_desc_escape.xml",
+   "configs/gameplay/character_desc_darkvalley.xml",
+   "configs/text/eng/st_dialogs_grok_armor_exchange.xml",
+   "configs/text/rus/st_dialogs_grok_armor_exchange.xml"
+  ],
+  "Darkasleif's Cars Fixes": [
+   "configs/text/eng/st_save_car.xml",
+   "configs/text/rus/st_save_car.xml"
+  ],
+  "385- Even More Hideout Furnitures - facelessez": [
+   "configs/ui/textures_descr/ui_doors.xml",
+   "configs/ui/textures_descr/ui_arti_display.xml",
+   "configs/ui/textures_descr/ui_walls.xml",
+   "configs/ui/textures_descr/ui_decor.xml",
+   "configs/text/eng/st_items_arti_display.xml",
+   "configs/text/eng/st_items_walls.xml",
+   "configs/text/eng/st_items_doors.xml",
+   "configs/text/eng/st_items_decor.xml"
+  ],
+  "87- G36Pack patch - Strogglet15": [
+   "configs/text/eng/st_wpn_g36.xml",
+   "configs/text/rus/st_wpn_g36.xml"
+  ],
+  "177- Minimap Toggle - RavenAscendant": [
+   "configs/text/eng/ui_st_rax_mmt.xml",
+   "configs/text/rus/ui_st_rax_mmt.xml"
+  ],
+  "233- AUGmented Weapon Pack - Firebreath": [
+   "configs/text/eng/st_items_weapons_augmented.xml",
+   "configs/text/rus/st_items_weapons_augmented.xml"
+  ],
+  "164- Hunger Thirst Sleep UI 0.71 - xcvb": [
+   "configs/ui/ui_new_bars.xml",
+   "configs/ui/ui_new_bars_16.xml"
+  ],
+  "124- Nitpickers Modpack - Ishmaeel": [
+   "configs/text/eng/zui_st_tw8.xml",
+   "configs/text/eng/zui_st_mm.xml",
+   "configs/text/eng/zui_st_stats.xml",
+   "configs/text/rus/zui_st_tw8.xml",
+   "configs/text/rus/zui_st_mm.xml",
+   "configs/text/rus/zui_st_stats.xml"
+  ],
+  "147- Streamlined Upgrades - arti": [
+   "configs/text/eng/st_items_upgrades_simple.xml",
+   "configs/text/eng/z_st_items_upgrades.xml",
+   "configs/text/rus/st_items_upgrades_simple.xml"
+  ],
+  "479- Voiced Actor Refined - SaloEater": [
+   "configs/text/eng/ui_mcm_varefined.xml",
+   "configs/text/eng/ui_st_body_health_system_keybinds.xml",
+   "configs/text/eng/_ui_mcm_varefined_generated.xml",
+   "configs/text/rus/ui_mcm_varefined.xml",
+   "configs/text/rus/ui_st_body_health_system_keybinds.xml"
+  ],
+  "390- Workshop Parts Inventory - strangerism": [
+   "configs/text/eng/st_zone_keeper.xml"
+  ],
+  "184- Body Health System - Grokitach": [
+   "configs/ui/maingame.xml",
+   "configs/ui/textures_descr/ui_hud.xml",
+   "configs/ui/ui_custom_msgs.xml",
+   "configs/ui/ui_body_health.xml",
+   "configs/ui/maingame_16.xml",
+   "configs/text/eng/st_items_trash.xml",
+   "configs/text/eng/ui_st_body_health_system.xml",
+   "configs/text/eng/st_items_medical.xml",
+   "configs/text/rus/ui_st_body_health_system.xml",
+   "configs/text/rus/st_items_medical.xml"
+  ],
+  "G.A.M.M.A. Accurate Defense Values": [
+   "configs/ui/textures_descr/ui_actor_sleep_screen.xml",
+   "configs/ui/ui_inventory_16.xml",
+   "configs/text/eng/gamma_artefacts_caps_text.xml",
+   "configs/text/rus/gamma_artefacts_caps_text.xml"
+  ],
+  "G.A.M.M.A. Additional Storylines fixes": [
+   "configs/gameplay/AH_dialogs.xml",
+   "configs/gameplay/character_desc_ah.xml",
+   "configs/gameplay/character_desc_marsh.xml",
+   "configs/gameplay/character_desc_lostzone_ll.xml",
+   "configs/gameplay/character_desc_agroprom.xml",
+   "configs/gameplay/character_desc_escape.xml",
+   "configs/text/eng/st_dialogs_marsh.xml",
+   "configs/text/eng/st_dialogs_ah_2.xml",
+   "configs/text/eng/st_dialogs_ah_story_line.xml",
+   "configs/text/eng/st_dialogs_ah.xml",
+   "configs/text/eng/st_ah_items_artefacts.xml",
+   "configs/text/eng/st_ah_quest_ah.xml",
+   "configs/text/eng/st_characters_ah.xml",
+   "configs/text/rus/st_dialogs_marsh.xml",
+   "configs/text/rus/st_dialogs_ah_2.xml",
+   "configs/text/rus/st_dialogs_ah_story_line.xml",
+   "configs/text/rus/st_dialogs_ah.xml",
+   "configs/text/rus/st_ah_items_artefacts.xml",
+   "configs/text/rus/st_ah_quest_ah.xml",
+   "configs/text/rus/st_characters_ah.xml"
+  ],
+  "287- G.A.M.M.A. Massive Text Overhaul Project - SageDaHerb and Dr.Pr1nkos": [
+   "configs/text/eng/st_items_awr.xml",
+   "configs/text/eng/st_items_weapons_bas_eng.xml",
+   "configs/text/eng/ui_st_keybinding.xml",
+   "configs/text/eng/st_items_artefacts.xml",
+   "configs/text/eng/st_items_weapons_fort_ppp.xml",
+   "configs/text/eng/st_fast_travel_limiter.xml",
+   "configs/text/eng/catsy_milpda.xml",
+   "configs/text/eng/st_achievement.xml",
+   "configs/text/eng/ui_st_faction_starts.xml",
+   "configs/text/eng/ui_st_inventory.xml",
+   "configs/text/eng/st_eft_scopes_addons.xml",
+   "configs/text/eng/st_dialogs_ah_2.xml",
+   "configs/text/eng/ui_mcm_fast_travel_limiter.xml",
+   "configs/text/eng/st_items_upgrades_simple.xml",
+   "configs/text/eng/ui_st_mm.xml",
+   "configs/text/eng/ui_st_inventory_movespeed.xml",
+   "configs/text/eng/zui_st_tw8.xml",
+   "configs/text/eng/st_weapon_displays.xml",
+   "configs/text/eng/st_item_kntl.xml",
+   "configs/text/eng/st_items_arti_display.xml",
+   "configs/text/eng/mlr_addon.xml",
+   "configs/text/eng/st_quests_darkvalley.xml",
+   "configs/text/eng/st_npc_pda_view_fix.xml",
+   "configs/text/eng/ui_st_grok_actor_damage.xml",
+   "configs/text/eng/st_hf_piano.xml",
+   "configs/text/eng/st_addon_companion_quick_menu.xml",
+   "configs/text/eng/st_hf_ui.xml",
+   "configs/text/eng/st_items_container_aac.xml",
+   "configs/text/eng/st_items_maid_props.xml",
+   "configs/text/eng/st_items_weapons_augmented.xml",
+   "configs/text/eng/st_items_magazines_rifles.xml",
+   "configs/text/eng/_game_version.xml",
+   "configs/text/eng/st_items_weapons_tt33_ppp.xml",
+   "configs/text/eng/st_zzz_momopate_pba_tweaks.xml",
+   "configs/text/eng/st_hf_nomad_lights.xml",
+   "configs/text/eng/st_quests_truck.xml",
+   "configs/text/eng/st_items_magazines_m1a1_new.xml",
+   "configs/text/eng/st_dialogs.xml",
+   "configs/text/eng/ui_st_ammocheck.xml",
+   "configs/text/eng/st_wpn_benelli_m1014.xml",
+   "configs/text/eng/z_pda_gamma.xml",
+   "configs/text/eng/ui_st_encyclopedia_anomalies.xml",
+   "configs/text/eng/st_wait.xml",
+   "configs/text/eng/st_items_magazines_shine.xml",
+   "configs/text/eng/ui_st_sortingplus.xml",
+   "configs/text/eng/zzz_st_items_weapons_bas_2022_guns.xml",
+   "configs/text/eng/st_items_ammo.xml",
+   "configs/text/eng/ui_st_encyclopedia_factions.xml",
+   "configs/text/eng/pp2o.xml",
+   "configs/text/eng/st_save_car.xml",
+   "configs/text/eng/st_quests_zaton.xml",
+   "configs/text/eng/st_item_sigfix.xml",
+   "configs/text/eng/st_items_trash.xml",
+   "configs/text/eng/st_items_rifle_magazines_bas.xml",
+   "configs/text/eng/ui_st_encyclopedia_features.xml",
+   "configs/text/eng/st_items_walls.xml",
+   "configs/text/eng/zst_kiltrak_pda.xml",
+   "configs/text/eng/st_items_fn2000bukake.xml",
+   "configs/text/eng/st_game_relations.xml",
+   "configs/text/eng/st_quests_lostzone_ll.xml",
+   "configs/text/eng/st_items_laser_module.xml",
+   "configs/text/eng/st_quests_deadcity.xml",
+   "configs/text/eng/st_items_weapons_ace52.xml",
+   "configs/text/eng/st_items_quest.xml",
+   "configs/text/eng/st_quests_agroprom.xml",
+   "configs/text/eng/ui_st_encyclopedia_locations.xml",
+   "configs/text/eng/st_quests_hidden_threat.xml",
+   "configs/text/eng/st_dialogs_grok_armor_exchange.xml",
+   "configs/text/eng/st_items_heavy_melee.xml",
+   "configs/text/eng/st_quest_rioc.xml",
+   "configs/text/eng/st_items_devices.xml",
+   "configs/text/eng/st_wpn_mk47.xml",
+   "configs/text/eng/st_items_quest_hidden_threat.xml",
+   "configs/text/eng/st_smart_names.xml",
+   "configs/text/eng/st_items_weapon_1143_upgr.xml",
+   "configs/text/eng/st_items_weapons_fort.xml",
+   "configs/text/eng/zz_ui_itm_details_repair_bonuses.xml",
+   "configs/text/eng/st_items_magazines_aug_9.xml",
+   "configs/text/eng/st_items_weapons_spas12_new.xml",
+   "configs/text/eng/ui_st_encyclopedia__notes.xml",
+   "configs/text/eng/st_quests_bar.xml",
+   "configs/text/eng/st_dialogs_escape.xml",
+   "configs/text/eng/pp2.xml",
+   "configs/text/eng/st_items_magazines_fix.xml",
+   "configs/text/eng/st_dialogs_ah_story_line.xml",
+   "configs/text/eng/st_items_weapons_addons_grok.xml",
+   "configs/text/eng/ui_st_encyclopedia.xml",
+   "configs/text/eng/st_ground_coffee.xml",
+   "configs/text/eng/z_rf_package_pda_entry.xml",
+   "configs/text/eng/st_fetch_count.xml",
+   "configs/text/eng/st_items_weapons_amb17.xml",
+   "configs/text/eng/st_items_tools.xml",
+   "configs/text/eng/st_task_chimera_scan.xml",
+   "configs/text/eng/st_used_for_craft.xml",
+   "configs/text/eng/st_quests_escape.xml",
+   "configs/text/eng/st_items_magazines_pistol.xml",
+   "configs/text/eng/st_items_equipment.xml",
+   "configs/text/eng/st_items_attachments.xml",
+   "configs/text/eng/st_quests_lostzone_ms.xml",
+   "configs/text/eng/ui_st_companions.xml",
+   "configs/text/eng/st_items_weapons_arisaka.xml",
+   "configs/text/eng/st_auto_looter.xml",
+   "configs/text/eng/st_items_letters.xml",
+   "configs/text/eng/ui_st_inventory_grok_artefacts.xml",
+   "configs/text/eng/st_mp412_scopes.xml",
+   "configs/text/eng/st_hf_nomad_stash.xml",
+   "configs/text/eng/st_items_weapons_m590a1.xml",
+   "configs/text/eng/st_items_weapons_upgrades_bbw.xml",
+   "configs/text/eng/st_items_weapons_serva_thompsons.xml",
+   "configs/text/eng/st_quests_warlab.xml",
+   "configs/text/eng/st_item_sigbas.xml",
+   "configs/text/eng/st_coffee_drink.xml",
+   "configs/text/eng/ui_st_pda.xml",
+   "configs/text/eng/zzzz_gamma_melee_descr.xml",
+   "configs/text/eng/ui_st_item_icon_info.xml",
+   "configs/text/eng/st_items_weapons_p220_ppp.xml",
+   "configs/text/eng/st_items_magazines_ace52.xml",
+   "configs/text/eng/st_items_container_llmc.xml",
+   "configs/text/eng/st_items_weapons_ithacam37.xml",
+   "configs/text/eng/st_items_weapons_addons.xml",
+   "configs/text/eng/st_quests_pripyat2.xml",
+   "configs/text/eng/st_g36_rwap.xml",
+   "configs/text/eng/st_quests_gamma.xml",
+   "configs/text/eng/st_wpn_xm4.xml",
+   "configs/text/eng/zui_st_mm.xml",
+   "configs/text/eng/st_characters.xml",
+   "configs/text/eng/st_dialog_barter.xml",
+   "configs/text/eng/st_subtitles.xml",
+   "configs/text/eng/st_items_weapons_colt1911_ppp.xml",
+   "configs/text/eng/st_quests_lostzone_hb.xml",
+   "configs/text/eng/zzz_st_items_scopes.xml",
+   "configs/text/eng/st_land_names.xml",
+   "configs/text/eng/st_overlylarge_mags.xml",
+   "configs/text/eng/st_patches_by_hotkey.xml",
+   "configs/text/eng/st_wpn_vihr.xml",
+   "configs/text/eng/st_quests_garbage.xml",
+   "configs/text/eng/st_items_weapons_zzz_gamma_weapon_pack.xml",
+   "configs/text/eng/ui_st_encyclopedia_options.xml",
+   "configs/text/eng/st_dialogs_ah.xml",
+   "configs/text/eng/st_items_magazines.xml",
+   "configs/text/eng/st_items_explosive.xml",
+   "configs/text/eng/st_ah_items_artefacts.xml",
+   "configs/text/eng/st_items_weapons_vityaznew.xml",
+   "configs/text/eng/st_quests_general.xml",
+   "configs/text/eng/ui_st_encyclopedia_items.xml",
+   "configs/text/eng/st_soulslike_items.xml",
+   "configs/text/eng/st_items_letters_rftips.xml",
+   "configs/text/eng/st_grok_goodwill_loss.xml",
+   "configs/text/eng/st_items_parts.xml",
+   "configs/text/eng/st_items_placeable.xml",
+   "configs/text/eng/ui_mcm_zz_item_artefact.xml",
+   "configs/text/eng/st_ah_quest_ah.xml",
+   "configs/text/eng/st_gamma_grok_psi.xml",
+   "configs/text/eng/st_quests_military.xml",
+   "configs/text/eng/st_wpn_g36.xml",
+   "configs/text/eng/st_items_weapons_usp45_ppp.xml",
+   "configs/text/eng/st_items_weapons_dtmdr.xml",
+   "configs/text/eng/st_items_pp_pistols.xml",
+   "configs/text/eng/ui_st_inventory_gamma_kriss.xml",
+   "configs/text/eng/gamma_artefacts_caps_text.xml",
+   "configs/text/eng/sgm_script_texts.xml",
+   "configs/text/eng/catsy_waypoints.xml",
+   "configs/text/eng/ui_st_tool_workshop.xml",
+   "configs/text/eng/catsy_fftd_mcm.xml",
+   "configs/text/eng/st_items_weapons_grok.xml",
+   "configs/text/eng/st_dynamic_news.xml",
+   "configs/text/eng/st_quests_marsh.xml",
+   "configs/text/eng/st_items_weapons_base_phant0m_eng.xml",
+   "configs/text/eng/st_wpn_winchester1873.xml",
+   "configs/text/eng/st_hf_homestead_workshop.xml",
+   "configs/text/eng/st_items_artefacts2.xml",
+   "configs/text/eng/st_items_ammo_bas_eng.xml",
+   "configs/text/eng/st_dit.xml",
+   "configs/text/eng/st_items_weapons_browning.xml",
+   "configs/text/eng/ui_st_encyclopedia_rf_receiver_nerfs.xml",
+   "configs/text/eng/st_items_weapons_deagle.xml",
+   "configs/text/eng/st_items_container_iam.xml",
+   "configs/text/eng/st_udp9.xml",
+   "configs/text/eng/st_levels.xml",
+   "configs/text/eng/st_items_weapons_upgrades_zzz_gamma_weapon_pack.xml",
+   "configs/text/eng/ui_st_furniture_crafts_grok.xml",
+   "configs/text/eng/st_items_container_aam.xml",
+   "configs/text/eng/st_items_doors.xml",
+   "configs/text/eng/ui_st_encyclopedia_mutants.xml",
+   "configs/text/eng/st_items_decor.xml",
+   "configs/text/eng/ui_st_jamming.xml",
+   "configs/text/eng/soulslike_messages.xml",
+   "configs/text/eng/st_iwpmp9.xml",
+   "configs/text/eng/ui_st_liz_ha.xml",
+   "configs/text/eng/st_items_sup.xml",
+   "configs/text/eng/st_wpn_steyr_scout.xml",
+   "configs/text/eng/ui_st_skills_stat_descriptions.xml",
+   "configs/text/eng/haruka_campfires_on_map.xml",
+   "configs/text/eng/st_ammo_parts.xml",
+   "configs/text/eng/ui_st_pda_quick_travel.xml",
+   "configs/text/eng/meat_spoiling.xml",
+   "configs/text/eng/st_items_magazines_bas.xml",
+   "configs/text/eng/st_upgrades_desc.xml",
+   "configs/text/eng/ui_st_encyclopedia_historic.xml",
+   "configs/text/eng/st_wpn_mp155.xml",
+   "configs/text/eng/st_quests_yantar.xml",
+   "configs/text/eng/st_items_consumable.xml",
+   "configs/text/eng/st_items_sigbas.xml",
+   "configs/text/eng/zzz_metal_magazines.xml",
+   "configs/text/eng/st_quests_sarcofag.xml",
+   "configs/text/eng/st_quests_lostzone_oa.xml",
+   "configs/text/eng/ui_pda_taskboard.xml",
+   "configs/text/eng/st_characters_hidden_threat.xml",
+   "configs/text/eng/st_hf_popups.xml",
+   "configs/text/eng/st_items_repair_new.xml",
+   "configs/text/eng/st_items_outfit.xml",
+   "configs/text/eng/st_vks_custom.xml",
+   "configs/text/eng/st_items_cooking.xml",
+   "configs/text/eng/ui_st_other.xml",
+   "configs/text/eng/ui_st_ttmod.xml",
+   "configs/text/eng/st_npc_loot_claim.xml",
+   "configs/text/eng/st_gamma_grok_recipes.xml",
+   "configs/text/eng/st_items_weapons_pistolsrep.xml",
+   "configs/text/eng/ui_st_screen.xml",
+   "configs/text/eng/st_perk_based_artefacts_perks.xml",
+   "configs/text/eng/st_perk_based_artefacts.xml",
+   "configs/text/eng/st_items_weapons_am17.xml",
+   "configs/text/eng/st_quests_darkscape.xml",
+   "configs/text/eng/ui_st_loadscreen.xml",
+   "configs/text/eng/st_eft_thermals_addons.xml",
+   "configs/text/eng/st_items_weapons_deagle_ppp.xml",
+   "configs/text/eng/st_items_mutant_parts.xml",
+   "configs/text/eng/ui_st_mm_soulslike.xml",
+   "configs/text/eng/st_items_devices_exo.xml",
+   "configs/text/eng/ish_campfire.xml",
+   "configs/text/eng/st_items_money.xml",
+   "configs/text/eng/st_wpn_brn180.xml",
+   "configs/text/eng/st_items_weapons_ppk_ppp.xml",
+   "configs/text/eng/st_hf_piano_ui.xml",
+   "configs/text/eng/ui_st_encyclopedia_characters.xml",
+   "configs/text/eng/ui_st_zz_jamming.xml",
+   "configs/text/eng/st_items_weapons_glock17_ppp.xml",
+   "configs/text/eng/st_items_weapons_mauser_kit.xml",
+   "configs/text/eng/st_item_mp7.xml",
+   "configs/text/eng/st_hf_fun_radio.xml",
+   "configs/text/eng/st_items_weapons_addons_bas_eng.xml",
+   "configs/text/eng/ui_st_encyclopedia_achievements.xml",
+   "configs/text/eng/9a91_vsk94.xml",
+   "configs/text/eng/st_items_backpacks.xml",
+   "configs/text/eng/st_items_glowstick.xml",
+   "configs/text/eng/st_mp9_magazine.xml",
+   "configs/text/eng/st_quests_redforest.xml",
+   "configs/text/eng/st_items_patches.xml",
+   "configs/text/eng/st_hf_hud.xml",
+   "configs/text/eng/st_dialogs_bar.xml",
+   "configs/text/eng/ui_st_options.xml",
+   "configs/text/eng/z_st_items_upgrades.xml",
+   "configs/text/eng/ui_st_warfare.xml",
+   "configs/text/eng/ui_st_momopate_wstats.xml",
+   "configs/text/eng/st_items_repair.xml",
+   "configs/text/eng/st_dialogs_deadcity.xml",
+   "configs/text/eng/st_zone_keeper.xml",
+   "configs/text/eng/st_brewed_coffee.xml",
+   "configs/text/eng/st_items_weapons_fnp_ppp.xml",
+   "configs/text/eng/ui_st_debug.xml",
+   "configs/text/eng/st_characters_ah.xml",
+   "configs/text/eng/st_items_weapons.xml",
+   "configs/text/eng/zz_grok_ui_st_mm.xml",
+   "configs/text/eng/st_items_weapons_addons_rubrakul.xml",
+   "configs/text/eng/st_items_weapons_beretta_ppp.xml",
+   "configs/text/eng/st_mm_faction_select.xml",
+   "configs/text/eng/st_quests_jupiter.xml",
+   "configs/text/eng/ui_st_skills_haruka.xml",
+   "configs/text/eng/st_wpn_rpk16.xml",
+   "configs/text/eng/st_items_medical.xml",
+   "configs/text/eng/st_item_groza.xml",
+   "configs/text/eng/st_items_campfires.xml",
+   "configs/text/rus/za13_ANUS-DutyAndMilitary-LAST.xml",
+   "configs/text/rus/ui_st_mcm.xml",
+   "configs/text/rus/st_items_magazines_MrBs.xml",
+   "configs/text/rus/za4_ANUS-Bandit-LAST.xml",
+   "configs/text/rus/ui_st_dph_loot_cond_ammo.xml",
+   "configs/text/rus/st_items_awr.xml",
+   "configs/text/rus/st_items_artefacts.xml",
+   "configs/text/rus/st_fast_travel_limiter.xml",
+   "configs/text/rus/ui_mcm_dynamic_tonemap_extended.xml",
+   "configs/text/rus/ui_st_faction_starts.xml",
+   "configs/text/rus/ui_st_inventory.xml",
+   "configs/text/rus/scope_fov_mcm.xml",
+   "configs/text/rus/st_dialogs_marsh.xml",
+   "configs/text/rus/st_dialogs_ah_2.xml",
+   "configs/text/rus/ui_mcm_fast_travel_limiter.xml",
+   "configs/text/rus/st_items_upgrades_simple.xml",
+   "configs/text/rus/ui_st_mm.xml",
+   "configs/text/rus/ui_st_inventory_movespeed.xml",
+   "configs/text/rus/free_zoom.xml",
+   "configs/text/rus/st_weapon_displays.xml",
+   "configs/text/rus/st_items_container_aac.xml",
+   "configs/text/rus/st_items_weapons_augmented.xml",
+   "configs/text/rus/st_items_magazines_rifles.xml",
+   "configs/text/rus/_game_version.xml",
+   "configs/text/rus/st_items_upgrades.xml",
+   "configs/text/rus/st_items_magazines_m1a1_new.xml",
+   "configs/text/rus/st_dialogs.xml",
+   "configs/text/rus/ui_st_ammocheck.xml",
+   "configs/text/rus/st_indirect_parts_favoriter.xml",
+   "configs/text/rus/st_wpn_benelli_m1014.xml",
+   "configs/text/rus/camera_reanim.xml",
+   "configs/text/rus/ui_st_dph_loot_cond_outfit.xml",
+   "configs/text/rus/st_wait.xml",
+   "configs/text/rus/ui_st_factionID.xml",
+   "configs/text/rus/st_items_magazines_shine.xml",
+   "configs/text/rus/ui_st_sortingplus.xml",
+   "configs/text/rus/st_items_ammo.xml",
+   "configs/text/rus/pp2o.xml",
+   "configs/text/rus/ui_furniture.xml",
+   "configs/text/rus/st_save_car.xml",
+   "configs/text/rus/st_quests_zaton.xml",
+   "configs/text/rus/st_items_trash.xml",
+   "configs/text/rus/st_items_rifle_magazines_bas.xml",
+   "configs/text/rus/ui_st_eft_rattle.xml",
+   "configs/text/rus/zst_kiltrak_pda.xml",
+   "configs/text/rus/st_items_magazines_k98_modded.xml",
+   "configs/text/rus/st_items_weapons_ace52.xml",
+   "configs/text/rus/st_items_quest.xml",
+   "configs/text/rus/st_quests_hidden_threat.xml",
+   "configs/text/rus/st_dialogs_grok_armor_exchange.xml",
+   "configs/text/rus/st_items_mp7_mag_desc.xml",
+   "configs/text/rus/st_items_heavy_melee.xml",
+   "configs/text/rus/st_items_devices.xml",
+   "configs/text/rus/st_wpn_mk47.xml",
+   "configs/text/rus/st_items_quest_hidden_threat.xml",
+   "configs/text/rus/st_smart_names.xml",
+   "configs/text/rus/ui_mcm_general_fire_mode_switcher_sound.xml",
+   "configs/text/rus/st_items_weapon_1143_upgr.xml",
+   "configs/text/rus/st_items_weapons_fort.xml",
+   "configs/text/rus/st_hf_ui_mcm.xml",
+   "configs/text/rus/st_items_magazines_aug_9.xml",
+   "configs/text/rus/st_items_ammo_bas_rus.xml",
+   "configs/text/rus/st_dialogs_escape.xml",
+   "configs/text/rus/pp2.xml",
+   "configs/text/rus/st_items_magazines_fix.xml",
+   "configs/text/rus/st_dialogs_ah_story_line.xml",
+   "configs/text/rus/st_items_weapons_addons_grok.xml",
+   "configs/text/rus/st_ground_coffee.xml",
+   "configs/text/rus/st_fetch_count.xml",
+   "configs/text/rus/st_items_weapons_amb17.xml",
+   "configs/text/rus/st_items_tools.xml",
+   "configs/text/rus/st_used_for_craft.xml",
+   "configs/text/rus/ui_mcm_trader_destockifier.xml",
+   "configs/text/rus/st_quests_escape.xml",
+   "configs/text/rus/st_items_weapons_bas_rus.xml",
+   "configs/text/rus/st_items_magazines_pistol.xml",
+   "configs/text/rus/ui_st_smr_zintegration.xml",
+   "configs/text/rus/st_items_equipment.xml",
+   "configs/text/rus/st_items_attachments.xml",
+   "configs/text/rus/ui_st_companions.xml",
+   "configs/text/rus/st_items_weapons_arisaka.xml",
+   "configs/text/rus/st_items_weapons_addons_bas_rus.xml",
+   "configs/text/rus/st_items_letters.xml",
+   "configs/text/rus/ui_st_inventory_grok_artefacts.xml",
+   "configs/text/rus/st_mp412_scopes.xml",
+   "configs/text/rus/ui_st_rax_mmt.xml",
+   "configs/text/rus/st_items_weapons_m590a1.xml",
+   "configs/text/rus/za3_ANUS-Bandit-FIRST.xml",
+   "configs/text/rus/st_items_weapons_serva_thompsons.xml",
+   "configs/text/rus/za12_ANUS-UNISG-LAST.xml",
+   "configs/text/rus/st_item_sigbas.xml",
+   "configs/text/rus/st_coffee_drink.xml",
+   "configs/text/rus/st_items_weapons_p220_ppp.xml",
+   "configs/text/rus/st_items_container_llmc.xml",
+   "configs/text/rus/st_items_weapons_ithacam37.xml",
+   "configs/text/rus/st_items_weapons_addons.xml",
+   "configs/text/rus/st_g36_rwap.xml",
+   "configs/text/rus/st_quests_gamma.xml",
+   "configs/text/rus/EA_script_texts.xml",
+   "configs/text/rus/st_wpn_xm4.xml",
+   "configs/text/rus/ui_st_companion_anti_awol.xml",
+   "configs/text/rus/za2_ANUS-Loner-LAST.xml",
+   "configs/text/rus/st_items_money_more.xml",
+   "configs/text/rus/ui_st_rax_nih.xml",
+   "configs/text/rus/st_items_weapons_colt1911_ppp.xml",
+   "configs/text/rus/ui_st_sidhud_mcm.xml",
+   "configs/text/rus/ui_st_stealth.xml",
+   "configs/text/rus/st_land_names.xml",
+   "configs/text/rus/st_patches_by_hotkey.xml",
+   "configs/text/rus/ui_st_mcm_skills_haruka.xml",
+   "configs/text/rus/st_wpn_vihr.xml",
+   "configs/text/rus/st_items_weapons_zzz_gamma_weapon_pack.xml",
+   "configs/text/rus/st_dialogs_ah.xml",
+   "configs/text/rus/st_items_magazines.xml",
+   "configs/text/rus/za5_ANUS-CS+ECO-FIRST.xml",
+   "configs/text/rus/st_items_explosive.xml",
+   "configs/text/rus/st_ah_items_artefacts.xml",
+   "configs/text/rus/za7_ANUS-Merc-FIRST.xml",
+   "configs/text/rus/st_items_weapons_vityaznew.xml",
+   "configs/text/rus/st_quests_general.xml",
+   "configs/text/rus/za8_ANUS-Merc-LAST.xml",
+   "configs/text/rus/drop_item.xml",
+   "configs/text/rus/ui_mcm_better_stats_bars.xml",
+   "configs/text/rus/za15_ANUS-Renegade-BOTH.xml",
+   "configs/text/rus/st_dialogs_new_tasks_addon.xml",
+   "configs/text/rus/st_items_parts.xml",
+   "configs/text/rus/st_items_placeable.xml",
+   "configs/text/rus/ui_mcm_zz_item_artefact.xml",
+   "configs/text/rus/beef_nvg_mcm.xml",
+   "configs/text/rus/st_ah_quest_ah.xml",
+   "configs/text/rus/za9_ANUS-Sin-FIRST.xml",
+   "configs/text/rus/st_quests_military.xml",
+   "configs/text/rus/z_st_mp9_magazine.xml",
+   "configs/text/rus/st_wpn_g36.xml",
+   "configs/text/rus/za11_ANUS-UNISG-FIRST.xml",
+   "configs/text/rus/st_items_weapons_usp45_ppp.xml",
+   "configs/text/rus/st_items_weapons_dtmdr.xml",
+   "configs/text/rus/st_items_magazines_pistol_coltext.xml",
+   "configs/text/rus/st_items_pp_pistols.xml",
+   "configs/text/rus/ui_st_inventory_gamma_kriss.xml",
+   "configs/text/rus/sgm_script_texts.xml",
+   "configs/text/rus/pp2000mag.xml",
+   "configs/text/rus/ui_st_smooth_prog.xml",
+   "configs/text/rus/st_items_weapons_grok.xml",
+   "configs/text/rus/ui_mcm_haruka_eft_jump_sounds.xml",
+   "configs/text/rus/st_wpn_winchester1873.xml",
+   "configs/text/rus/ish_toggle_scope.xml",
+   "configs/text/rus/ui_st_gggf.xml",
+   "configs/text/rus/zzz_st_generate_snames.xml",
+   "configs/text/rus/ui_st_sidhud.xml",
+   "configs/text/rus/st_items_artefacts2.xml",
+   "configs/text/rus/st_items_ammo_bas_eng.xml",
+   "configs/text/rus/st_dit.xml",
+   "configs/text/rus/st_items_weapons_browning.xml",
+   "configs/text/rus/st_items_weapons_deagle.xml",
+   "configs/text/rus/st_items_container_iam.xml",
+   "configs/text/rus/za10_ANUS-Sin-LAST.xml",
+   "configs/text/rus/st_levels.xml",
+   "configs/text/rus/st_items_weapons_upgrades_zzz_gamma_weapon_pack.xml",
+   "configs/text/rus/st_items_container_aam.xml",
+   "configs/text/rus/st_items_doors.xml",
+   "configs/text/rus/st_items_decor.xml",
+   "configs/text/rus/ui_st_jamming.xml",
+   "configs/text/rus/st_iwpmp9.xml",
+   "configs/text/rus/za14_ANUS-Monolith-BOTH.xml",
+   "configs/text/rus/st_items_sup.xml",
+   "configs/text/rus/st_wpn_steyr_scout.xml",
+   "configs/text/rus/ui_st_skills_stat_descriptions.xml",
+   "configs/text/rus/st_ammo_parts.xml",
+   "configs/text/rus/ui_st_pda_quick_travel.xml",
+   "configs/text/rus/st_items_magazines_bas.xml",
+   "configs/text/rus/st_wpn_mp155.xml",
+   "configs/text/rus/st_quests_yantar.xml",
+   "configs/text/rus/st_items_consumable.xml",
+   "configs/text/rus/ui_st_bountysquads.xml",
+   "configs/text/rus/ui_st_mcm_roguelite.xml",
+   "configs/text/rus/st_characters_hidden_threat.xml",
+   "configs/text/rus/st_items_repair_new.xml",
+   "configs/text/rus/st_items_outfit.xml",
+   "configs/text/rus/st_vks_custom.xml",
+   "configs/text/rus/st_items_cooking.xml",
+   "configs/text/rus/ui_st_other.xml",
+   "configs/text/rus/za1_ANUS-Loner-FIRST.xml",
+   "configs/text/rus/ui_st_screen.xml",
+   "configs/text/rus/st_perk_based_artefacts_perks.xml",
+   "configs/text/rus/st_new_tasks_addon_tasks.xml",
+   "configs/text/rus/st_items_weapons_am17.xml",
+   "configs/text/rus/st_outfit_drops.xml",
+   "configs/text/rus/ui_st_loadscreen.xml",
+   "configs/text/rus/st_items_weapons_deagle_ppp.xml",
+   "configs/text/rus/st_items_mutant_parts.xml",
+   "configs/text/rus/st_items_lootboxes_lore.xml",
+   "configs/text/rus/z_st_hf_ui_mcm.xml",
+   "configs/text/rus/st_items_devices_exo.xml",
+   "configs/text/rus/ish_campfire.xml",
+   "configs/text/rus/st_items_money.xml",
+   "configs/text/rus/st_items_lootboxes.xml",
+   "configs/text/rus/st_wpn_brn180.xml",
+   "configs/text/rus/za16_ANUS-Women-BOTH.xml",
+   "configs/text/rus/nomorefreindlyfire_mcm.xml",
+   "configs/text/rus/st_items_weapons_ppk_ppp.xml",
+   "configs/text/rus/z_st_groza_mag.xml",
+   "configs/text/rus/st_items_weapons_glock17_ppp.xml",
+   "configs/text/rus/z_ui_pda_taskboard.xml",
+   "configs/text/rus/st_items_weapons_mauser_kit.xml",
+   "configs/text/rus/za6_ANUS-CS+ECO-LAST.xml",
+   "configs/text/rus/9a91_vsk94.xml",
+   "configs/text/rus/st_items_lootboxes2.xml",
+   "configs/text/rus/st_items_backpacks.xml",
+   "configs/text/rus/st_items_glowstick.xml",
+   "configs/text/rus/st_items_patches.xml",
+   "configs/text/rus/st_dialogs_bar.xml",
+   "configs/text/rus/ui_st_options.xml",
+   "configs/text/rus/ui_st_dph_loot_cond_weapon.xml",
+   "configs/text/rus/ui_st_momopate_wstats.xml",
+   "configs/text/rus/ui_mcm_haruka_exo_servo_sounds.xml",
+   "configs/text/rus/st_items_repair.xml",
+   "configs/text/rus/ui_mcm_extra_level_transitions.xml",
+   "configs/text/rus/ui_mcm_perk_based_artefacts.xml",
+   "configs/text/rus/st_dialogs_deadcity.xml",
+   "configs/text/rus/st_zone_keeper.xml",
+   "configs/text/rus/st_brewed_coffee.xml",
+   "configs/text/rus/ui_st_companion_inventory_fix.xml",
+   "configs/text/rus/st_characters_ah.xml",
+   "configs/text/rus/z_st_hf_ui.xml",
+   "configs/text/rus/z_st_hf_hud.xml",
+   "configs/text/rus/ui_st_mcm_debug.xml",
+   "configs/text/rus/st_items_weapons.xml",
+   "configs/text/rus/zz_grok_ui_st_mm.xml",
+   "configs/text/rus/st_items_weapons_addons_rubrakul.xml",
+   "configs/text/rus/st_items_weapons_beretta_ppp.xml",
+   "configs/text/rus/st_mm_faction_select.xml",
+   "configs/text/rus/ui_st_skills_haruka.xml",
+   "configs/text/rus/st_wpn_rpk16.xml",
+   "configs/text/rus/st_items_medical.xml",
+   "configs/text/rus/st_items_campfires.xml"
+  ],
+  "8- Better Merc voicelines - YankeeGolf": [
+   "configs/gameplay/character_desc_deadcity.xml",
+   "configs/gameplay/character_desc_general_killer.xml"
+  ],
+  "409- Mark Switch - party50 & meowie": [
+   "configs/text/eng/ui_st_mark_switch.xml",
+   "configs/text/rus/ui_st_mark_switch.xml"
+  ],
+  "306- Modular Compass Minimap -  lifestorock": [
+   "configs/ui/zone_map_16.xml",
+   "configs/ui/zone_map.xml",
+   "configs/ui/zone_map_21.xml"
+  ],
+  "313- ACE52 Rifle Replacer Patches - Firebreath": [
+   "configs/text/eng/st_items_magazines_ace52.xml",
+   "configs/text/rus/st_items_magazines_ace52.xml"
+  ],
+  "72- Adjustable Scope View - sneaky": [
+   "configs/text/eng/scope_fov_mcm.xml",
+   "configs/text/rus/scope_fov_mcm.xml"
+  ],
+  "448- New Player Experience - strangerism": [
+   "configs/ui/npe_mcm.xml",
+   "configs/ui/npe_dialog_codec.xml",
+   "configs/ui/textures_descr/npe_mcm.xml",
+   "configs/ui/textures_descr/npe_codec.xml",
+   "configs/ui/textures_descr/npe_ui.xml",
+   "configs/ui/npe_dialog_tutorial.xml",
+   "configs/text/eng/npe_ui_st_npe_codec.xml",
+   "configs/text/eng/npe_ui_st_mcm.xml",
+   "configs/text/eng/npe_ui_st_npe_tutorial.xml"
+  ],
+  "254- Better RF Receiver sound - Coverdrave": [
+   "configs/text/eng/ui_st_reworked_rf_receiver.xml",
+   "configs/text/rus/ui_st_reworked_rf_receiver.xml"
+  ],
+  "444- Thick Russian Reticles - Napolemon": [
+   "configs/text/eng/zzzzz_st_items_scopes.xml"
+  ],
+  "G_FLAT's Unusable Parts Handler": [
+   "configs/text/eng/ui_mcm_unusable_parts_handler.xml",
+   "configs/text/rus/ui_mcm_unusable_parts_handler.xml"
+  ],
+  "G.A.M.M.A. Heavy Metal Magazines": [
+   "configs/text/eng/zzz_metal_magazines.xml",
+   "configs/text/rus/zzz_metal_magazines.xml"
+  ],
+  "196- DLTX Minimodpack - Demonized": [
+   "configs/text/eng/st_items_repair_new.xml",
+   "configs/text/rus/st_items_repair_new.xml"
+  ],
+  "491- Uzi Family - SoulCrystal": [
+   "configs/ui/textures_descr/ui_upgrade_uzi_mount.xml",
+   "configs/text/eng/st_items_weapon_1143_upgr.xml",
+   "configs/text/eng/st_items_weapons_uzi.xml",
+   "configs/text/rus/st_items_weapon_1143_upgr.xml",
+   "configs/text/rus/st_items_weapons_uzi.xml"
+  ],
+  "Nullpath's KSG23": [
+   "configs/text/eng/st_wpn_ksg.xml",
+   "configs/text/rus/st_wpn_ksg.xml"
+  ],
+  "Darkasleif's Text Edits": [
+   "configs/text/eng/st_items_weapons_fort.xml",
+   "configs/text/eng/st_items_weapons_colt1911_ppp.xml",
+   "configs/text/eng/st_items_consumable.xml",
+   "configs/text/eng/ui_st_encyclopedia_achievements.xml",
+   "configs/text/rus/st_items_consumable.xml",
+   "configs/text/rus/ui_st_encyclopedia_achievements.xml"
+  ],
+  "G.A.M.M.A. MP7 Replacer EFT position": [
+   "configs/text/eng/st_items_magazines_pistol.xml"
+  ],
+  "G.A.M.M.A. Close Quarter Combat": [
+   "configs/ui/ui_keybinding.xml",
+   "configs/text/eng/st_items_ammo.xml",
+   "configs/text/eng/st_items_ammo_bas_eng.xml",
+   "configs/text/eng/st_quick_meele.xml",
+   "configs/text/rus/st_items_ammo.xml",
+   "configs/text/rus/st_items_ammo_bas_rus.xml",
+   "configs/text/rus/st_quick_meele.xml"
+  ],
+  "49- Skill System - Haruka": [
+   "configs/ui/textures_descr/ui_haruka_skills_texture_descr.xml",
+   "configs/ui/ui_haruka_skills.xml",
+   "configs/ui/ui_haruka_skills_16.xml",
+   "configs/text/eng/ui_st_mcm_skills_haruka.xml",
+   "configs/text/eng/ui_st_skills_stat_descriptions.xml",
+   "configs/text/eng/ui_st_skills_haruka.xml",
+   "configs/text/rus/ui_st_mcm_skills_haruka.xml",
+   "configs/text/rus/ui_st_skills_stat_descriptions.xml",
+   "configs/text/rus/ui_st_skills_haruka.xml"
+  ],
+  "106- Remove (BAS) label from guns names - Joheed": [
+   "configs/text/eng/st_items_weapons_bas_eng.xml",
+   "configs/text/eng/st_items_ammo_bas_eng.xml",
+   "configs/text/eng/st_items_weapons_addons_bas_eng.xml",
+   "configs/text/rus/st_items_ammo_bas_rus.xml",
+   "configs/text/rus/st_items_weapons_bas_rus.xml",
+   "configs/text/rus/st_items_weapons_addons_bas_rus.xml"
+  ],
+  "350- Ledge Grabbing - Demonized": [
+   "configs/text/eng/ui_st_demonized_ledge_grabbing.xml",
+   "configs/text/rus/ui_st_demonized_ledge_grabbing.xml"
+  ],
+  "267- Dynamic Dialog UI - Demonized": [
+   "configs/ui/talk_16.xml",
+   "configs/ui/talk.xml",
+   "configs/text/eng/ui_st_dialog_fov_mcm.xml",
+   "configs/text/rus/ui_st_dialog_fov_mcm.xml"
+  ],
+  "G.A.M.M.A. Better Mercs Voices": [
+   "configs/gameplay/character_desc_general_isg.xml",
+   "configs/gameplay/character_desc_general_killer.xml"
+  ],
+  "167- New sorting tabs htsb patch - Bartoche": [
+   "configs/ui/ui_inventory.xml",
+   "configs/ui/ui_inventory_16.xml"
+  ],
+  "AlphaLion's Reworked Stash Quest and Map Markers": [
+   "configs/ui/textures_descr/ui_AL_MapSpots.xml",
+   "configs/ui/textures_descr/ui_AL_QuestArrow.xml",
+   "configs/ui/textures_descr/z_AL_ui_actor_pda_icons.xml",
+   "configs/ui/textures_descr/ui_AL_StashMarkers.xml",
+   "configs/ui/map_spots_219.xml",
+   "configs/ui/pda_tasks_16.xml"
+  ],
+  "154- RF Receiver Tasks - Tweaki_Breeki": [
+   "configs/ui/textures_descr/ui_actor_tb_icons.xml",
+   "configs/text/eng/st_tb_radio_text.xml",
+   "configs/text/rus/st_tb_radio_text.xml"
+  ],
+  "253- Attach Patches with hotkey - Demonized": [
+   "configs/text/eng/st_patches_by_hotkey.xml",
+   "configs/text/rus/st_patches_by_hotkey.xml"
+  ],
+  "255- Coffee in the Zone - sticknou": [
+   "configs/text/eng/st_ground_coffee.xml",
+   "configs/text/eng/st_coffee_drink.xml",
+   "configs/text/eng/st_brewed_coffee.xml",
+   "configs/text/rus/st_ground_coffee.xml",
+   "configs/text/rus/st_coffee_drink.xml",
+   "configs/text/rus/st_brewed_coffee.xml"
+  ],
+  "Maid's and Grok's BaS Dynamic Zoom Enabler": [
+   "configs/text/eng/st_items_weapons_addons_bas_eng.xml"
+  ],
+  "Kute's Free Zoom Rewrite": [
+   "configs/text/eng/free_zoom.xml",
+   "configs/text/rus/free_zoom.xml"
+  ],
+  "243- AUGmented Weapon Pack Addons - Firebreath": [
+   "configs/text/eng/st_items_weapons_augmented.xml"
+  ],
+  "338- Soulslike Gamemode - Jabbers": [
+   "configs/ui/soulslike_ui_sleep_dialog_16.xml",
+   "configs/ui/soulslike_ui_sleep_dialog.xml",
+   "configs/ui/soulslike_ui_mm_gamemode.xml",
+   "configs/ui/soulslike_ui_mm_gamemode_16.xml",
+   "configs/text/eng/ui_st_mcm_soulslite.xml",
+   "configs/text/eng/st_soulslike_items.xml",
+   "configs/text/eng/soulslike_messages.xml",
+   "configs/text/eng/ui_st_mm_soulslike.xml",
+   "configs/text/rus/ui_st_mcm_soulslite.xml",
+   "configs/text/rus/st_soulslike_items.xml",
+   "configs/text/rus/soulslike_messages.xml",
+   "configs/text/rus/ui_st_mm_soulslike.xml"
+  ],
+  "Oleh's Extended MovementSFX": [
+   "configs/text/eng/ui_st_extended_movement_sounds.xml"
+  ],
+  "293- PDA Taskboard - iTheon": [
+   "configs/ui/textures_descr/ui_pda_taskboard.xml",
+   "configs/ui/pda_16.xml",
+   "configs/ui/pda_taskboard.xml",
+   "configs/ui/pda_taskboard_16.xml",
+   "configs/text/eng/ui_pda_taskboard.xml",
+   "configs/text/eng/ui_mcm_pda_taskboard.xml",
+   "configs/text/rus/ui_pda_taskboard.xml",
+   "configs/text/rus/ui_mcm_pda_taskboard.xml"
+  ],
+  "489- SVT-40 'n AVT-40 - Blackgrowl": [
+   "configs/text/eng/st_items_weapons_svt&avt40.xml",
+   "configs/text/rus/st_items_weapons_svt&avt40.xml"
+  ],
+  "46- Outfits Affects Movespeed - arti": [
+   "configs/text/eng/ui_st_inventory_movespeed.xml",
+   "configs/text/rus/ui_st_inventory_movespeed.xml"
+  ],
+  "423- Mossberg 590 Reanimation - SoulCrystal": [
+   "configs/text/eng/st_items_weapons_m590a1.xml",
+   "configs/text/spa/st_items_weapons_m590a1.xml",
+   "fomod/info.xml",
+   "fomod/ModuleConfig.xml",
+   "main/gamedata/configs/text/eng/st_items_weapons_m590a1.xml",
+   "main/gamedata/configs/text/spa/st_items_weapons_m590a1.xml"
+  ],
+  "279- Crafting Info in Tooltips - Utjan": [
+   "configs/text/eng/st_used_for_craft.xml",
+   "configs/text/rus/st_used_for_craft.xml"
+  ],
+  "G.A.M.M.A. Tutorials": [
+   "configs/ui/textures_descr/ui_gamma_tutorial_artefact.xml",
+   "configs/ui/textures_descr/ui_gamma_tutorial_heal.xml",
+   "configs/ui/textures_descr/ui_gamma_tutorial_task.xml",
+   "configs/ui/textures_descr/ui_gamma_tutorial_repair_armor.xml",
+   "configs/ui/textures_descr/ui_gamma_tutorial_repair_gun.xml",
+   "configs/ui/textures_descr/ui_gamma_tutorial_ammo.xml",
+   "configs/ui/textures_descr/ui_gamma_tutorial_vehicle.xml",
+   "configs/text/eng/npe_gamma_tutorial_repair_gun.xml",
+   "configs/text/eng/npe_gamma_tutorial_task.xml",
+   "configs/text/eng/npe_gamma_tutorial_ammo.xml",
+   "configs/text/eng/npe_gamma_tutorial_vehicle.xml",
+   "configs/text/eng/npe_gamma_tutorial_repair_armor.xml",
+   "configs/text/eng/npe_gamma_tutorial_repair.xml",
+   "configs/text/eng/npe_gamma_tutorial_heal.xml",
+   "configs/text/eng/npe_gamma_tutorial_artefact.xml",
+   "configs/text/rus/npe_gamma_tutorial_repair_gun.xml",
+   "configs/text/rus/npe_gamma_tutorial_task.xml",
+   "configs/text/rus/npe_gamma_tutorial_ammo.xml",
+   "configs/text/rus/npe_gamma_tutorial_vehicle.xml",
+   "configs/text/rus/npe_gamma_tutorial_repair_armor.xml",
+   "configs/text/rus/npe_gamma_tutorial_repair.xml",
+   "configs/text/rus/npe_gamma_tutorial_heal.xml",
+   "configs/text/rus/npe_gamma_tutorial_artefact.xml"
+  ],
+  "G.A.M.M.A. Wepl Hit Effects Rework": [
+   "configs/text/eng/ui_st_wepl_hit_effect.xml"
+  ],
+  "172- Cost in tooltip - RavenAscendant": [
+   "configs/text/eng/ui_st_ttmod.xml",
+   "configs/text/rus/ui_st_ttmod.xml"
+  ],
+  "G.A.M.M.A. Unjam Reload on the same key": [
+   "configs/ui/ui_keybinding.xml",
+   "configs/text/eng/ui_st_jamming.xml",
+   "configs/text/eng/ui_st_zz_jamming.xml",
+   "configs/text/rus/ui_st_jamming.xml",
+   "configs/text/rus/ui_st_zz_jamming.xml"
+  ],
+  "52- Perk-Based Artefacts - Demonized": [
+   "configs/text/eng/ui_mcm_zz_item_artefact.xml",
+   "configs/text/eng/st_items_artefacts2.xml",
+   "configs/text/eng/st_perk_based_artefacts_perks.xml",
+   "configs/text/eng/st_perk_based_artefacts.xml",
+   "configs/text/eng/ui_mcm_perk_based_artefacts.xml",
+   "configs/text/spa/st_items_artefacts2.xml",
+   "configs/text/spa/st_perk_based_artefacts_perks.xml",
+   "configs/text/spa/st_perk_based_artefacts.xml",
+   "configs/text/spa/ui_mcm_perk_based_artefacts.xml",
+   "configs/text/rus/ui_mcm_zz_item_artefact.xml",
+   "configs/text/rus/st_items_artefacts2.xml",
+   "configs/text/rus/st_perk_based_artefacts_perks.xml",
+   "configs/text/rus/st_perk_based_artefacts.xml",
+   "configs/text/rus/ui_mcm_perk_based_artefacts.xml"
+  ],
+  "499- Drop Disassemble On Press - Stimpestamp": [
+   "configs/text/eng/drop_and_disassemble_item.xml"
+  ],
+  "419- Artefacts Belt Scroller - Demonized": [
+   "configs/ui/textures_descr/ui_inventory_artefacts_scroll_texture.xml",
+   "configs/ui/ui_inventory_belt_scroll.xml"
+  ],
+  "G.A.M.M.A. Actor Damage Balancer": [
+   "configs/text/eng/ui_st_grok_actor_damage.xml",
+   "configs/text/eng/st_zzz_momopate_pba_tweaks.xml",
+   "configs/text/rus/ui_st_grok_actor_damage.xml",
+   "configs/text/rus/st_zzz_momopate_pba_tweaks.xml"
+  ],
+  "366- AS VAL Reanimation - SeDzhiMol": [
+   "configs/text/eng/st_wpn_vihr.xml",
+   "configs/text/rus/st_wpn_vihr.xml"
+  ],
+  "465- Laser Settings - Borksy": [
+   "configs/ui/ui_laser_settings.xml",
+   "configs/ui/ui_laser_settings_16.xml",
+   "configs/text/eng/ui_st_laser_settings.xml",
+   "configs/text/rus/ui_st_laser_settings.xml"
+  ],
+  "91- Pretty Pistols Pack - Blackgrowl": [
+   "configs/text/eng/st_items_weapons_fort_ppp.xml",
+   "configs/text/eng/st_items_weapons_tt33_ppp.xml",
+   "configs/text/eng/st_items_weapons_p220_ppp.xml",
+   "configs/text/eng/st_items_weapons_colt1911_ppp.xml",
+   "configs/text/eng/st_items_weapons_usp45_ppp.xml",
+   "configs/text/eng/st_items_weapons_browning.xml",
+   "configs/text/eng/st_items_weapons_deagle_ppp.xml",
+   "configs/text/eng/st_items_weapons_ppk_ppp.xml",
+   "configs/text/eng/st_items_weapons_glock17_ppp.xml",
+   "configs/text/eng/st_items_weapons_fnp_ppp.xml",
+   "configs/text/eng/st_items_weapons_beretta_ppp.xml",
+   "configs/text/rus/st_items_weapons_fort_ppp.xml",
+   "configs/text/rus/st_items_weapons_tt33_ppp.xml",
+   "configs/text/rus/st_items_weapons_p220_ppp.xml",
+   "configs/text/rus/st_items_weapons_colt1911_ppp.xml",
+   "configs/text/rus/st_items_weapons_usp45_ppp.xml",
+   "configs/text/rus/st_items_weapons_browning.xml",
+   "configs/text/rus/st_items_weapons_deagle_ppp.xml",
+   "configs/text/rus/st_items_weapons_ppk_ppp.xml",
+   "configs/text/rus/st_items_weapons_glock17_ppp.xml",
+   "configs/text/rus/st_items_weapons_fnp_ppp.xml",
+   "configs/text/rus/st_items_weapons_beretta_ppp.xml"
+  ],
+  "471- Craft From Stashes - tetrider": [
+   "configs/text/eng/ui_mcm_craft_from_stashes.xml"
+  ],
+  "Momopate's Detailed Weapon Stats": [
+   "configs/text/eng/ui_st_momopate_wstats.xml",
+   "configs/text/rus/ui_st_momopate_wstats.xml"
+  ],
+  "Darkasleif's More Vodka Trades": [
+   "configs/gameplay/dialogs_yantar.xml",
+   "configs/text/eng/st_dialogs_yantar.xml",
+   "configs/text/rus/st_dialogs_yantar.xml"
+  ],
+  "450- Useful Idiots - bellyillish": [
+   "configs/ui/idiots_ui.xml",
+   "configs/ui/textures_descr/idiots_ui.xml",
+   "configs/text/eng/idiots_mcm.xml",
+   "configs/text/eng/idiots.xml",
+   "configs/text/rus/idiots_mcm.xml",
+   "configs/text/rus/idiots.xml",
+   "scripts/illish/lib/combat.lua",
+   "scripts/illish/lib/table.lua",
+   "scripts/illish/lib/vector.lua",
+   "scripts/illish/lib/mcm.lua",
+   "scripts/illish/lib/npc.lua",
+   "scripts/illish/lib/dxml.lua",
+   "scripts/illish/lib/util.lua",
+   "scripts/illish/lib/beh.lua",
+   "scripts/illish/lib/pos.lua",
+   "scripts/illish/lib/surge.lua",
+   "scripts/illish/lib/ray.lua",
+   "scripts/illish/lib/weapon.lua",
+   "scripts/illish/patches/rx_ff.lua",
+   "scripts/illish/patches/xr_conditions.lua",
+   "scripts/illish/patches/xr_gather_items.lua",
+   "scripts/illish/patches/axr_companions.lua",
+   "scripts/illish/patches/state_mgr.lua",
+   "scripts/illish/patches/xr_corpse_detection.lua",
+   "scripts/illish/patches/utils_obj.lua",
+   "scripts/illish/patches/axr_beh.lua",
+   "scripts/illish/patches/surge_manager.lua",
+   "scripts/illish/patches/itms_manager.lua",
+   "scripts/illish/patches/ea_callbacks.lua",
+   "scripts/illish/patches/xr_combat_ignore.lua",
+   "scripts/illish/patches/xr_combat.lua",
+   "scripts/illish/patches/sr_light.lua",
+   "scripts/illish/patches/xr_danger.lua",
+   "scripts/illish/patches/xr_weapon_jam.lua",
+   "scripts/illish/patches/xr_help_wounded.lua"
+  ],
+  "G.A.M.M.A. Artefacts Reinvention": [
+   "configs/ui/ui_workshop_16.xml",
+   "configs/ui/textures_descr/ui_item.xml",
+   "configs/ui/ui_workshop.xml",
+   "configs/ui/ui_items_grok_artefacts.xml",
+   "configs/text/eng/st_items_artefacts.xml",
+   "configs/text/eng/st_items_container_aac.xml",
+   "configs/text/eng/st_items_attachments.xml",
+   "configs/text/eng/ui_st_inventory_grok_artefacts.xml",
+   "configs/text/eng/zzzz_gamma_melee_descr.xml",
+   "configs/text/eng/st_items_container_llmc.xml",
+   "configs/text/eng/ui_mcm_zz_item_artefact.xml",
+   "configs/text/eng/st_items_container_iam.xml",
+   "configs/text/eng/ui_st_furniture_crafts_grok.xml",
+   "configs/text/eng/st_items_container_aam.xml",
+   "configs/text/eng/st_gamma_grok_recipes.xml",
+   "configs/text/eng/st_perk_based_artefacts.xml",
+   "configs/text/rus/st_items_artefacts.xml",
+   "configs/text/rus/st_items_container_aac.xml",
+   "configs/text/rus/st_items_attachments.xml",
+   "configs/text/rus/ui_st_inventory_grok_artefacts.xml",
+   "configs/text/rus/zzzz_gamma_melee_descr.xml",
+   "configs/text/rus/ui_mcm_zz_item_artefact.xml",
+   "configs/text/rus/st_items_container_iam.xml",
+   "configs/text/rus/ui_st_furniture_crafts_grok.xml",
+   "configs/text/rus/st_items_container_aam.xml",
+   "configs/text/rus/st_gamma_grok_recipes.xml",
+   "configs/text/rus/st_perk_based_artefacts.xml"
+  ],
+  "G.A.M.M.A. Helmets need armor repair kits": [
+   "configs/text/eng/st_outfit_drops.xml"
+  ],
+  "484- Fast Pistol Swap - Verdatim": [
+   "configs/text/eng/st_ver_pistol_swap.xml"
+  ],
+  "122- Zone Tales in Loading Screens - Oni": [
+   "Gamedata/Configs/Text/eng/ui_st_loadscreen.xml",
+   "Gamedata/Configs/Text/rus/ui_st_loadscreen.xml"
+  ],
+  "277- Tommy Gun - Firebreath": [
+   "configs/text/eng/st_items_weapons_serva_thompsons.xml",
+   "configs/text/rus/st_items_magazines_pistol.xml",
+   "configs/text/rus/st_items_weapons_serva_thompsons.xml"
+  ],
+  "370- Smooth Campfire Illumination - MrWhite": [
+   "lanims.xr"
+  ],
+  "G.A.M.M.A. Dynamic Tasks Balance": [
+   "configs/text/eng/st_quests_general.xml",
+   "configs/text/rus/st_quests_general.xml"
+  ],
+  "347- MP7 Remodel and Reanimation - SeDzhiMol": [
+   "configs/text/eng/st_item_mp7.xml",
+   "configs/text/rus/st_item_mp7.xml"
+  ],
+  "127- Toggle Scope - Ishmaeel": [
+   "configs/ui/ui_keybinding.xml",
+   "configs/text/eng/ish_toggle_scope.xml",
+   "configs/text/rus/ish_toggle_scope.xml"
+  ],
+  "405- IWP Benelli - frostychun": [
+   "configs/text/eng/st_wpn_benelli_m1014.xml"
+  ],
+  "G_FLAT's Indirect Parts Favoriter": [
+   "configs/text/eng/st_indirect_parts_favoriter.xml",
+   "configs/text/rus/st_indirect_parts_favoriter.xml"
+  ],
+  "Grulag's In-game G.A.M.M.A. Manual": [
+   "configs/ui/textures_descr/ui_gamma_guide.xml",
+   "configs/text/eng/z_pda_gamma.xml",
+   "configs/text/eng/manual.xml",
+   "configs/text/rus/z_pda_gamma.xml",
+   "configs/text/rus/manual.xml"
+  ],
+  "288- ACE52 Rifle Replacer - Firebreath": [
+   "configs/text/eng/st_items_weapons_ace52.xml",
+   "configs/text/rus/st_items_weapons_ace52.xml"
+  ],
+  "189- Beef's NVG - theRealBeef": [
+   "configs/text/eng/beef_nvg_mcm.xml",
+   "configs/text/rus/beef_nvg_mcm.xml"
+  ],
+  "363- Winchester 1892 - billwa": [
+   "configs/text/eng/st_wpn_winchester1873.xml"
+  ],
+  "G.A.M.M.A. Large Files": [
+   "configs/text/eng/st_items_weapons_addons_grok.xml",
+   "configs/text/eng/st_items_weapons_upgrades_bbw.xml",
+   "configs/text/eng/st_items_weapons_zzz_gamma_weapon_pack.xml",
+   "configs/text/eng/ui_st_inventory_gamma_kriss.xml",
+   "configs/text/eng/st_items_weapons_grok.xml",
+   "configs/text/eng/st_items_weapons_deagle.xml",
+   "configs/text/eng/st_items_weapons_mauser_kit.xml",
+   "configs/text/eng/st_items_weapons_addons_rubrakul.xml",
+   "configs/text/rus/st_items_weapons_upgrades_bbw.xml",
+   "configs/text/rus/ui_st_inventory_gamma_kriss.xml",
+   "configs/text/rus/st_items_weapons_grok.xml",
+   "configs/text/rus/st_items_weapons_deagle.xml",
+   "configs/text/rus/st_items_weapons_mauser_kit.xml",
+   "configs/text/rus/st_items_weapons_addons_rubrakul.xml"
+  ],
+  "G.A.M.M.A. Books Pass Time": [
+   "configs/text/eng/st_wait.xml",
+   "configs/text/rus/st_wait.xml"
+  ],
+  "40- Food Drugs and Drinks Animations FDDA - Feel_Fried": [
+   "configs/ui/EA_window.xml",
+   "configs/text/eng/EA_script_texts.xml",
+   "configs/text/eng/EA_add_include.xml",
+   "configs/text/rus/EA_script_texts.xml",
+   "configs/text/rus/EA_add_include.xml"
+  ],
+  "116- Dialogues Expanded - indyora": [
+   "configs/text/eng/st_dynamic_news.xml",
+   "configs/text/eng/st_dialog_manager.xml",
+   "configs/text/rus/st_dynamic_news.xml",
+   "configs/text/rus/st_dialog_manager.xml"
+  ],
+  "452- Interaction Dot Marks - Catspaw": [
+   "configs/ui/ui_argb_control.xml",
+   "configs/ui/ui_dotmarks.xml",
+   "configs/ui/textures_descr/ui_argb_control_texd.xml",
+   "configs/ui/textures_descr/ui_circular_progress_texd.xml",
+   "configs/ui/textures_descr/dotmarks_texd.xml",
+   "configs/ui/ui_circular_progress.xml",
+   "configs/ui/ui_hud_marker.xml",
+   "configs/text/eng/ui_st_dotmarks.xml",
+   "configs/text/eng/ui_st_dotmarks_skillsys.xml",
+   "configs/text/eng/ui_st_dotmarks_valcheck.xml",
+   "configs/text/eng/ui_st_dotmarks_hf.xml",
+   "configs/text/ukr/ui_st_dotmarks.xml",
+   "configs/text/ukr/ui_st_dotmarks_valcheck.xml",
+   "configs/text/rus/ui_st_dotmarks.xml",
+   "configs/text/rus/ui_st_dotmarks_skillsys.xml",
+   "configs/text/rus/ui_st_dotmarks_valcheck.xml",
+   "configs/text/rus/ui_st_dotmarks_hf.xml"
+  ],
+  "G.A.M.M.A. Medications Balance": [
+   "configs/text/eng/ui_st_body_health_system.xml",
+   "configs/text/eng/ui_st_body_health_system_keybinds.xml",
+   "configs/text/eng/st_items_medical.xml",
+   "configs/text/rus/ui_st_body_health_system.xml",
+   "configs/text/rus/ui_st_body_health_system_keybinds.xml",
+   "configs/text/rus/st_items_medical.xml"
+  ],
+  "G.A.M.M.A. Repair Kit Renaming": [
+   "configs/ui/textures_descr/ui_dyn_eq_icons.xml",
+   "configs/text/eng/st_items_repair_new.xml",
+   "configs/text/rus/st_items_repair_new.xml"
+  ],
+  "Slugler's & Andtheherois's No old ammo in wheel": [
+   "configs/ui/ui_wheel_companion_16.xml",
+   "configs/ui/textures_descr/ui_hud.xml",
+   "configs/ui/ui_wheel_ammo.xml",
+   "configs/ui/ui_wheel_ammo_16.xml"
+  ],
+  "Boomsticks and Sharpsticks 2022 Guns": [
+   "configs/text/eng/zzz_st_items_weapons_bas_2022_guns.xml",
+   "configs/text/rus/zzz_st_items_weapons_bas_2022_guns.xml"
+  ],
+  "117- Gotta Go Fast - Grokitach": [
+   "configs/text/eng/ui_st_gggf.xml",
+   "configs/text/rus/ui_st_gggf.xml"
+  ],
+  "45- Stealth Overhaul - xcvb": [
+   "configs/ui/ui_light_gem.xml",
+   "configs/text/eng/ui_st_stealth.xml",
+   "configs/text/rus/ui_st_stealth.xml"
+  ],
+  "312- Gunslinger Guns for Anomaly - Teivazcz & Gunslinger Team": [
+   "configs/text/eng/st_item_sigfix.xml",
+   "configs/text/eng/st_item_sigbas.xml",
+   "configs/text/eng/st_items_weapons_colt1911_ppp.xml",
+   "configs/text/eng/st_items_weapons_pistolsrep.xml",
+   "configs/text/eng/st_items_weapons_glock17_ppp.xml",
+   "configs/text/eng/st_items_weapons_beretta_ppp.xml",
+   "configs/text/eng/st_item_groza.xml",
+   "configs/text/rus/st_item_sigfix.xml",
+   "configs/text/rus/st_item_sigbas.xml",
+   "configs/text/rus/st_items_weapons_colt1911_ppp.xml",
+   "configs/text/rus/st_items_weapons_pistolsrep.xml",
+   "configs/text/rus/st_items_weapons_glock17_ppp.xml",
+   "configs/text/rus/st_items_weapons_beretta_ppp.xml",
+   "configs/text/rus/st_item_groza.xml"
+  ]
+ },
+ "diff": {
+  "Jack Harris's Anti Lag": [
+   "scripts/tasks_assault.script"
+  ],
+  "G.A.M.M.A. MCM values - Rename to keep your personal changes": [
+   "configs/axr_options.ltx"
+  ],
+  "410- 3DSS for GAMMA - Redotix99 & Andtheherois & party50": [
+   "configs/mod_system_steyr_scout.ltx",
+   "configs/mod_system_3dss_weapon_kits.ltx",
+   "configs/mod_system_3dss_gamma_scopes.ltx",
+   "configs/mod_system_zz_3dss_vintorez_n1.ltx",
+   "scripts/z_3d_scopes.script",
+   "scripts/lower_weapon_sprint.script",
+   "scripts/z_3dss_thermal_reflex_passthrough.script",
+   "scripts/z_3dss_thermal_battery.script",
+   "scripts/z_3d_scopes_mcm.script",
+   "scripts/z_mark_switch.script"
+  ],
+  "G.A.M.M.A. Actor Damage Balancer": [
+   "scripts/momopate_pba_tweaks.script"
+  ],
+  "G.A.M.M.A. Artefacts Reinvention": [
+   "configs/items/settings/craft.ltx",
+   "scripts/perk_based_artefacts.script"
+  ],
+  "95- Doom-like weapon inspection - Grokitach": [
+   "scripts/grok_doom_weapons_inspect.script"
+  ]
+ }
+}

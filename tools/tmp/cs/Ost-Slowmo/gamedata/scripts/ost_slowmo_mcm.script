@@ -1,0 +1,422 @@
+-- Ost — Slow-mo: замедление времени при выходе в прицел и/или по кнопке.
+-- Мир замедляется консольной командой движка time_factor (её же использует колесо быстрых действий).
+-- Скорость бега и спринта игрока можно частично компенсировать (через speed.script).
+-- Все тексты интерфейса лежат в configs/text/*/ui_st_ostslowmo.xml.
+
+local DEF = {
+	ads_enable = true, ads_factor = 0.5, ads_time = 3, ads_end_on_out = true, ads_scope_only = false,
+	ads_wait = true, ads_wait_mult = 1, ads_wait_extra = 50,
+	key_enable = true, key = -1, key_mod = 0, key_factor = 0.5, key_time = 5,
+	player_comp = 0, ramp = 300, cooldown = 10, refund = 50,
+	hud_enable = true, hud_cd = true, hud_pos = 0, hud_dx = 0, hud_dy = 0,
+}
+local C = {}
+
+local function load_cfg()
+	for k, v in pairs(DEF) do
+		local x = nil
+		if ui_mcm and ui_mcm.get then x = ui_mcm.get("ostslowmo/" .. k) end
+		if x == nil then x = v end
+		C[k] = x
+	end
+	C.key = tonumber(C.key) or -1
+	C.key_mod = tonumber(C.key_mod) or 0
+	C.hud_pos = tonumber(C.hud_pos) or 0
+end
+
+----------------------------------------------------------------------
+-- время и команда движка
+local function now() return time_continual() end      -- реальное время, мс; не зависит от time_factor
+
+local function get_tf()
+	return tonumber(get_console_cmd(0, "time_factor")) or 1
+end
+
+local applied = nil        -- последнее значение, которое выставили мы
+local next_apply = 0       -- ограничение частоты записи в консоль
+local function set_tf(v)
+	exec_console_cmd(string.format("time_factor %.3f", v))
+	applied = v
+end
+
+local function gui_open()
+	return _GUIs ~= nil and next(_GUIs) ~= nil
+end
+
+local function same(a, b) return a and b and math.abs(a - b) < 0.002 end
+
+----------------------------------------------------------------------
+-- состояние эффекта
+local S = {
+	active = false,       -- эффект идёт (включая плавный выход)
+	src = nil,            -- "ads" или "key"
+	factor = 1,
+	t0 = 0,               -- начало, мс реального времени
+	t_end = 0,            -- когда начать выход
+	out_t0 = nil,         -- начало плавного выхода
+	out_from = 1,
+	cd_until = 0,         -- откат до
+	dur = 0,              -- длительность текущего эффекта, мс
+	unused = 0,           -- неиспользованная доля времени при досрочном выключении (0..1)
+	pend_at = nil,        -- прицел: когда стартовать (ждём, пока прицел встанет)
+	pend_id = nil,        -- прицел: id оружия, на котором ждём
+	pending_restore = false,
+	menu_t = nil,         -- момент открытия главного меню
+	spd = nil,            -- текущая компенсация скорости
+}
+
+local function clear_speed()
+	if S.spd and speed and speed.remove_speed then speed.remove_speed("ost_slowmo") end
+	S.spd = nil
+end
+
+local function set_speed(tf)
+	local comp = (tonumber(C.player_comp) or 0) / 100
+	if comp <= 0 or tf >= 0.999 then clear_speed(); return end
+	if not (speed and speed.add_speed) then return end
+	local m = 1 + comp * (1 / tf - 1)
+	if m > 5 then m = 5 end
+	if S.spd and math.abs(S.spd - m) < 0.02 then return end
+	speed.add_speed("ost_slowmo", m, false, true)
+	speed.add_speed("ost_slowmo", m, true, true)
+	S.spd = m
+end
+
+-- вернуть нормальное время, только если его держим мы (чужое замедление не трогаем)
+local function restore()
+	if gui_open() then S.pending_restore = true; return end
+	local cur = get_tf()
+	if cur > 0.001 and cur < 0.999 and same(cur, applied) then set_tf(1) end
+	applied = nil
+	S.pending_restore = false
+end
+
+local function finish(no_cd)
+	S.active = false
+	S.src = nil
+	S.out_t0 = nil
+	clear_speed()
+	restore()
+	if not no_cd then
+		-- возврат: откат короче на refund% от неиспользованной доли времени
+		local k = 1 - (tonumber(C.refund) or 0) / 100 * (S.unused or 0)
+		if k < 0 then k = 0 end
+		S.cd_until = now() + (tonumber(C.cooldown) or 0) * 1000 * k
+	end
+	S.unused = 0
+end
+
+local function start(src)
+	local t = now()
+	if S.active or t < S.cd_until then return false end
+	local f = tonumber(src == "ads" and C.ads_factor or C.key_factor) or 0.5
+	local dur = tonumber(src == "ads" and C.ads_time or C.key_time) or 3
+	if f >= 0.999 or dur <= 0 then return false end
+	S.active, S.src, S.factor = true, src, f
+	S.t0, S.t_end, S.out_t0 = t, t + dur * 1000, nil
+	S.dur, S.unused = dur * 1000, 0
+	S.pending_restore = false
+	next_apply = 0
+	return true
+end
+
+-- начать плавный выход
+local function stop()
+	if not S.active or S.out_t0 then return end
+	local t = now()
+	-- досрочно: запоминаем, какая доля времени не использована (для возврата отката)
+	if S.dur > 0 and t < S.t_end then
+		S.unused = math.min(1, math.max(0, (S.t_end - t) / S.dur))
+	end
+	S.out_from = S.cur_desired or S.factor
+	S.out_t0 = t
+	next_apply = 0
+end
+
+-- желаемый time_factor сейчас; nil — эффект закончился
+local function desired(t)
+	local ramp = tonumber(C.ramp) or 0
+	if S.out_t0 then
+		if ramp <= 0 or t >= S.out_t0 + ramp then return nil end
+		local k = (t - S.out_t0) / ramp
+		return S.out_from + (1 - S.out_from) * k
+	end
+	if t >= S.t_end then
+		S.unused = 0
+		S.out_from = S.cur_desired or S.factor
+		S.out_t0 = t
+		return desired(t)
+	end
+	if ramp > 0 and t < S.t0 + ramp then
+		local k = (t - S.t0) / ramp
+		return 1 + (S.factor - 1) * k
+	end
+	return S.factor
+end
+
+----------------------------------------------------------------------
+-- индикатор
+local T = {}
+local ANCHOR = {
+	[0] = { x = 512 + 22, y = 384 + 44, rel = true },  -- под прицелом, ниже Индикатора цели
+	[1] = { x = 214, y = 668, rel = false },           -- внизу слева, над значками бафов
+}
+local COL_A = "%c[255,230,230,230]"
+local COL_C = "%c[200,140,140,140]"
+
+class "UIOstSlowmo" (CUIScriptWnd)
+function UIOstSlowmo:__init() super()
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_ost_slowmo.xml")
+	self.txt = xml:InitTextWnd("txt", self)
+	self.txt:SetText("")
+end
+function UIOstSlowmo:__finalize() end
+
+local HUD = nil
+local last_txt = ""
+local function hud_on()
+	if HUD == nil then
+		HUD = UIOstSlowmo()
+		get_hud():AddDialogToRender(HUD)
+		last_txt = ""
+	end
+end
+local function hud_off()
+	if HUD ~= nil then
+		get_hud():RemoveDialogToRender(HUD)
+		HUD = nil
+	end
+end
+local function hud_place()
+	if not HUD then return end
+	local a = ANCHOR[C.hud_pos] or ANCHOR[0]
+	local ratio = utils_xml and utils_xml.screen_ratio and utils_xml.screen_ratio() or 1
+	local dx, dy = tonumber(C.hud_dx) or 0, tonumber(C.hud_dy) or 0
+	local x
+	if a.rel then x = 512 + ((a.x - 512) + dx) * ratio else x = (a.x + dx) * ratio end
+	HUD.txt:SetWndPos(vector2():set(x, a.y + dy))
+end
+local function hud_text(t)
+	if not C.hud_enable then return "" end
+	if S.active then
+		local left = math.max(0, (S.out_t0 and 0) or (S.t_end - t) / 1000)
+		return string.format("%s%s %.1f", COL_A, T.s, left)
+	end
+	if C.hud_cd and t < S.cd_until then
+		return string.format("%s%s %d", COL_C, T.s, math.ceil((S.cd_until - t) / 1000))
+	end
+	return ""
+end
+
+----------------------------------------------------------------------
+-- обновление
+local function update()
+	if not (db.actor and db.actor:alive()) then return end
+	local t = now()
+
+	if S.pend_at and t >= S.pend_at then
+		local wpn = db.actor:active_item()
+		local still = wpn and wpn:id() == S.pend_id
+		if still then
+			local cw = wpn.cast_Weapon and wpn:cast_Weapon()
+			if cw and cw.IsZoomed then still = cw:IsZoomed() end
+		end
+		S.pend_at, S.pend_id = nil, nil
+		if still then start("ads") end
+	end
+
+	if S.active then
+		local d = desired(t)
+		if d == nil then
+			S.cur_desired = nil
+			finish()
+		else
+			S.cur_desired = d
+			-- ставим только если: нет открытых окон, время не заморожено, и значение отличается
+			if not gui_open() and t >= next_apply then
+				next_apply = t + 30
+				local cur = get_tf()
+				if cur > 0.001 and not same(cur, d) then set_tf(d) end
+			end
+			set_speed(d)
+		end
+	elseif S.pending_restore and not gui_open() then
+		restore()
+	end
+
+	if HUD then
+		local s = hud_text(t)
+		if s ~= last_txt then
+			HUD.txt:SetText(s)
+			last_txt = s
+			if s ~= "" then hud_place() end
+		end
+	end
+end
+
+----------------------------------------------------------------------
+-- события
+
+-- сколько ждать после нажатия прицела, мс
+function aim_delay_ms(wpn)
+	local sec = wpn:section()
+	local rt
+	local cw = wpn.cast_Weapon and wpn:cast_Weapon()
+	if cw and cw.GetZoomRotateTime then
+		local ok, v = pcall(cw.GetZoomRotateTime, cw)
+		if ok then rt = tonumber(v) end
+	end
+	if not rt and ini_sys and ini_sys.r_float_ex then rt = ini_sys:r_float_ex(sec, "zoom_rotate_time") end
+	rt = rt or 0.25
+	-- если у ствола есть анимация входа в прицел и она длиннее — берём её
+	if game and game.get_motion_length and ini_sys and ini_sys.r_string_ex then
+		local hud = ini_sys:r_string_ex(sec, "hud")
+		if hud then
+			local ok, ms = pcall(game.get_motion_length, hud, "anm_idle_aim_start", 1)
+			if ok and tonumber(ms) and tonumber(ms) > 0 and tonumber(ms) / 1000 > rt then rt = tonumber(ms) / 1000 end
+		end
+	end
+	local d = rt * 1000 * (tonumber(C.ads_wait_mult) or 1) + (tonumber(C.ads_wait_extra) or 0)
+	if d < 0 then d = 0 end
+	if d > 3000 then d = 3000 end
+	return d
+end
+
+local function on_zoom_in()
+	if not C.ads_enable then return end
+	local wpn = db.actor and db.actor:active_item()
+	if not (wpn and IsWeapon(wpn)) then return end
+	if wpn:section() == "wpn_binoc_inv" then return end
+	if C.ads_scope_only and not wpn:weapon_is_scope() then return end
+	if S.active or now() < S.cd_until then return end
+	if not C.ads_wait then start("ads"); return end
+	-- ждём, пока прицел встанет: время прицеливания ствола (или анимация входа в прицел, если длиннее)
+	S.pend_at = now() + aim_delay_ms(wpn)
+	S.pend_id = wpn:id()
+end
+
+local function on_zoom_out()
+	S.pend_at, S.pend_id = nil, nil
+	if S.active and S.src == "ads" and C.ads_end_on_out then stop() end
+end
+
+local function on_key_press(key)
+	if not C.key_enable or C.key == -1 or key ~= C.key then return end
+	if gui_open() then return end
+	if ui_mcm and ui_mcm.get_mod_key and not ui_mcm.get_mod_key(C.key_mod) then return end
+	if S.active then
+		if not S.out_t0 then stop() end
+	else
+		start("key")
+	end
+end
+
+-- главное меню: время на паузе, таймер стоит, в user.ltx должна попасть 1
+local function on_menu_open()
+	S.pend_at, S.pend_id = nil, nil   -- ожидание прицела не переживает меню
+	if S.active and not S.menu_t then
+		S.menu_t = now()
+		local cur = get_tf()
+		if cur > 0.001 and same(cur, applied) then exec_console_cmd("time_factor 1") end
+	end
+end
+local function on_menu_close()
+	if S.menu_t then
+		local d = now() - S.menu_t
+		S.t0, S.t_end = S.t0 + d, S.t_end + d
+		if S.out_t0 then S.out_t0 = S.out_t0 + d end
+		S.menu_t = nil
+		next_apply = 0       -- ближайший update снова выставит наше замедление
+	end
+end
+
+local function hard_reset()
+	S.active, S.src, S.out_t0, S.menu_t, S.cur_desired = false, nil, nil, nil, nil
+	S.pend_at, S.pend_id, S.unused = nil, nil, 0
+	clear_speed()
+	local cur = get_tf()
+	if cur > 0.001 and cur < 0.999 and same(cur, applied) then set_tf(1) end
+	applied = nil
+	S.pending_restore = false
+end
+
+local function on_death()
+	if S.active then finish(true) end
+end
+
+local function on_net_destroy()
+	hard_reset()
+	hud_off()
+end
+
+local function on_first_update()
+	load_cfg()
+	T.s = game.translate_string("st_ostslowmo_s")
+	S.cd_until = 0
+	-- после вылета в user.ltx может остаться замедление: возвращаем 1, если ничего не открыто
+	local cur = get_tf()
+	if cur > 0.001 and cur < 0.999 and not gui_open() then exec_console_cmd("time_factor 1") end
+	applied = nil
+	hud_on()
+end
+
+local function on_cfg_change()
+	load_cfg()
+	last_txt = "#"
+	if S.active then
+		set_speed(S.cur_desired or S.factor)
+	end
+end
+
+----------------------------------------------------------------------
+-- MCM
+function on_mcm_load()
+	return { id = "ostslowmo", sh = true, gr = {
+		{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_ostslowmo_title", size = {512,50}, spacing = 20 },
+		{ id = "ads_enable", type = "check", val = 1, def = true },
+		{ id = "ads_factor", type = "track", val = 2, min = 0.1, max = 0.9, step = 0.05, def = 0.5 },
+		{ id = "ads_time", type = "track", val = 2, min = 0.5, max = 10, step = 0.5, def = 3 },
+		{ id = "ads_end_on_out", type = "check", val = 1, def = true },
+		{ id = "ads_scope_only", type = "check", val = 1, def = false },
+		{ id = "ads_wait", type = "check", val = 1, def = true },
+		{ id = "ads_wait_mult", type = "track", val = 2, min = 0.5, max = 2, step = 0.1, def = 1 },
+		{ id = "ads_wait_extra", type = "track", val = 2, min = 0, max = 500, step = 25, def = 50 },
+		{ id = "div1", type = "line" },
+		{ id = "key_enable", type = "check", val = 1, def = true },
+		{ id = "key", type = "key_bind", val = 2, def = -1 },
+		{ id = "key_mod", type = ui_mcm and ui_mcm.kb_mod_radio or "radio_h", val = 2, def = 0, hint = "mcm_kb_modifier",
+			content = { {0, "mcm_kb_mod_none"}, {1, "mcm_kb_mod_shift"}, {2, "mcm_kb_mod_ctrl"}, {3, "mcm_kb_mod_alt"} } },
+		{ id = "key_factor", type = "track", val = 2, min = 0.1, max = 0.9, step = 0.05, def = 0.5 },
+		{ id = "key_time", type = "track", val = 2, min = 1, max = 20, step = 0.5, def = 5 },
+		{ id = "div2", type = "line" },
+		{ id = "player_comp", type = "track", val = 2, min = 0, max = 100, step = 5, def = 0 },
+		{ id = "ramp", type = "track", val = 2, min = 0, max = 1000, step = 50, def = 300 },
+		{ id = "cooldown", type = "track", val = 2, min = 0, max = 60, step = 1, def = 10 },
+		{ id = "refund", type = "track", val = 2, min = 0, max = 100, step = 5, def = 50 },
+		{ id = "div3", type = "line" },
+		{ id = "hud_enable", type = "check", val = 1, def = true },
+		{ id = "hud_cd", type = "check", val = 1, def = true },
+		{ id = "hud_pos", type = "list", val = 2, def = 0, content = { {0, "ostslowmo_pos_center"}, {1, "ostslowmo_pos_left"} } },
+		{ id = "hud_dx", type = "track", val = 2, min = -300, max = 300, step = 2, def = 0 },
+		{ id = "hud_dy", type = "track", val = 2, min = -300, max = 300, step = 2, def = 0 },
+	}}
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", on_first_update)
+	RegisterScriptCallback("actor_on_update", update)
+	RegisterScriptCallback("actor_on_weapon_zoom_in", on_zoom_in)
+	RegisterScriptCallback("actor_on_weapon_zoom_out", on_zoom_out)
+	RegisterScriptCallback("on_key_press", on_key_press)
+	RegisterScriptCallback("main_menu_on_init", on_menu_open)
+	RegisterScriptCallback("main_menu_on_quit", on_menu_close)
+	RegisterScriptCallback("actor_on_before_death", on_death)
+	RegisterScriptCallback("actor_on_net_destroy", on_net_destroy)
+	RegisterScriptCallback("on_screen_resolution_changed", function() hud_off(); hud_on() end)
+	RegisterScriptCallback("on_option_change", on_cfg_change)
+	RegisterScriptCallback("mcm_option_change", on_cfg_change)
+end
+
+-- состояние (для отладки)
+function get_state() return S end

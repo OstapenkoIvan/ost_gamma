@@ -1,0 +1,494 @@
+--[[
+	Ost — Вспышки выстрелов v1.2
+	(v1.2: опция «stats» (по умолчанию включена, на картинку не влияет) пишет файл ost_flash_debug.txt в папку appdata:
+	 каждое оружие один раз и раз в 30 с счётчики — сколько выстрелов NPC пойман, сколько вспышек и света нарисовано,
+	 сколько пропущено и почему.)
+
+	Работает поверх «Oleh's Streamlined Weapon VFX»: его дым остаётся, а на каждый выстрел
+	мод сам добавляет у дула частицу вспышки и короткий свет. Сила задаётся пресетом в MCM
+	и меняется сразу, без перезапуска.
+
+	Как устроено:
+	- NPC в онлайне получают обработчик движкового события «выстрел» (callback.weapon_fired);
+	- на выстрел считаем точку дула: положение и направление ствола + fire_point из конфига;
+	- частицы берутся из кольцевого набора (без пересоздания), свет — из набора script_light
+	  ограниченного размера; если набор полон, свет отбирается у самой дальней вспышки;
+	- свет гаснет за свою длительность в actor_on_update.
+
+	В сохранение ничего не пишет. Выключение в MCM снимает обработчики со всех NPC и гасит свет.
+	Используются только частицы, которые точно есть в игре (вспышки Олега); старые частицы
+	«до Олега» включаются отдельной галочкой.
+]]
+
+local MCM_ID = "ostflash"
+
+local DEF = {
+	enable     = true,
+	preset     = 100,    -- 100 = как до Олега, 75, 50, 25, 0 = как у Олега (ничего не добавлять)
+	particles  = true,   -- рисовать частицу вспышки
+	old_parts  = true,   -- частицы «до Олега» (generic_weapon03/05/06), есть в игре (проверено 16.12)
+	lights     = true,   -- рисовать свет
+	max_lights = 8,
+	shadows    = false,
+	max_dist   = 250,
+	actor      = false,  -- свой ствол (только свет, без частицы)
+	debug      = false,
+	stats      = true,   -- v1.2: счётчики в ost_flash_debug.txt (на картинку не влияет)
+}
+local C = {}
+for k, v in pairs(DEF) do C[k] = v end
+
+local function load_cfg()
+	for k, v in pairs(DEF) do
+		local x
+		if ui_mcm and ui_mcm.get then x = ui_mcm.get(MCM_ID .. "/" .. k) end
+		if x == nil then x = v end
+		C[k] = x
+	end
+	C.preset = tonumber(C.preset) or 100
+	C.max_lights = math.floor(tonumber(C.max_lights) or 8)
+	C.max_dist = tonumber(C.max_dist) or 250
+end
+
+local floor, sqrt, max, min = math.floor, math.sqrt, math.max, math.min
+local pcall, type, tostring = pcall, type, tostring
+
+-------------------------------------------------------------------------------
+-- Частицы: только известные имена
+-------------------------------------------------------------------------------
+local P_OLEH = {
+	s  = "weapons\\generic_shoot_oleh_flash_s",
+	m  = "weapons\\generic_shoot_oleh_flash_m",
+	l  = "weapons\\generic_shoot_oleh_flash_l",
+	xl = "weapons\\generic_shoot_oleh_flash_xl",
+}
+local P_OLD = {
+	["03"] = "weapons\\generic_weapon03",
+	["05"] = "weapons\\generic_weapon05",
+	["06"] = "weapons\\generic_weapon06",
+}
+-- размер дыма у Олега -> размер вспышки при 100/75/50/25 %
+local STEP = {
+	s  = { "s",  "s",  "s",   false },
+	m  = { "m",  "m",  "s",   "s"   },
+	l  = { "l",  "l",  "m",   "s"   },
+	xl = { "xl", "xl", "l",   "m"   },
+}
+local function preset_idx()
+	local p = C.preset
+	if p >= 100 then return 1 elseif p >= 75 then return 2 elseif p >= 50 then return 3 else return 4 end
+end
+
+local POOL_SIZE = 12
+local ppool = {}   -- имя -> { i = n, [1..N] = particles_object }
+
+-- v1.2: отладочная статистика (только при debug)
+local hooked = {}   -- id -> true (NPC с нашим обработчиком выстрела)
+local ST = { npc_shots = 0, actor_shots = 0, no_info = 0, far = 0, sil_skip = 0, parts = 0, lights = 0, no_light = 0 }
+local st_next = 0
+local function dbg_file(line)
+	local f = io.open(getFS():update_path("$app_data_root$", "ost_flash_debug.txt"), "a")
+	if f then f:write(line, "\n"); f:close() end
+end
+local function dbg_stats_flush(now)
+	if now < st_next then return end
+	st_next = now + 30000
+	local hooked_now = 0
+	for _ in pairs(hooked or {}) do hooked_now = hooked_now + 1 end
+	dbg_file(string.format("[%s] NPC with hook %d | NPC shots %d, own %d | particles %d, lights %d (no free light %d) | skipped: far %d, silenced pistol/sniper %d, no weapon data %d",
+		game and game.get_game_time and game.get_game_time():timeToString(game.CTime.TimeToMinutes) or tostring(now),
+		hooked_now, ST.npc_shots, ST.actor_shots, ST.parts, ST.lights, ST.no_light, ST.far, ST.sil_skip, ST.no_info))
+end
+
+local function play_particle(name, pos, dir)
+	local pool = ppool[name]
+	if not pool then
+		pool = { i = 0 }
+		ppool[name] = pool
+	end
+	local i = pool.i % POOL_SIZE + 1
+	pool.i = i
+	local p = pool[i]
+	if not p then
+		p = particles_object(name)
+		pool[i] = p
+	elseif p:playing() then
+		p:stop()
+	end
+	p:set_direction(dir)
+	p:play_at_pos(pos, false)
+end
+
+local function clear_particles()
+	for _, pool in pairs(ppool) do
+		for i = 1, POOL_SIZE do
+			local p = pool[i]
+			if p and p:playing() then p:stop() end
+		end
+	end
+	ppool = {}
+end
+
+-------------------------------------------------------------------------------
+-- Свет
+-------------------------------------------------------------------------------
+local lights = {}        -- [i] = { l = script_light, t0, life, range, k, dist2, on }
+local active_n = 0
+local COLOR = { 0.6, 0.5, 0.3 }
+local DEBUG_COLOR = { 0.1, 1.0, 0.1 }
+
+local function light_apply(L, scale)
+	local c = L.color
+	local b = L.k * scale
+	L.l.color = fcolor():set(c[1] * b, c[2] * b, c[3] * b, 1)
+	L.l.range = max(0.1, L.range * scale)
+end
+
+local function light_off(L)
+	if L.on then
+		L.l.enabled = false
+		L.l:update()
+		L.on = false
+		active_n = active_n - 1
+	end
+end
+
+local function lights_resize()
+	local n = C.lights and C.max_lights or 0
+	for i = #lights, n + 1, -1 do
+		light_off(lights[i])
+		lights[i] = nil
+	end
+	for i = 1, n do
+		local L = lights[i]
+		if not L then
+			local l = script_light()
+			l.type = 1
+			l.hud_mode = false
+			l.volumetric = false
+			l.enabled = false
+			L = { l = l, on = false, color = COLOR }
+			lights[i] = L
+		end
+		L.l.shadow = C.shadows and true or false
+	end
+end
+
+local function lights_clear()
+	for i = #lights, 1, -1 do
+		light_off(lights[i])
+		lights[i] = nil
+	end
+	active_n = 0
+end
+
+-- взять свободный свет или отобрать у самой дальней вспышки (если новая ближе)
+local function light_take(dist2)
+	local far, far_d = nil, -1
+	for i = 1, #lights do
+		local L = lights[i]
+		if not L.on then return L end
+		if L.dist2 > far_d then far, far_d = L, L.dist2 end
+	end
+	if far and dist2 < far_d then
+		light_off(far)
+		return far
+	end
+	return nil
+end
+
+local function light_flash(pos, range, life, k, dist2, color)
+	if range <= 0.05 or life <= 0 then return end
+	local L = light_take(dist2)
+	if not L then ST.no_light = ST.no_light + 1; return end
+	ST.lights = ST.lights + 1
+	L.t0 = time_global()
+	L.life = life * 1000
+	L.range = range
+	L.k = k
+	L.dist2 = dist2
+	L.color = color or COLOR
+	L.l:set_position(pos)
+	light_apply(L, 1)
+	L.l.enabled = true
+	L.l:update()
+	L.on = true
+	active_n = active_n + 1
+end
+
+local function lights_update()
+	if C.stats then dbg_stats_flush(time_global()) end
+	if active_n <= 0 then return end
+	local now = time_global()
+	for i = 1, #lights do
+		local L = lights[i]
+		if L.on then
+			local s = 1 - (now - L.t0) / L.life
+			if s <= 0 then
+				light_off(L)
+			else
+				light_apply(L, s)
+				L.l:update()
+			end
+		end
+	end
+end
+
+-------------------------------------------------------------------------------
+-- Данные ствола и точка дула
+-------------------------------------------------------------------------------
+local info_cache = {}   -- секция -> таблица или false
+
+local function parse_vec(s)
+	if not s then return nil end
+	local x, y, z = s:match("^%s*([%-%d%.eE]+)%s*,%s*([%-%d%.eE]+)%s*,%s*([%-%d%.eE]+)")
+	x, y, z = tonumber(x), tonumber(y), tonumber(z)
+	if x and y and z then return { x, y, z } end
+	return nil
+end
+
+local function wpn_info(sec)
+	local v = info_cache[sec]
+	if v ~= nil then return v end
+	local d = ost_muzzle_flash_data.get(sec)
+	if not d then
+		local parent = ini_sys:r_string_ex(sec, "parent_section")
+		if parent and parent ~= sec then d = ost_muzzle_flash_data.get(parent) end
+	end
+	if not d then
+		info_cache[sec] = false
+		return false
+	end
+	v = {
+		kind = d[1], size = d[2], old = d[3],
+		lr = d[6] == 1 and 0 or d[4], lt = d[5],
+		integ = d[7] == 1,
+		fp  = parse_vec(ini_sys:r_string_ex(sec, "fire_point")) or { 0, 0.15, 0.6 },
+		fps = parse_vec(ini_sys:r_string_ex(sec, "fire_point_silencer")),
+	}
+	info_cache[sec] = v
+	return v
+end
+
+-- точка дула: положение ствола + fire_point в его осях (вперёд, вверх, вправо)
+local UP   -- создаётся при первом выстреле, а не при загрузке файла
+local function muzzle(wpn, fp)
+	if not UP then UP = vector():set(0, 1, 0) end
+	local pos = wpn:position()
+	local k = wpn:direction()
+	local d = k:dotproduct(UP)
+	local j = vector():set(UP.x - k.x * d, UP.y - k.y * d, UP.z - k.z * d)
+	if j:magnitude() < 0.001 then j:set(0, 0, 1) end
+	j:normalize()
+	local i = vector():crossproduct(j, k)
+	pos.x = pos.x + i.x * fp[1] + j.x * fp[2] + k.x * fp[3]
+	pos.y = pos.y + i.y * fp[1] + j.y * fp[2] + k.y * fp[3]
+	pos.z = pos.z + i.z * fp[1] + j.z * fp[2] + k.z * fp[3]
+	return pos, k
+end
+
+-------------------------------------------------------------------------------
+-- Выстрел
+-------------------------------------------------------------------------------
+local debug_seen = {}
+
+local function flash(shooter, wpn, is_actor)
+	if C.preset <= 0 then return end
+	local sec = wpn:section()
+	local w = wpn_info(sec)
+	if not w then ST.no_info = ST.no_info + 1; return end
+
+	local apos = db.actor:position()
+	local spos = shooter:position()
+	local dist2 = apos:distance_to_sqr(spos)
+	local md = C.max_dist
+	if dist2 > md * md then ST.far = ST.far + 1; return end
+
+	local silenced = w.integ or (wpn:weapon_is_silencer() == true)
+	if silenced and (w.kind == "p" or w.kind == "s") then ST.sil_skip = ST.sil_skip + 1; return end
+
+	local k = C.preset / 100
+	local pi = preset_idx()
+
+	local pos, dir
+	if is_actor then
+		pos = device().cam_pos
+		dir = device().cam_dir
+		pos = pos:add(vector():set(dir):mul(0.8))
+		pos.y = pos.y - 0.1
+	else
+		pos, dir = muzzle(wpn, (silenced and w.fps) or w.fp)
+	end
+
+	-- частица: не для своего ствола, не с глушителем, не там, где у Олега уже есть вспышка
+	if C.particles and not is_actor and not silenced and not w.size:find("^flash") then
+		local name
+		if pi == 1 and C.old_parts and w.old ~= "" then
+			name = P_OLD[w.old]
+		else
+			local st = STEP[w.size]
+			local sz = st and st[pi]
+			name = sz and P_OLEH[sz]
+		end
+		if name then play_particle(name, pos, dir); ST.parts = ST.parts + 1 end
+	end
+
+	-- свет
+	if C.lights and #lights > 0 then
+		local range = w.lr > 0 and w.lr or 0
+		if range > 0 then
+			range = range * k
+			local life = max(0.06, w.lt * k)
+			local bright = 0.5 + 0.5 * k
+			if silenced then range = range * 0.25 end
+			if C.debug then
+				light_flash(pos, 1, 0.5, 1, dist2, DEBUG_COLOR)
+			else
+				light_flash(pos, range, life, bright, dist2)
+			end
+		elseif C.debug then
+			light_flash(pos, 1, 0.5, 1, dist2, DEBUG_COLOR)
+		end
+	end
+
+	if (C.debug or C.stats) and not debug_seen[sec] then
+		debug_seen[sec] = true
+		local line = string.format("[Ost Flash] %s: kind=%s size=%s silenced=%s dist=%.0f muzzle=%.2f,%.2f,%.2f", sec, w.kind, w.size, tostring(silenced),
+			math.sqrt(dist2), pos.x, pos.y, pos.z)
+		if C.debug then printf("%s", line) end
+		if C.stats then dbg_file(line) end
+	end
+end
+
+local broken = false
+local function safe_flash(shooter, wpn, is_actor)
+	if broken or not C.enable then return end
+	if not (shooter and wpn and db.actor) then return end
+	local ok, err = pcall(flash, shooter, wpn, is_actor)
+	if not ok then
+		broken = true
+		printf("! [Ost Flash] error, mod disabled until reload: %s", tostring(err))
+	end
+end
+
+local function on_npc_fired(npc, wpn)
+	ST.npc_shots = ST.npc_shots + 1
+	safe_flash(npc, wpn, false)
+end
+
+local function on_actor_fired(obj, wpn)
+	ST.actor_shots = ST.actor_shots + 1
+	if C.actor then safe_flash(obj, wpn, true) end
+end
+
+-------------------------------------------------------------------------------
+-- Обработчики NPC
+-------------------------------------------------------------------------------
+
+local function hook_npc(npc)
+	if not (npc and callback and callback.weapon_fired) then return end
+	local id = npc:id()
+	if hooked[id] then return end
+	npc:set_callback(callback.weapon_fired, on_npc_fired)
+	hooked[id] = true
+end
+
+local function unhook_npc(npc)
+	local id = npc:id()
+	if not hooked[id] then return end
+	npc:set_callback(callback.weapon_fired)
+	hooked[id] = nil
+end
+
+local function hook_all()
+	if not db.OnlineStalkers then return end
+	for _, id in pairs(db.OnlineStalkers) do
+		local o = level.object_by_id(id)
+		if o and o:alive() then hook_npc(o) end
+	end
+end
+
+local function unhook_all()
+	for id in pairs(hooked) do
+		local o = level.object_by_id(id)
+		if o then o:set_callback(callback.weapon_fired) end
+	end
+	hooked = {}
+end
+
+local function npc_on_net_spawn(npc)
+	if C.enable and not broken then hook_npc(npc) end
+end
+
+local function npc_on_net_destroy(npc)
+	hooked[npc:id()] = nil
+end
+
+local function npc_on_death(npc)
+	unhook_npc(npc)
+end
+
+-------------------------------------------------------------------------------
+-- управление
+-------------------------------------------------------------------------------
+local function apply_cfg()
+	load_cfg()
+	if C.enable and not broken then
+		lights_resize()
+		hook_all()
+	else
+		unhook_all()
+		lights_clear()
+		clear_particles()
+	end
+	debug_seen = {}
+end
+
+local function on_net_destroy()
+	unhook_all()
+	lights_clear()
+	clear_particles()
+end
+
+function on_mcm_load()
+	return { id = MCM_ID, sh = true, gr = {
+		{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_ostflash_title", size = {512,50}, spacing = 20 },
+		{ id = "enable", type = "check", val = 1, def = true },
+		{ id = "preset", type = "list", val = 2, def = 100,
+			content = { {100, "ostflash_p100"}, {75, "ostflash_p75"}, {50, "ostflash_p50"}, {25, "ostflash_p25"}, {0, "ostflash_p0"} } },
+		{ id = "div1", type = "line" },
+		{ id = "particles", type = "check", val = 1, def = true },
+		{ id = "old_parts", type = "check", val = 1, def = true },
+		{ id = "lights", type = "check", val = 1, def = true },
+		{ id = "max_lights", type = "track", val = 2, min = 1, max = 24, step = 1, def = 8 },
+		{ id = "shadows", type = "check", val = 1, def = false },
+		{ id = "max_dist", type = "track", val = 2, min = 50, max = 500, step = 25, def = 250 },
+		{ id = "div2", type = "line" },
+		{ id = "actor", type = "check", val = 1, def = false },
+		{ id = "debug", type = "check", val = 1, def = false },
+		{ id = "stats", type = "check", val = 1, def = true },
+	}}
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", apply_cfg)
+	RegisterScriptCallback("actor_on_update", lights_update)
+	RegisterScriptCallback("actor_on_weapon_fired", on_actor_fired)
+	RegisterScriptCallback("npc_on_net_spawn", npc_on_net_spawn)
+	RegisterScriptCallback("npc_on_net_destroy", npc_on_net_destroy)
+	RegisterScriptCallback("npc_on_death_callback", npc_on_death)
+	RegisterScriptCallback("actor_on_net_destroy", on_net_destroy)
+	RegisterScriptCallback("on_option_change", apply_cfg)
+	RegisterScriptCallback("mcm_option_change", apply_cfg)
+end
+
+-- для тестов
+function _test_api()
+	return {
+		C = C, apply_cfg = apply_cfg, on_net_destroy = on_net_destroy,
+		on_npc_fired = on_npc_fired, on_actor_fired = on_actor_fired,
+		npc_on_net_spawn = npc_on_net_spawn, npc_on_net_destroy = npc_on_net_destroy, npc_on_death = npc_on_death,
+		lights_update = lights_update, muzzle = muzzle, wpn_info = wpn_info,
+		state = function() return hooked, lights, active_n, ppool, broken end,
+	}
+end

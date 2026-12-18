@@ -1,0 +1,313 @@
+===== Ost AI Probe v1.1 SNAPSHOT #1 =====
+[ENV]
+level = l07_military
+game_time = 11:37
+weather = w_clear2
+rain = 0.00
+actor_pos = -293.0,-25.2,75.7
+actor_community = actor_stalker
+actor_crouch = false
+settings: radius=150 ray_radius=80
+
+[CVARS]
+ai_aim_fire_angle = 0.3927
+ai_aim_inertia_time = 500
+ai_aim_max_angle = 0.7854
+ai_aim_min_angle = 0.19635
+ai_aim_min_speed = 0.24
+ai_aim_predict_time = 0.4
+ai_aim_queue_inertia_time = 300
+ai_aim_use_smooth_aim = 1
+ai_close_move_distance = 1.5
+ai_cover_danger_radius = 3.
+ai_cover_danger_time = 120000
+ai_cover_default_max_dist = 20.
+ai_cover_detour_radius = 5.
+ai_cover_detour_time = 120000
+ai_cover_pistol_max_dist = 10.
+ai_cover_search_far_radius = 30.
+ai_cover_search_near_radius = 10.
+ai_cover_shotgun_max_dist = 5.
+ai_cover_sniper_min_dist = 20.
+ai_cover_unknown_radius = 5.
+ai_cover_unknown_time = 120000
+ai_crouch_look_out_delta = 5000
+ai_danger_attack_sound_mult = 1.
+ai_danger_attacked_mult = 1.
+ai_danger_corpse_mult = 1.
+ai_danger_enemy_sound_mult = 1.
+ai_danger_entity_attacked_mult = 1.
+ai_danger_entity_death_mult = 1.
+ai_danger_grenade_mult = 1.
+ai_danger_ricochet_mult = 1.
+ai_die_in_anomaly = 0
+ai_enemy_inertia_time_from_actor = 6000
+ai_enemy_inertia_time_to_actor = 0
+ai_enemy_inertia_time_to_somebody = 3000
+ai_fire_make_sense_interval = 10000
+ai_fire_max_height_diff = 2.
+ai_fire_min_dist = 2.5
+ai_fire_range_extension = 2.5
+ai_grenade_throw_delay_base = 1000
+ai_grenade_throw_delay_step = 500
+ai_hold_position_inertia_base = 1000
+ai_hold_position_inertia_random = 2000
+ai_move_to_cover_run = 0
+ai_reload_threshold = 0.5
+ai_search_inertia_time = 15000
+ai_use_old_vision = 0
+ai_use_smart_covers = <absent>
+ai_vision_speed_boost = 1.
+ai_wait_in_smart_cover_time = 30000
+g_dispersion_base = 2.
+g_dispersion_factor = 2.2
+time_factor = 1.000000
+
+[VISION] sections used by stalkers in this snapshot
+stalker_vision_danger: min_view_distance=0.25 max_view_distance=1.22 visibility_threshold=35.0 always_visible_distance=0.05 time_quant=1.0 decrease_value=0.01 velocity_factor=0.55 luminocity_factor=0.65 transparency_threshold=0.78 still_visible_time=200
+stalker_vision_free: min_view_distance=0.15 max_view_distance=1.01 visibility_threshold=80.0 always_visible_distance=0.05 time_quant=0.5 decrease_value=0.01 velocity_factor=0.35 luminocity_factor=0.75 transparency_threshold=0.85 still_visible_time=0
+
+[STALKERS] alive within 150 m: 6
+sim_default_duty_344862#44862[dolg/expert] dist=67.4 rel=0 see_actor=false enemy=-
+    weapon=wpn_ak103 kind=w_rifle grenades=1 health=1.00 rank_value=26438
+    squad=duty_sim_squad_veteran44856 smart=mil_smart_terrain_7_4 job=logic@mil_smart_terrain_7_4_patrol_1_walk
+    body=1 mental=1 move=1 fov=175 range=220 accuracy=0.123 vis_dist_to_actor=43.1 lum_of_actor=0.624
+    cone=true
+    ray_to_head:   prod 0.000 leaves 3 SOLID: materials\bush x3 (vis 0.20, first at 4.4 m); materials\grass x1 (vis 0.00, first at 10.7 m)
+    ray_to_center: prod 0.000 leaves 3 SOLID: materials\bush x3 (vis 0.20, first at 4.4 m); materials\grass x1 (vis 0.00, first at 10.4 m)
+sim_default_duty_244867#44867[dolg/experienced] dist=69.2 rel=0 see_actor=false enemy=-
+    weapon=wpn_9a91_ekp8_02 kind=w_rifle grenades=0 health=1.00 rank_value=9483
+    squad=duty_sim_squad_veteran44856 smart=mil_smart_terrain_7_4 job=logic@mil_smart_terrain_7_4_patrol_2_walk
+    body=1 mental=1 move=0 fov=175 range=220 accuracy=0.105 vis_dist_to_actor=80.3 lum_of_actor=0.624
+    cone=true
+    ray_to_head:   prod 0.000 leaves 0 SOLID: materials\wooden_board x1 (vis 0.00, first at 3.7 m)
+    ray_to_center: prod 0.000 leaves 0 SOLID: materials\wooden_board x1 (vis 0.00, first at 3.7 m)
+sim_default_stalker_354278#54278[stalker/expert] dist=71.4 rel=0 see_actor=false enemy=-
+    weapon=wpn_vityaz kind=w_smg grenades=0 health=1.00 rank_value=24883
+    squad=stalker_sim_squad_veteran54272 smart=mil_smart_terrain_7_4 job=logic@mil_smart_terrain_7_4_guard_1_walk
+    body=1 mental=1 move=1 fov=175 range=220 accuracy=0.135 vis_dist_to_actor=26.4 lum_of_actor=0.624
+    cone=false
+    ray_to_head:   prod 0.000 leaves 0 SOLID: materials\grass x1 (vis 0.00, first at 9.4 m)
+    ray_to_center: prod 0.000 leaves 0 SOLID: materials\grass x1 (vis 0.00, first at 8.9 m)
+sim_default_stalker_361974#61974[stalker/expert] dist=75.6 rel=0 see_actor=false enemy=-
+    weapon=wpn_winchester1873 kind=w_sniper grenades=0 health=1.00 rank_value=28866
+    squad=stalker_sim_squad_veteran54272 smart=mil_smart_terrain_7_4 job=logic@mil_smart_terrain_7_4_patrol_3_walk
+    body=0 mental=0 move=2 fov=175 range=220 accuracy=0.014 vis_dist_to_actor=128.3 lum_of_actor=0.665
+    cone=true
+    ray_to_head:   prod 0.000 leaves 0 SOLID: materials\grass x1 (vis 0.00, first at 5.0 m)
+    ray_to_center: prod 0.000 leaves 0 SOLID: materials\grass x1 (vis 0.00, first at 4.8 m)
+sim_default_duty_331243#31243[dolg/expert] dist=127.3 rel=0 see_actor=false enemy=-
+    weapon=wpn_9a91 kind=w_rifle grenades=0 health=1.00 rank_value=28747
+    squad=duty_sim_squad_veteran31242 smart=mil_smart_terrain_2_10 job=logic@mil_smart_terrain_2_10_guard_1_walk
+    body=1 mental=1 move=0 fov=175 range=220 accuracy=0.117 vis_dist_to_actor=96.1 lum_of_actor=0.624
+sim_default_duty_253333#53333[dolg/experienced] dist=137.5 rel=0 see_actor=false enemy=-
+    weapon=wpn_ak101 kind=w_rifle grenades=0 health=0.97 rank_value=9468
+    squad=duty_sim_squad_veteran31242 smart=mil_smart_terrain_2_10 job=logic@mil_smart_terrain_2_10_guard_5_walk
+    body=1 mental=1 move=2 fov=175 range=220 accuracy=0.014 vis_dist_to_actor=62.9 lum_of_actor=0.624
+
+[SMARTS] on actor level
+count = 17
+mil_smart_terrain_7_4 dist=77 pos=-224.6,-12.7,41.9 population=2 max=2 respawn_idle=86400 alarm=false
+    props: bandit=1 base=1 dolg=5 freedom=1 stalker=1 surge=1
+    squad: stalker_sim_squad_veteran54272[stalker x2 act=1 tgt=405 online=true]
+    squad: duty_sim_squad_veteran44856[dolg x2 act=1 tgt=405 online=true]
+    job patrol mil_smart_terrain_7_4_patrol_1_walk prior=25 point=-223.4,-12.7,44.8 dy=0.0 holder=sim_default_duty_344862#44862[dolg/expert]
+    job patrol mil_smart_terrain_7_4_patrol_2_walk prior=25 point=-223.6,-12.7,44.8 dy=-0.0 holder=sim_default_duty_244867#44867[dolg/experienced]
+    job patrol mil_smart_terrain_7_4_patrol_2_walk prior=25 point=-223.6,-12.7,44.8 dy=-0.0 holder=sim_default_duty_244867#44867[dolg/experienced]
+    job patrol mil_smart_terrain_7_4_patrol_1_walk prior=25 point=-223.4,-12.7,44.8 dy=0.0 holder=sim_default_duty_344862#44862[dolg/expert]
+    job guard mil_smart_terrain_7_4_guard_1_walk prior=25 point=-229.6,-12.7,39.4 dy=0.0 holder=sim_default_stalker_354278#54278[stalker/expert]
+    job patrol mil_smart_terrain_7_4_patrol_1_walk prior=25 point=-223.4,-12.7,44.8 dy=0.0 holder=sim_default_duty_344862#44862[dolg/expert]
+    job patrol mil_smart_terrain_7_4_patrol_3_walk prior=25 point=-223.4,-12.7,44.6 dy=0.0 holder=sim_default_stalker_361974#61974[stalker/expert]
+    job patrol mil_smart_terrain_7_4_patrol_2_walk prior=25 point=-223.6,-12.7,44.8 dy=-0.0 holder=sim_default_duty_244867#44867[dolg/experienced]
+    job patrol mil_smart_terrain_7_4_patrol_4_walk prior=25 point=-223.5,-12.7,45.1 dy=-0.0 holder=-
+    job patrol mil_smart_terrain_7_4_patrol_4_walk prior=25 point=-223.5,-12.7,45.1 dy=-0.0 holder=-
+    job patrol mil_smart_terrain_7_4_patrol_3_walk prior=25 point=-223.4,-12.7,44.6 dy=0.0 holder=sim_default_stalker_361974#61974[stalker/expert]
+    job patrol mil_smart_terrain_7_4_patrol_4_walk prior=25 point=-223.5,-12.7,45.1 dy=-0.0 holder=-
+    job patrol mil_smart_terrain_7_4_patrol_3_walk prior=25 point=-223.4,-12.7,44.6 dy=0.0 holder=sim_default_stalker_361974#61974[stalker/expert]
+    jobs busy/total: campfire 0/6, follower 0/1, guard 1/1, patrol 9/12, point 0/6, walker 0/4
+mil_smart_terrain_8_3 dist=103 pos=-249.4,-17.4,-17.2 population=2 max=2 respawn_idle=86400 alarm=false
+    props: freedom=1 lair=1 monster=1 monster_predatory_day=1 monster_vegetarian=1 territory=1 zoo_monster=1
+    squad: simulation_poltergeist44854[monster_predatory_day x1 act=1 tgt=408 online=true]
+    squad: simulation_psy_dog_squad9622[monster_predatory_day x1 act=1 tgt=408 online=true]
+    job guard mil_smart_terrain_8_3_guard_1_walk prior=25 point=-244.5,-17.1,-9.7 dy=0.3 holder=-
+    jobs busy/total: campfire 0/6, follower 0/1, guard 0/1, point 0/6, sleep 0/1
+mil_smart_terrain_4_2 dist=138 pos=-331.6,-22.3,208.1 population=1 max=1 respawn_idle=86400 alarm=false
+    props: lair=1 monster=1 monster_predatory_day=1 monster_predatory_night=1 monster_special=1 monster_vegetarian=1 monster_zombied_day=1 monster_zombied_night=1 surge=1 territory=1 zoo_monster=1
+    squad: simulation_mix_dogs16256[monster_predatory_day x1 act=0 tgt=398 online=true]
+    jobs busy/total: campfire 0/3, point 0/3, walker 0/4
+mil_smart_terrain_2_10 dist=148 pos=-212.1,-21.9,199.2 population=1 max=1 respawn_idle=86400 alarm=false
+    props: bandit=1 base=1 dolg=5 freedom=5 monolith=1 surge=1
+    squad: duty_sim_squad_veteran31242[dolg x2 act=1 tgt=393 online=true]
+    job guard mil_smart_terrain_2_10_guard_1_walk prior=25 point=-215.8,-21.9,186.9 dy=0.0 holder=sim_default_duty_331243#31243[dolg/expert]
+    job guard mil_smart_terrain_2_10_guard_5_walk prior=25 point=-231.4,-21.8,198.7 dy=0.1 holder=sim_default_duty_253333#53333[dolg/experienced]
+    job guard mil_smart_terrain_2_10_guard_4_walk prior=25 point=-206.3,-21.9,188.5 dy=-0.0 holder=-
+    job guard mil_smart_terrain_2_10_guard_3_walk prior=25 point=-224.8,-21.9,189.3 dy=-0.1 holder=-
+    job guard mil_smart_terrain_2_10_guard_2_walk prior=25 point=-220.5,-21.9,212.0 dy=0.0 holder=-
+    jobs busy/total: campfire 0/3, follower 0/5, guard 2/5, point 0/3, walker 0/2
+mil_smart_terrain_7_10 dist=214 pos=-80.7,-13.1,48.4 population=2 max=2 respawn_idle=86400 alarm=false
+    props: base=1 freedom=5 surge=1
+    squad: mil_smart_terrain_7_10_freedom_trader_stalker_squad20171[freedom x1 act=1 tgt=403 online=true]
+    squad: freedom_sim_squad_novice20159[freedom x2 act=1 tgt=403 online=true]
+    squad: freedom_sim_squad_advanced3996[freedom x2 act=1 tgt=403 online=true]
+    job guard mil_smart_terrain_7_10_guard_3_walk prior=25 point=-102.9,3.0,39.1 dy=16.1 ELEVATED holder=-
+    job guard mil_smart_terrain_7_10_guard_2_walk prior=25 point=-107.2,10.7,37.5 dy=23.8 ELEVATED holder=-
+    job patrol mil_smart_terrain_7_10_patrol_1_walk prior=25 point=-74.5,-13.1,47.3 dy=-0.0 holder=-
+    job guard mil_smart_terrain_7_10_guard_1_walk prior=25 point=-71.1,-13.1,45.9 dy=-0.0 holder=-
+    job patrol mil_smart_terrain_7_10_patrol_1_walk prior=25 point=-74.5,-13.1,47.3 dy=-0.0 holder=-
+    job patrol mil_smart_terrain_7_10_patrol_1_walk prior=25 point=-74.5,-13.1,47.3 dy=-0.0 holder=-
+    jobs busy/total: -1 5/16, campfire 0/6, follower 0/3, guard 0/3, patrol 0/3, point 0/6, surge 0/6, walker 0/2
+mil_smart_terrain_4_3 dist=216 pos=-247.1,-22.1,286.9 population=1 max=1 respawn_idle=86400 alarm=false
+    props: freedom=2 lair=1 monster=1 monster_predatory_day=1 monster_predatory_night=1 monster_special=1 monster_vegetarian=1 monster_zombied_day=1 monster_zombied_night=1 resource=1 stalker=1 surge=1 territory=1 zoo_monster=1
+    squad: simulation_chimera_south14566[monster_special x1 act=1 tgt=399 online=true]
+    job guard mil_smart_terrain_4_3_guard_1_walk prior=25 point=-246.8,-21.9,282.0 dy=0.1 holder=-
+    jobs busy/total: campfire 0/3, follower 0/1, guard 0/1, point 0/3
+mil_smart_terrain_4_5 dist=247 pos=-92.4,-20.9,219.8 population=0 max=1 respawn_idle=86400 alarm=false
+    props: bandit=1 base=1 dolg=2 freedom=5 monolith=1 stalker=1 surge=1
+    job patrol mil_smart_terrain_4_5_patrol_4_walk prior=25 point=-88.8,-20.7,205.1 dy=0.2 holder=-
+    job patrol mil_smart_terrain_4_5_patrol_2_walk prior=25 point=-87.1,-19.4,220.4 dy=1.4 holder=-
+    job patrol mil_smart_terrain_4_5_patrol_2_walk prior=25 point=-87.1,-19.4,220.4 dy=1.4 holder=-
+    job patrol mil_smart_terrain_4_5_patrol_2_walk prior=25 point=-87.1,-19.4,220.4 dy=1.4 holder=-
+    job patrol mil_smart_terrain_4_5_patrol_1_walk prior=25 point=-95.5,-20.6,243.6 dy=0.3 holder=-
+    job patrol mil_smart_terrain_4_5_patrol_3_walk prior=25 point=-95.8,-20.7,207.4 dy=0.2 holder=-
+    job patrol mil_smart_terrain_4_5_patrol_3_walk prior=25 point=-95.8,-20.7,207.4 dy=0.2 holder=-
+    job patrol mil_smart_terrain_4_5_patrol_3_walk prior=25 point=-95.8,-20.7,207.4 dy=0.2 holder=-
+    job patrol mil_smart_terrain_4_5_patrol_4_walk prior=25 point=-88.8,-20.7,205.1 dy=0.2 holder=-
+    job patrol mil_smart_terrain_4_5_patrol_4_walk prior=25 point=-88.8,-20.7,205.1 dy=0.2 holder=-
+    job patrol mil_smart_terrain_4_5_patrol_1_walk prior=25 point=-95.5,-20.6,243.6 dy=0.3 holder=-
+    job patrol mil_smart_terrain_4_5_patrol_1_walk prior=25 point=-95.5,-20.6,243.6 dy=0.3 holder=-
+    jobs busy/total: campfire 0/3, patrol 0/12, point 0/3, sleep 0/2, walker 0/1
+mil_smart_terrain_7_7 dist=277 pos=-35.4,-6.7,-23.4 population=7 max=8 respawn_idle=30000 alarm=false
+    props: base=1 freedom=5 surge=1
+    squad: freedom_sim_squad_advanced3986[freedom x2 act=1 tgt=406 online=true]
+    squad: mil_smart_terrain_7_7_freedom_mechanic_stalker_squad20227[freedom x1 act=1 tgt=406 online=true]
+    squad: freedom_sim_squad_advanced27475[freedom x2 act=1 tgt=406 online=true]
+    squad: freedom_sim_squad_advanced52480[freedom x2 act=1 tgt=406 online=true]
+    squad: freedom_sim_squad_advanced27440[freedom x2 act=1 tgt=406 online=true]
+    squad: freedom_sim_squad_veteran31051[freedom x5 act=0 tgt=406 online=true]
+    squad: freedom_sim_squad_advanced27487[freedom x2 act=1 tgt=406 online=true]
+    squad: mil_freedom_medic_squad20197[freedom x1 act=0 tgt=406 online=true]
+    squad: mil_freedom_guid_squad20190[freedom x1 act=1 tgt=406 online=true]
+    squad: freedom_sim_squad_advanced6094[freedom x2 act=1 tgt=406 online=true]
+    squad: mil_smart_terrain_7_7_freedom_leader_stalker_squad20202[freedom x3 act=1 tgt=406 online=true]
+    job patrol mil_smart_terrain_7_7_patrol_2_walk prior=25 point=-43.4,-6.8,-25.2 dy=-0.1 holder=sim_default_freedom_331072#31072[freedom/master]
+    job patrol mil_smart_terrain_7_7_patrol_2_walk prior=25 point=-43.4,-6.8,-25.2 dy=-0.1 holder=sim_default_freedom_331072#31072[freedom/master]
+    job guard mil_smart_terrain_7_7_guard_2_walk prior=25 point=-36.1,-6.9,-30.5 dy=-0.2 holder=sim_default_freedom_135917#35917[freedom/experienced]
+    job patrol mil_smart_terrain_7_7_patrol_3_walk prior=25 point=-35.3,-6.7,-20.0 dy=-0.0 holder=sim_default_freedom_153628#53628[freedom/experienced]
+    job guard mil_smart_terrain_7_7_guard_4_walk prior=25 point=-56.0,-10.9,33.8 dy=-4.2 holder=-
+    job guard mil_smart_terrain_7_7_guard_3_walk prior=25 point=-71.6,0.4,-32.5 dy=7.1 ELEVATED holder=-
+    job guard mil_smart_terrain_7_7_guard_5_walk prior=25 point=25.6,-7.4,16.4 dy=-0.7 holder=-
+    job patrol mil_smart_terrain_7_7_patrol_2_walk prior=25 point=-43.4,-6.8,-25.2 dy=-0.1 holder=sim_default_freedom_331072#31072[freedom/master]
+    job patrol mil_smart_terrain_7_7_patrol_3_walk prior=25 point=-35.3,-6.7,-20.0 dy=-0.0 holder=sim_default_freedom_153628#53628[freedom/experienced]
+    job guard mil_smart_terrain_7_7_guard_1_walk prior=25 point=-34.0,-6.7,-14.4 dy=-0.0 holder=-
+    job patrol mil_smart_terrain_7_7_patrol_4_walk prior=25 point=-21.0,-7.4,-24.1 dy=-0.7 holder=-
+    job patrol mil_smart_terrain_7_7_patrol_4_walk prior=25 point=-21.0,-7.4,-24.1 dy=-0.7 holder=-
+    job patrol mil_smart_terrain_7_7_patrol_3_walk prior=25 point=-35.3,-6.7,-20.0 dy=-0.0 holder=sim_default_freedom_153628#53628[freedom/experienced]
+    job patrol mil_smart_terrain_7_7_patrol_4_walk prior=25 point=-21.0,-7.4,-24.1 dy=-0.7 holder=-
+    job patrol mil_smart_terrain_7_7_patrol_1_walk prior=25 point=-34.0,-6.7,-17.9 dy=-0.0 holder=-
+    job patrol mil_smart_terrain_7_7_patrol_1_walk prior=25 point=-34.0,-6.7,-17.9 dy=-0.0 holder=-
+    job patrol mil_smart_terrain_7_7_patrol_1_walk prior=25 point=-34.0,-6.7,-17.9 dy=-0.0 holder=-
+    jobs busy/total: -1 20/38, campfire 0/24, follower 0/5, guard 1/5, patrol 6/12, point 0/24, surge 0/9, walker 0/2
+mil_smart_terrain_7_8 dist=287 pos=-7.0,-6.1,86.8 population=2 max=3 respawn_idle=86400 alarm=false
+    props: base=1 freedom=5 surge=1
+    squad: freedom_sim_squad_advanced31039[freedom x2 act=1 tgt=407 online=true]
+    squad: freedom_sim_squad_novice32768[freedom x2 act=1 tgt=407 online=true]
+    job guard mil_smart_terrain_7_8_guard_1_walk prior=25 point=-9.7,-6.1,82.1 dy=-0.0 holder=-
+    job patrol mil_smart_terrain_7_8_patrol_3_walk prior=25 point=-8.0,-6.1,88.9 dy=0.0 holder=-
+    job guard mil_smart_terrain_7_8_guard_2_walk prior=25 point=-3.8,-6.1,82.0 dy=-0.0 holder=-
+    job guard mil_smart_terrain_7_8_guard_5_walk prior=25 point=-17.8,1.3,74.5 dy=7.4 ELEVATED holder=-
+    job guard mil_smart_terrain_7_8_guard_4_walk prior=25 point=-17.9,8.9,72.1 dy=15.0 ELEVATED holder=-
+    job guard mil_smart_terrain_7_8_guard_3_walk prior=25 point=1.1,-5.4,86.2 dy=0.7 holder=-
+    job patrol mil_smart_terrain_7_8_patrol_3_walk prior=25 point=-8.0,-6.1,88.9 dy=0.0 holder=-
+    job patrol mil_smart_terrain_7_8_patrol_3_walk prior=25 point=-8.0,-6.1,88.9 dy=0.0 holder=-
+    job patrol mil_smart_terrain_7_8_patrol_2_walk prior=25 point=-6.9,-6.1,74.8 dy=-0.0 holder=-
+    job patrol mil_smart_terrain_7_8_patrol_2_walk prior=25 point=-6.9,-6.1,74.8 dy=-0.0 holder=-
+    job patrol mil_smart_terrain_7_8_patrol_1_walk prior=25 point=-6.8,-6.1,87.0 dy=0.0 holder=-
+    job patrol mil_smart_terrain_7_8_patrol_1_walk prior=25 point=-6.8,-6.1,87.0 dy=0.0 holder=-
+    job patrol mil_smart_terrain_7_8_patrol_2_walk prior=25 point=-6.9,-6.1,74.8 dy=-0.0 holder=-
+    job patrol mil_smart_terrain_7_8_patrol_1_walk prior=25 point=-6.8,-6.1,87.0 dy=0.0 holder=-
+    jobs busy/total: -1 4/17, campfire 0/9, follower 0/5, guard 0/5, patrol 0/9, point 0/9, surge 0/9, walker 0/1
+mil_smart_terrain_2_4 dist=321 pos=-176.6,-16.3,374.3 population=1 max=1 respawn_idle=86400 alarm=false
+    props: bandit=1 base=1 csky=1 dolg=2 ecolog=1 freedom=1 killer=2 renegade=1 stalker=1 surge=1
+    squad: ecolog_sim_squad_veteran60307[ecolog x2 act=1 tgt=395 online=true]
+    squad: renegade_sim_squad_veteran27707[renegade x2 act=1 tgt=395 online=true]
+    squad: ah_mil_chernov_squad20150[ecolog x1 act=1 tgt=395 online=true]
+    job guard mil_smart_terrain_2_4_guard_1_walk prior=25 point=-179.4,-16.3,367.0 dy=0.0 holder=sim_default_renegade_321188#21188[renegade/veteran]
+    job guard mil_smart_terrain_2_4_guard_2_walk prior=25 point=-181.3,-16.2,381.3 dy=0.2 holder=sim_default_renegade_427713#27713[renegade/expert]
+    jobs busy/total: -1 1/1, campfire 0/3, follower 0/2, guard 2/2, point 0/3, walker 2/2
+mil_smart_terrain_2_2 dist=323 pos=-359.4,-14.1,391.4 population=1 max=3 respawn_idle=86400 alarm=false
+    props: bandit=1 base=1 csky=1 dolg=1 freedom=1 killer=5 stalker=1
+    squad: merc_sim_squad_veteran27208[killer x2 act=1 tgt=394 online=true]
+    squad: merc_sim_squad_advanced26785[killer x2 act=1 tgt=394 online=true]
+    job guard mil_smart_terrain_2_2_guard_4_walk prior=25 point=-335.5,-13.6,388.7 dy=0.5 holder=-
+    job patrol mil_smart_terrain_2_2_patrol_2_walk prior=25 point=-330.3,-13.4,383.0 dy=0.7 holder=-
+    job patrol mil_smart_terrain_2_2_patrol_2_walk prior=25 point=-330.3,-13.4,383.0 dy=0.7 holder=-
+    job patrol mil_smart_terrain_2_2_patrol_1_walk prior=25 point=-331.5,-13.5,385.3 dy=0.6 holder=-
+    job patrol mil_smart_terrain_2_2_patrol_2_walk prior=25 point=-330.3,-13.4,383.0 dy=0.7 holder=-
+    job guard mil_smart_terrain_2_2_guard_2_walk prior=25 point=-374.7,-13.9,400.7 dy=0.2 holder=-
+    job guard mil_smart_terrain_2_2_guard_1_walk prior=25 point=-376.5,-14.1,394.7 dy=0.0 holder=-
+    job guard mil_smart_terrain_2_2_guard_3_walk prior=25 point=-336.3,-13.4,382.7 dy=0.7 holder=-
+    job patrol mil_smart_terrain_2_2_patrol_1_walk prior=25 point=-331.5,-13.5,385.3 dy=0.6 holder=-
+    job patrol mil_smart_terrain_2_2_patrol_1_walk prior=25 point=-331.5,-13.5,385.3 dy=0.6 holder=-
+    jobs busy/total: -1 4/16, campfire 0/9, follower 0/4, guard 0/4, patrol 0/6, point 0/9, sleep 0/2, walker 0/4
+mil_smart_terrain_7_12 dist=336 pos=37.5,-8.4,14.9 population=3 max=4 respawn_idle=86400 alarm=false
+    props: base=1 freedom=5 surge=1
+    squad: freedom_sim_squad_veteran20174[freedom x2 act=1 tgt=404 online=true]
+    squad: freedom_sim_squad_advanced27469[freedom x2 act=1 tgt=404 online=true]
+    squad: freedom_sim_squad_veteran30257[freedom x4 act=1 tgt=404 online=true]
+    job guard mil_smart_terrain_7_12_guard_1_walk prior=25 point=40.9,-8.6,25.1 dy=-0.2 holder=sim_default_freedom_330291#30291[freedom/expert]
+    job patrol mil_smart_terrain_7_12_patrol_2_walk prior=25 point=37.5,-8.2,23.4 dy=0.2 holder=-
+    job patrol mil_smart_terrain_7_12_patrol_2_walk prior=25 point=37.5,-8.2,23.4 dy=0.2 holder=-
+    job patrol mil_smart_terrain_7_12_patrol_1_walk prior=25 point=34.0,-8.6,7.4 dy=-0.2 holder=-
+    job patrol mil_smart_terrain_7_12_patrol_2_walk prior=25 point=37.5,-8.2,23.4 dy=0.2 holder=-
+    job guard mil_smart_terrain_7_12_guard_3_walk prior=25 point=89.2,-13.2,50.7 dy=-4.8 holder=-
+    job guard mil_smart_terrain_7_12_guard_2_walk prior=25 point=81.2,-12.6,60.6 dy=-4.2 holder=-
+    job patrol mil_smart_terrain_7_12_patrol_1_walk prior=25 point=34.0,-8.6,7.4 dy=-0.2 holder=-
+    job patrol mil_smart_terrain_7_12_patrol_1_walk prior=25 point=34.0,-8.6,7.4 dy=-0.2 holder=-
+    jobs busy/total: -1 7/14, campfire 0/12, follower 0/3, guard 1/3, patrol 0/6, point 0/12, surge 0/6, walker 0/2
+mil_smart_terrain_2_1 dist=350 pos=-241.5,-3.1,421.4 population=1 max=1 respawn_idle=86400 alarm=false
+    props: lair=1 monster=1 monster_predatory_day=1 monster_predatory_night=1 monster_special=1 monster_vegetarian=1 monster_zombied_day=1 monster_zombied_night=1 territory=1 zoo_monster=1
+    squad: simulation_bloodsucker15259[monster_predatory_night x1 act=1 tgt=392 online=false]
+    jobs busy/total: campfire 0/3, point 0/3
+mil_smart_terrain_4_7 dist=355 pos=25.7,-15.3,231.8 population=2 max=2 respawn_idle=43200 alarm=false
+    props: lair=1 monster=1 monster_predatory_day=1 monster_predatory_night=1 monster_special=1 monster_vegetarian=1 monster_zombied_day=1 monster_zombied_night=1 territory=1 zoo_monster=1
+    squad: simulation_dog15627[monster_predatory_day x2 act=1 tgt=401 online=true]
+    squad: simulation_flesh42805[monster_vegetarian x1 act=1 tgt=401 online=true]
+    jobs busy/total: campfire 0/6, point 0/6, walker 0/1
+mil_smart_terrain_2_6 dist=383 pos=-35.3,-19.2,359.4 population=1 max=1 respawn_idle=86400 alarm=false
+    props: lair=1 monolith=1 monster=1 monster_predatory_day=1 monster_predatory_night=1 monster_special=1 monster_vegetarian=1 monster_zombied_day=1 monster_zombied_night=1 territory=1 zoo_monster=1
+    squad: simulation_zombie_3_610852[monster_zombied_day x2 act=1 tgt=396 online=true]
+    job guard mil_smart_terrain_2_6_guard_1_walk prior=25 point=-27.9,-19.2,360.8 dy=0.0 holder=sim_default_zombied_210857#10857[zombied/professional]
+    jobs busy/total: campfire 0/3, follower 1/1, guard 1/1, point 0/3
+mil_smart_terrain_3_8 dist=446 pos=52.5,-18.6,358.4 population=1 max=4 respawn_idle=86400 alarm=false
+    props: base=1 dolg=1 freedom=5 monolith=2
+    squad: monolith_sim_squad_novice14802[monolith x2 act=1 tgt=397 online=true]
+    job guard mil_smart_terrain_3_8_guard_5_walk prior=25 point=85.3,-8.3,360.0 dy=10.3 ELEVATED holder=sim_default_monolith_015162#15162[monolith/trainee]
+    job patrol mil_smart_terrain_3_8_patrol_2_walk prior=25 point=49.4,-19.2,346.8 dy=-0.6 holder=sim_default_monolith_022871#22871[monolith/trainee]
+    job patrol mil_smart_terrain_3_8_patrol_2_walk prior=25 point=49.4,-19.2,346.8 dy=-0.6 holder=sim_default_monolith_022871#22871[monolith/trainee]
+    job patrol mil_smart_terrain_3_8_patrol_3_walk prior=25 point=67.0,-13.9,343.6 dy=4.7 ELEVATED holder=-
+    job patrol mil_smart_terrain_3_8_patrol_2_walk prior=25 point=49.4,-19.2,346.8 dy=-0.6 holder=sim_default_monolith_022871#22871[monolith/trainee]
+    job patrol mil_smart_terrain_3_8_patrol_1_walk prior=25 point=26.1,-11.9,363.8 dy=6.7 ELEVATED holder=-
+    job patrol mil_smart_terrain_3_8_patrol_1_walk prior=25 point=26.1,-11.9,363.8 dy=6.7 ELEVATED holder=-
+    job patrol mil_smart_terrain_3_8_patrol_1_walk prior=25 point=26.1,-11.9,363.8 dy=6.7 ELEVATED holder=-
+    job patrol mil_smart_terrain_3_8_patrol_3_walk prior=25 point=67.0,-13.9,343.6 dy=4.7 ELEVATED holder=-
+    job patrol mil_smart_terrain_3_8_patrol_3_walk prior=25 point=67.0,-13.9,343.6 dy=4.7 ELEVATED holder=-
+    job guard mil_smart_terrain_3_8_guard_3_walk prior=25 point=44.3,-18.6,357.5 dy=0.1 holder=-
+    job guard mil_smart_terrain_3_8_guard_4_walk prior=25 point=73.5,-11.7,357.9 dy=7.0 ELEVATED holder=-
+    job guard mil_smart_terrain_3_8_guard_2_walk prior=25 point=48.2,-17.0,354.9 dy=1.6 holder=-
+    job guard mil_smart_terrain_3_8_guard_1_walk prior=25 point=56.4,-18.2,357.0 dy=0.4 holder=-
+    jobs busy/total: campfire 0/12, follower 0/5, guard 1/5, patrol 3/9, point 0/12, walker 0/3
+mil_smart_terrain_4_8 dist=454 pos=97.4,-0.6,305.5 population=0 max=1 respawn_idle=345600 alarm=false
+    props: bandit=1 base=1 dolg=2 freedom=5 monolith=1 stalker=1 surge=1
+    squad: stalker_gatekeeper_squad37378[stalker x1 act=1 tgt=402 online=true]
+    job patrol mil_smart_terrain_4_8_patrol_2_walk prior=25 point=85.9,-2.1,305.4 dy=-1.5 holder=-
+    job patrol mil_smart_terrain_4_8_patrol_1_walk prior=25 point=93.5,-2.7,318.5 dy=-2.1 holder=-
+    job patrol mil_smart_terrain_4_8_patrol_1_walk prior=25 point=93.5,-2.7,318.5 dy=-2.1 holder=-
+    job patrol mil_smart_terrain_4_8_patrol_2_walk prior=25 point=85.9,-2.1,305.4 dy=-1.5 holder=-
+    job patrol mil_smart_terrain_4_8_patrol_3_walk prior=25 point=91.4,-2.4,294.4 dy=-1.8 holder=-
+    job patrol mil_smart_terrain_4_8_patrol_2_walk prior=25 point=85.9,-2.1,305.4 dy=-1.5 holder=-
+    job patrol mil_smart_terrain_4_8_patrol_3_walk prior=25 point=91.4,-2.4,294.4 dy=-1.8 holder=-
+    job patrol mil_smart_terrain_4_8_patrol_3_walk prior=25 point=91.4,-2.4,294.4 dy=-1.8 holder=-
+    job patrol mil_smart_terrain_4_8_patrol_1_walk prior=25 point=93.5,-2.7,318.5 dy=-2.1 holder=-
+    jobs busy/total: -1 1/1, campfire 0/3, patrol 0/9, point 0/3, walker 0/2
+
+

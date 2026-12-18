@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="st_nsfhud_m">
+		<text>m</text>
+	</string>
+	<string id="st_nsfhud_bullet">
+		<text>P</text>
+	</string>
+	<string id="st_nsfhud_head">
+		<text>H</text>
+	</string>
+	<string id="st_nsfhud_body">
+		<text>B</text>
+	</string>
+	<string id="ui_mcm_menu_nsfhud">
+		<text>Ost — Target HUD</text>
+	</string>
+	<string id="ui_mcm_nsfhud_title">
+		<text>Ost — Target HUD</text>
+	</string>
+	<string id="ui_mcm_nsfhud_dist_enable">
+		<text>Distance</text>
+	</string>
+	<string id="ui_mcm_nsfhud_mutant_dist">
+		<text>Distance to mutants</text>
+	</string>
+	<string id="ui_mcm_nsfhud_dist_pos">
+		<text>Distance: position</text>
+	</string>
+	<string id="ui_mcm_nsfhud_dist_dx">
+		<text>Distance: X offset</text>
+	</string>
+	<string id="ui_mcm_nsfhud_dist_dy">
+		<text>Distance: Y offset</text>
+	</string>
+	<string id="ui_mcm_nsfhud_pen_enable">
+		<text>Bullet penetration</text>
+	</string>
+	<string id="ui_mcm_nsfhud_armor_enable">
+		<text>Armor (head / body)</text>
+	</string>
+	<string id="ui_mcm_nsfhud_info_pos">
+		<text>Penetration/armor: position</text>
+	</string>
+	<string id="ui_mcm_nsfhud_info_dx">
+		<text>Penetration/armor: X offset</text>
+	</string>
+	<string id="ui_mcm_nsfhud_info_dy">
+		<text>Penetration/armor: Y offset</text>
+	</string>
+	<string id="ui_mcm_lst_nsfhud_pos_center">
+		<text>Near crosshair (below right)</text>
+	</string>
+	<string id="ui_mcm_lst_nsfhud_pos_left">
+		<text>Bottom left, above health</text>
+	</string>
+	<string id="ui_mcm_nsfhud_pen_enable_desc">
+		<text>Green armor = penetrates, red = not.</text>
+	</string>
+	<string id="ui_mcm_nsfhud_armor_enable_desc">
+		<text>Current head/body armor; decreases with every hit.</text>
+	</string>
+	<string id="ui_mcm_nsfhud_color">
+		<text>Color (green = penetrates, red = not)</text>
+	</string>
+	<string id="ui_mcm_nsfhud_color_desc">
+		<text>If you see raw codes with numbers in brackets, untick: + and - marks are used instead.</text>
+	</string>
+</string_table>

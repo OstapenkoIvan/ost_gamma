@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_ostprof">
+		<text>Ost — Профайлер</text>
+	</string>
+	<string id="ui_mcm_ostprof_title">
+		<text>Ost — Профайлер скриптов</text>
+	</string>
+	<string id="ui_mcm_ostprof_enable">
+		<text>Включить замер</text>
+	</string>
+	<string id="ui_mcm_ostprof_enable_desc">
+		<text>Замеряет время каждого обработчика скриптовых колбэков и очередей таймер-событий. Пока включено, сам замер немного нагружает игру — для обычной игры держите выключенным. Выключение полностью возвращает оригинальный код.</text>
+	</string>
+	<string id="ui_mcm_ostprof_report_min">
+		<text>Авто-отчёт, мин</text>
+	</string>
+	<string id="ui_mcm_ostprof_report_min_desc">
+		<text>Каждые N минут реального времени пишет отчёт в файл ost_profiler_report.txt в папке appdata (рядом с логами) и дописывает его в ost_profiler_history.txt. 0 — только по кнопке.</text>
+	</string>
+	<string id="ui_mcm_ostprof_top">
+		<text>Строк в отчёте</text>
+	</string>
+	<string id="ui_mcm_ostprof_top_desc">
+		<text>Сколько самых тяжёлых обработчиков попадёт в файл отчёта.</text>
+	</string>
+	<string id="ui_mcm_ostprof_log_top">
+		<text>Строк в логе</text>
+	</string>
+	<string id="ui_mcm_ostprof_log_top_desc">
+		<text>Сколько строк краткой сводки дублировать в лог игры. 0 — только заголовок.</text>
+	</string>
+	<string id="ui_mcm_ostprof_notify">
+		<text>Уведомления</text>
+	</string>
+	<string id="ui_mcm_ostprof_notify_desc">
+		<text>Короткое сообщение на экране при включении, выключении и записи отчёта.</text>
+	</string>
+	<string id="ui_mcm_ostprof_key">
+		<text>Кнопка «записать отчёт»</text>
+	</string>
+	<string id="ui_mcm_ostprof_key_desc">
+		<text>Записывает отчёт сразу. По умолчанию не назначена.</text>
+	</string>
+	<string id="ui_mcm_ostprof_btn_write">
+		<text>Записать отчёт сейчас</text>
+	</string>
+	<string id="ui_mcm_ostprof_btn_write_desc">
+		<text>Пишет отчёт за время с начала замера или последнего сброса. Работает, только когда замер включён.</text>
+	</string>
+	<string id="ui_mcm_ostprof_btn_reset">
+		<text>Сбросить статистику</text>
+	</string>
+	<string id="ui_mcm_ostprof_btn_reset_desc">
+		<text>Начинает замер заново. Удобно сбросить после загрузки уровня, чтобы загрузочные всплески не попадали в отчёт.</text>
+	</string>
+	<string id="st_ostprof_on">
+		<text>Профайлер: замер включён</text>
+	</string>
+	<string id="st_ostprof_off">
+		<text>Профайлер: замер выключен</text>
+	</string>
+	<string id="st_ostprof_written">
+		<text>Профайлер: отчёт записан (appdata/ost_profiler_report.txt)</text>
+	</string>
+	<string id="st_ostprof_write_fail">
+		<text>Профайлер: не удалось записать файл, сводка в логе</text>
+	</string>
+	<string id="st_ostprof_reset">
+		<text>Профайлер: статистика сброшена</text>
+	</string>
+</string_table>

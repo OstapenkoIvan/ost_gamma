@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_ostprobe">
+		<text>Ost — AI Probe</text>
+	</string>
+	<string id="ui_mcm_ostprobe_title">
+		<text>Ost — AI probe</text>
+	</string>
+	<string id="ui_mcm_ostprobe_enable">
+		<text>Enable the probe</text>
+	</string>
+	<string id="ui_mcm_ostprobe_enable_desc">
+		<text>The probe changes nothing in the game, it only reads data and writes it to files in the appdata folder. While disabled, its buttons and keys do nothing.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_notify">
+		<text>Notifications</text>
+	</string>
+	<string id="ui_mcm_ostprobe_notify_desc">
+		<text>Short on-screen message on a snapshot and when recording starts or stops.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_key_snap">
+		<text>"Snapshot" key</text>
+	</string>
+	<string id="ui_mcm_ostprobe_key_snap_desc">
+		<text>Writes a snapshot to ost_ai_probe_snapshot.txt: AI settings, nearby stalkers, rays from them to the player, level smart terrains and their jobs. Unbound by default.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_btn_snapshot">
+		<text>Take a snapshot now</text>
+	</string>
+	<string id="ui_mcm_ostprobe_btn_snapshot_desc">
+		<text>Same as the "snapshot" key. Works when the probe is enabled and a game is loaded.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_radius">
+		<text>Snapshot radius, m</text>
+	</string>
+	<string id="ui_mcm_ostprobe_radius_desc">
+		<text>Stalkers closer than this go into the snapshot.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_key_rec">
+		<text>"Record" key</text>
+	</string>
+	<string id="ui_mcm_ostprobe_key_rec_desc">
+		<text>First press starts recording events to ost_ai_probe_events.txt, second press stops it and appends a summary. Unbound by default.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_btn_record">
+		<text>Start or stop recording</text>
+	</string>
+	<string id="ui_mcm_ostprobe_btn_record_desc">
+		<text>Same as the "record" key. Recording loads the game more than usual.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_combat">
+		<text>Record combat</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_combat_desc">
+		<text>Combat action changes, covers, grenades, enemy selection, reaction to a fallen squad member, hearing.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_shots">
+		<text>Record shooting</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_shots_desc">
+		<text>Dispersion of every shot, bursts, reloads, hits on the player and on NPCs.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_sim">
+		<text>Record simulation</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_sim_desc">
+		<text>Squads entering and leaving smart terrains, losses, new squads, level changes.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_rays">
+		<text>Record rays</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_rays_desc">
+		<text>On every sample checks what stands between the NPC eyes and the player: foliage, walls. Needed for the bush check.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_ray_radius">
+		<text>Ray and sampling radius, m</text>
+	</string>
+	<string id="ui_mcm_ostprobe_ray_radius_desc">
+		<text>Stalkers closer than this are sampled while recording and get rays in the snapshot.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_sample_sec">
+		<text>Sampling period, s</text>
+	</string>
+	<string id="ui_mcm_ostprobe_sample_sec_desc">
+		<text>How often nearby stalkers are sampled while recording.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_max_min">
+		<text>Recording auto stop, min</text>
+	</string>
+	<string id="ui_mcm_ostprobe_rec_max_min_desc">
+		<text>Recording stops by itself after this many minutes of real time.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_auto_rec">
+		<text>Auto recording</text>
+	</string>
+	<string id="ui_mcm_ostprobe_auto_rec_desc">
+		<text>Event recording runs by itself from save load, in chunks (chunk length = recording limit, minutes). No key needed. Turn off to record only by key.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_census_on">
+		<text>Zone census</text>
+	</string>
+	<string id="ui_mcm_ostprobe_census_on_desc">
+		<text>Every few game hours writes to ost_ai_probe_census.csv, per level and faction including mutants: squads, fighters, ranks, held smart terrains, deaths and new fighters for the period. Cheap enough to keep on for long.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_census_hours">
+		<text>Census period, game hours</text>
+	</string>
+	<string id="ui_mcm_ostprobe_census_hours_desc">
+		<text>How often the census writes a row.</text>
+	</string>
+	<string id="st_ostprobe_snap">
+		<text>Probe: snapshot written</text>
+	</string>
+	<string id="st_ostprobe_rec_on">
+		<text>Probe: recording</text>
+	</string>
+	<string id="st_ostprobe_rec_off">
+		<text>Probe: recording stopped</text>
+	</string>
+	<string id="st_ostprobe_write_fail">
+		<text>Probe: could not open the file</text>
+	</string>
+</string_table>

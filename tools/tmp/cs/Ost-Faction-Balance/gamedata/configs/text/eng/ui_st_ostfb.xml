@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_ostfb">
+		<text>Ost — Faction Balance</text>
+	</string>
+	<string id="ui_mcm_ostfb_title">
+		<text>Ost — Damage and penetration by faction</text>
+	</string>
+	<string id="ui_mcm_ostfb_enable">
+		<text>Enable</text>
+	</string>
+	<string id="ui_mcm_ostfb_enable_desc">
+		<text>Off: the mod has no effect; damage, penetration and explosions are exactly as in GAMMA and the sliders are ignored. On: the sliders below apply. Can be toggled in game.</text>
+	</string>
+	<string id="st_ostfb_not_active">
+		<text>Ost — Faction Balance is not active: grok_bo.script is overridden by another mod. Place the Ost mod below G.A.M.M.A. Close Quarter Combat in the mod list.</text>
+	</string>
+	<string id="ui_mcm_ostfb_stalker_pen">
+		<text>Loners: penetration</text>
+	</string>
+	<string id="ui_mcm_ostfb_stalker_pen_desc">
+		<text>Bullet penetration multiplier against this faction. 1 = unchanged. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_stalker_dmg">
+		<text>Loners: damage taken</text>
+	</string>
+	<string id="ui_mcm_ostfb_stalker_dmg_desc">
+		<text>Bullet damage multiplier. 0.5 equals double health. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_stalker_expl">
+		<text>Loners: explosive damage</text>
+	</string>
+	<string id="ui_mcm_ostfb_stalker_expl_desc">
+		<text>Grenade and explosion damage multiplier. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_bandit_pen">
+		<text>Bandits: penetration</text>
+	</string>
+	<string id="ui_mcm_ostfb_bandit_pen_desc">
+		<text>Bullet penetration multiplier against this faction. 1 = unchanged. GAMMA: 1.1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_bandit_dmg">
+		<text>Bandits: damage taken</text>
+	</string>
+	<string id="ui_mcm_ostfb_bandit_dmg_desc">
+		<text>Bullet damage multiplier. 0.5 equals double health. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_bandit_expl">
+		<text>Bandits: explosive damage</text>
+	</string>
+	<string id="ui_mcm_ostfb_bandit_expl_desc">
+		<text>Grenade and explosion damage multiplier. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_dolg_pen">
+		<text>Duty: penetration</text>
+	</string>
+	<string id="ui_mcm_ostfb_dolg_pen_desc">
+		<text>Bullet penetration multiplier against this faction. 1 = unchanged. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_dolg_dmg">
+		<text>Duty: damage taken</text>
+	</string>
+	<string id="ui_mcm_ostfb_dolg_dmg_desc">
+		<text>Bullet damage multiplier. 0.5 equals double health. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_dolg_expl">
+		<text>Duty: explosive damage</text>
+	</string>
+	<string id="ui_mcm_ostfb_dolg_expl_desc">
+		<text>Grenade and explosion damage multiplier. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_freedom_pen">
+		<text>Freedom: penetration</text>
+	</string>
+	<string id="ui_mcm_ostfb_freedom_pen_desc">
+		<text>Bullet penetration multiplier against this faction. 1 = unchanged. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_freedom_dmg">
+		<text>Freedom: damage taken</text>
+	</string>
+	<string id="ui_mcm_ostfb_freedom_dmg_desc">
+		<text>Bullet damage multiplier. 0.5 equals double health. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_freedom_expl">
+		<text>Freedom: explosive damage</text>
+	</string>
+	<string id="ui_mcm_ostfb_freedom_expl_desc">
+		<text>Grenade and explosion damage multiplier. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_csky_pen">
+		<text>Clear Sky: penetration</text>
+	</string>
+	<string id="ui_mcm_ostfb_csky_pen_desc">
+		<text>Bullet penetration multiplier against this faction. 1 = unchanged. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_csky_dmg">
+		<text>Clear Sky: damage taken</text>
+	</string>
+	<string id="ui_mcm_ostfb_csky_dmg_desc">
+		<text>Bullet damage multiplier. 0.5 equals double health. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_csky_expl">
+		<text>Clear Sky: explosive damage</text>
+	</string>
+	<string id="ui_mcm_ostfb_csky_expl_desc">
+		<text>Grenade and explosion damage multiplier. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_ecolog_pen">
+		<text>Ecologists: penetration</text>
+	</string>
+	<string id="ui_mcm_ostfb_ecolog_pen_desc">
+		<text>Bullet penetration multiplier against this faction. 1 = unchanged. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_ecolog_dmg">
+		<text>Ecologists: damage taken</text>
+	</string>
+	<string id="ui_mcm_ostfb_ecolog_dmg_desc">
+		<text>Bullet damage multiplier. 0.5 equals double health. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_ecolog_expl">
+		<text>Ecologists: explosive damage</text>
+	</string>
+	<string id="ui_mcm_ostfb_ecolog_expl_desc">
+		<text>Grenade and explosion damage multiplier. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_killer_pen">
+		<text>Mercenaries: penetration</text>
+	</string>
+	<string id="ui_mcm_ostfb_killer_pen_desc">
+		<text>Bullet penetration multiplier against this faction. 1 = unchanged. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_killer_dmg">
+		<text>Mercenaries: damage taken</text>
+	</string>
+	<string id="ui_mcm_ostfb_killer_dmg_desc">
+		<text>Bullet damage multiplier. 0.5 equals double health. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_killer_expl">
+		<text>Mercenaries: explosive damage</text>
+	</string>
+	<string id="ui_mcm_ostfb_killer_expl_desc">
+		<text>Grenade and explosion damage multiplier. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_army_pen">
+		<text>Military: penetration</text>
+	</string>
+	<string id="ui_mcm_ostfb_army_pen_desc">
+		<text>Bullet penetration multiplier against this faction. 1 = unchanged. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_army_dmg">
+		<text>Military: damage taken</text>
+	</string>
+	<string id="ui_mcm_ostfb_army_dmg_desc">
+		<text>Bullet damage multiplier. 0.5 equals double health. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_army_expl">
+		<text>Military: explosive damage</text>
+	</string>
+	<string id="ui_mcm_ostfb_army_expl_desc">
+		<text>Grenade and explosion damage multiplier. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_renegade_pen">
+		<text>Renegades: penetration</text>
+	</string>
+	<string id="ui_mcm_ostfb_renegade_pen_desc">
+		<text>Bullet penetration multiplier against this faction. 1 = unchanged. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_renegade_dmg">
+		<text>Renegades: damage taken</text>
+	</string>
+	<string id="ui_mcm_ostfb_renegade_dmg_desc">
+		<text>Bullet damage multiplier. 0.5 equals double health. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_renegade_expl">
+		<text>Renegades: explosive damage</text>
+	</string>
+	<string id="ui_mcm_ostfb_renegade_expl_desc">
+		<text>Grenade and explosion damage multiplier. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_monolith_pen">
+		<text>Monolith: penetration</text>
+	</string>
+	<string id="ui_mcm_ostfb_monolith_pen_desc">
+		<text>Bullet penetration multiplier against this faction. 1 = unchanged. GAMMA: 0.9.</text>
+	</string>
+	<string id="ui_mcm_ostfb_monolith_dmg">
+		<text>Monolith: damage taken</text>
+	</string>
+	<string id="ui_mcm_ostfb_monolith_dmg_desc">
+		<text>Bullet damage multiplier. 0.5 equals double health. GAMMA: 0.8.</text>
+	</string>
+	<string id="ui_mcm_ostfb_monolith_expl">
+		<text>Monolith: explosive damage</text>
+	</string>
+	<string id="ui_mcm_ostfb_monolith_expl_desc">
+		<text>Grenade and explosion damage multiplier. GAMMA: 0.8.</text>
+	</string>
+	<string id="ui_mcm_ostfb_isg_pen">
+		<text>UNISG: penetration</text>
+	</string>
+	<string id="ui_mcm_ostfb_isg_pen_desc">
+		<text>Bullet penetration multiplier against this faction. 1 = unchanged. GAMMA: 0.65.</text>
+	</string>
+	<string id="ui_mcm_ostfb_isg_dmg">
+		<text>UNISG: damage taken</text>
+	</string>
+	<string id="ui_mcm_ostfb_isg_dmg_desc">
+		<text>Bullet damage multiplier. 0.5 equals double health. GAMMA: 0.7.</text>
+	</string>
+	<string id="ui_mcm_ostfb_isg_expl">
+		<text>UNISG: explosive damage</text>
+	</string>
+	<string id="ui_mcm_ostfb_isg_expl_desc">
+		<text>Grenade and explosion damage multiplier. GAMMA: 0.45.</text>
+	</string>
+	<string id="ui_mcm_ostfb_greh_pen">
+		<text>Sin: penetration</text>
+	</string>
+	<string id="ui_mcm_ostfb_greh_pen_desc">
+		<text>Bullet penetration multiplier against this faction. 1 = unchanged. GAMMA: 0.9.</text>
+	</string>
+	<string id="ui_mcm_ostfb_greh_dmg">
+		<text>Sin: damage taken</text>
+	</string>
+	<string id="ui_mcm_ostfb_greh_dmg_desc">
+		<text>Bullet damage multiplier. 0.5 equals double health. GAMMA: 0.3.</text>
+	</string>
+	<string id="ui_mcm_ostfb_greh_expl">
+		<text>Sin: explosive damage</text>
+	</string>
+	<string id="ui_mcm_ostfb_greh_expl_desc">
+		<text>Grenade and explosion damage multiplier. GAMMA: 0.3.</text>
+	</string>
+	<string id="ui_mcm_ostfb_zombied_pen">
+		<text>Zombified: penetration</text>
+	</string>
+	<string id="ui_mcm_ostfb_zombied_pen_desc">
+		<text>Bullet penetration multiplier against this faction. 1 = unchanged. GAMMA: 1.</text>
+	</string>
+	<string id="ui_mcm_ostfb_zombied_dmg">
+		<text>Zombified: damage taken</text>
+	</string>
+	<string id="ui_mcm_ostfb_zombied_dmg_desc">
+		<text>Bullet damage multiplier. 0.5 equals double health. GAMMA: 0.6.</text>
+	</string>
+	<string id="ui_mcm_ostfb_zombied_expl">
+		<text>Zombified: explosive damage</text>
+	</string>
+	<string id="ui_mcm_ostfb_zombied_expl_desc">
+		<text>Grenade and explosion damage multiplier. GAMMA: 0.6.</text>
+	</string>
+	<string id="ui_mcm_ostfb_gamma_values">
+		<text>Load GAMMA values</text>
+	</string>
+	<string id="ui_mcm_ostfb_gamma_values_desc">
+		<text>Immediately writes the original GAMMA values to every slider, including the bandit penetration bonus and the Monolith, UNISG and Sin penalties. The MCM "Default" button at the bottom restores the mod defaults: penetration 1 for everyone.</text>
+	</string>
+</string_table>

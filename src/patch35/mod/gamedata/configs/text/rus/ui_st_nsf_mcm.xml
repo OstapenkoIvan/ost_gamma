@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_nsf">
+		<text>Ost — Night Stealth Fix</text>
+	</string>
+	<string id="ui_mcm_nsf_title">
+		<text>Ost — Night Stealth Fix</text>
+	</string>
+	<string id="ui_mcm_nsf_hdr_night">
+		<text>Ночь: предел дальности обнаружения (без фонаря и не у костра)</text>
+	</string>
+	<string id="ui_mcm_nsf_night_enable">
+		<text>Ночной предел включён</text>
+	</string>
+	<string id="ui_mcm_nsf_night_from">
+		<text>Ночь с (час)</text>
+	</string>
+	<string id="ui_mcm_nsf_night_to">
+		<text>Ночь до (час)</text>
+	</string>
+	<string id="ui_mcm_nsf_night_range">
+		<text>Спокойный NPC, м</text>
+	</string>
+	<string id="ui_mcm_nsf_night_range_danger">
+		<text>NPC в тревоге, м</text>
+	</string>
+	<string id="ui_mcm_nsf_night_range_alert">
+		<text>NPC, знающий о стрелке, м</text>
+	</string>
+	<string id="ui_mcm_nsf_hdr_alert">
+		<text>Попадание: раненый сразу знает о тебе, отряд и соседи — с задержкой</text>
+	</string>
+	<string id="ui_mcm_nsf_squad_delay">
+		<text>Задержка оповещения отряда, с</text>
+	</string>
+	<string id="ui_mcm_nsf_neighbor_delay">
+		<text>Задержка оповещения соседей, с</text>
+	</string>
+	<string id="ui_mcm_nsf_neighbor_radius">
+		<text>Радиус соседей, м (плюс та же точка)</text>
+	</string>
+	<string id="ui_mcm_nsf_hot_time">
+		<text>Горячая фаза, с</text>
+	</string>
+	<string id="ui_mcm_nsf_hot_mult">
+		<text>Горячая фаза: ускорение обнаружения</text>
+	</string>
+	<string id="ui_mcm_nsf_alert_time">
+		<text>Вся бдительность, с (включая горячую)</text>
+	</string>
+	<string id="ui_mcm_nsf_alert_mult">
+		<text>Бдительность: ускорение обнаружения</text>
+	</string>
+	<string id="ui_mcm_nsf_hdr_shot">
+		<text>Выстрелы: выдают тебя насторожённым NPC</text>
+	</string>
+	<string id="ui_mcm_nsf_shot_window">
+		<text>Окно после выстрела, с</text>
+	</string>
+	<string id="ui_mcm_nsf_shot_mult_loud">
+		<text>Множитель: выстрел без глушителя</text>
+	</string>
+	<string id="ui_mcm_nsf_shot_mult_sil">
+		<text>Множитель: выстрел с глушителем</text>
+	</string>
+	<string id="ui_mcm_nsf_flash_loud">
+		<text>Вспышка без глушителя (+к свету)</text>
+	</string>
+	<string id="ui_mcm_nsf_flash_sil">
+		<text>Вспышка с глушителем (+к свету)</text>
+	</string>
+	<string id="ui_mcm_nsf_sentry_mult">
+		<text>Часовые и снайперы на посту: множитель</text>
+	</string>
+	<string id="ui_mcm_nsf_hdr_camo">
+		<text>Камуфляж по классу брони: стоишь на месте, дальше 30 м. Маскхалат работает всегда</text>
+	</string>
+	<string id="ui_mcm_nsf_camo_enable">
+		<text>Камуфляж по классу брони включён</text>
+	</string>
+	<string id="ui_mcm_nsf_peri_min">
+		<text>Скорость у края обзора (87 градусов)</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_heavy">
+		<text>7.62x51/54, .338, 12.7, м</text>
+	</string>
+	<string id="ui_mcm_nsf_camo_light">
+		<text>Лёгкая броня: сила (0–1)</text>
+	</string>
+	<string id="ui_mcm_nsf_camo_medium">
+		<text>Средняя и научная: сила (0–1)</text>
+	</string>
+	<string id="ui_mcm_nsf_camo_heavy">
+		<text>Тяжёлая: сила (0–1)</text>
+	</string>
+	<string id="ui_mcm_nsf_hdr_peri">
+		<text>Боковое зрение: к краю обзора NPC замечает медленнее</text>
+	</string>
+	<string id="ui_mcm_nsf_peri_enable">
+		<text>Ослабление бокового зрения включено</text>
+	</string>
+	<string id="ui_mcm_nsf_peri_start">
+		<text>Прямой обзор до, градусов</text>
+	</string>
+	<string id="ui_mcm_nsf_hdr_noise">
+		<text>Убийство: напарники идут в район, а не в твою точку</text>
+	</string>
+	<string id="ui_mcm_nsf_noise_enable">
+		<text>Шум в точке убийцы включён</text>
+	</string>
+	<string id="ui_mcm_nsf_noise_min">
+		<text>Сдвиг от, м</text>
+	</string>
+	<string id="ui_mcm_nsf_noise_max">
+		<text>Сдвиг до, м</text>
+	</string>
+	<string id="ui_mcm_nsf_hdr_snd">
+		<text>Звук попадания: на каком расстоянии от цели его слышат</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_enable">
+		<text>Громкость попаданий включена</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_small">
+		<text>9x18, 7.62x25, 9x39, м</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_medium">
+		<text>9x19, .45, 5.45, 5.56 и прочее, м</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_large">
+		<text>7.62x39, дробь, жакан, м</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_nopen_mult">
+		<text>Не пробил броню: множитель</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_head_mult">
+		<text>Пробил голову: множитель</text>
+	</string>
+	<string id="ui_mcm_nsf_squad_delay_desc">
+		<text>Сколько секунд раненый «молчит». Убьёшь его за это время — отряд не узнает. По умолчанию 3.</text>
+	</string>
+	<string id="ui_mcm_nsf_neighbor_delay_desc">
+		<text>Через сколько секунд после отряда узнают соседние отряды той же фракции. По умолчанию 3.</text>
+	</string>
+	<string id="ui_mcm_nsf_hot_mult_desc">
+		<text>Во сколько раз быстрее заполняется шкала обнаружения тебя. 1 = как без тревоги. По умолчанию 3.</text>
+	</string>
+	<string id="ui_mcm_nsf_alert_mult_desc">
+		<text>После горячей фазы и до конца бдительности. По умолчанию 1.75.</text>
+	</string>
+	<string id="ui_mcm_nsf_shot_mult_loud_desc">
+		<text>Действует только на NPC, знающих о тебе, в окне после выстрела. Умножается на тревогу. По умолчанию 4.</text>
+	</string>
+	<string id="ui_mcm_nsf_shot_mult_sil_desc">
+		<text>По умолчанию 2.5.</text>
+	</string>
+	<string id="ui_mcm_nsf_sentry_mult_desc">
+		<text>В оригинале 0.5 (часовые хуже видят). По умолчанию здесь 1.5.</text>
+	</string>
+	<string id="ui_mcm_nsf_camo_light_desc">
+		<text>Множитель обнаружения = 1 - сила x расстояние/100. 0.3 на 100 м = в 1.4 раза медленнее.</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_miss_enable">
+		<text>Промах: громкость по калибру</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_miss_enable_desc">
+		<text>Пуля ударила рядом с NPC, но не в него. Его слышно в радиусе калибра последнего выстрела (ползунки выше), умноженном на множитель ниже. Выключено — как в GAMMA: слышно в 30 м, а движковый рикошет — гораздо дальше.</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_miss_mult">
+		<text>Промах: множитель радиуса</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_miss_mult_desc">
+		<text>1 — промах слышно так же, как попадание с пробитием. 0 — промах никого не будит.</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_miss_window">
+		<text>Промах: окно после выстрела, с</text>
+	</string>
+	<string id="ui_mcm_nsf_snd_miss_window_desc">
+		<text>Сколько секунд после вашего выстрела удар пули считается вашим промахом.</text>
+	</string>
+</string_table>

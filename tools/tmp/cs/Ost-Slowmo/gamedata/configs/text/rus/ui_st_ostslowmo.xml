@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_ostslowmo">
+		<text>Ost — Замедление</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_title">
+		<text>Ost — Замедление времени</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_enable">
+		<text>Замедление при прицеливании</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_enable_desc">
+		<text>Время замедляется, когда вы выходите в прицел. Повторно срабатывает только после выхода из прицела и окончания отката.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_factor">
+		<text>Сила (прицел)</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_factor_desc">
+		<text>Скорость мира: 0,5 — вдвое медленнее, 0,1 — в 10 раз.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_time">
+		<text>Длительность (прицел), с</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_time_desc">
+		<text>Сколько секунд реального времени длится замедление.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_end_on_out">
+		<text>Выход из прицела отменяет</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_end_on_out_desc">
+		<text>Если включено, замедление заканчивается, как только вы убираете прицел.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_scope_only">
+		<text>Только с оптикой</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_scope_only_desc">
+		<text>Срабатывает только при прицеливании через прицел (оптику или коллиматор). Бинокль не учитывается никогда.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_wait">
+		<text>Ждать, пока прицел встанет</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_wait_desc">
+		<text>Замедление начинается не в момент нажатия прицела, а когда оружие полностью вскинуто: время берётся у конкретного ствола (или длина анимации входа в прицел, если она длиннее). Выйдешь из прицела раньше — замедление не начнётся и откат не тратится.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_wait_mult">
+		<text>Ожидание: множитель</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_wait_mult_desc">
+		<text>Множитель ко времени прицеливания ствола. Больше 1 — если замедление стартует раньше, чем прицел встал (например, с глушителем или тяжёлой оптикой).</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_wait_extra">
+		<text>Ожидание: запас, мс</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ads_wait_extra_desc">
+		<text>Добавочная задержка после вскидывания оружия.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_key_enable">
+		<text>Замедление по кнопке</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_key_enable_desc">
+		<text>Нажатие включает замедление, повторное нажатие или окончание таймера выключает.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_key">
+		<text>Кнопка</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_key_desc">
+		<text>По умолчанию не назначена.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_key_factor">
+		<text>Сила (кнопка)</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_key_factor_desc">
+		<text>Скорость мира: 0,5 — вдвое медленнее, 0,1 — в 10 раз.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_key_time">
+		<text>Таймер (кнопка), с</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_key_time_desc">
+		<text>Через сколько секунд реального времени замедление выключится само.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_player_comp">
+		<text>Компенсация скорости игрока, %</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_player_comp_desc">
+		<text>0 — игрок замедляется вместе с миром. 100 — бег и спринт игрока остаются обычной скорости. Шаг, приседание, анимации оружия и перезарядка всегда замедляются вместе с миром.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ramp">
+		<text>Плавность входа и выхода, мс</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_ramp_desc">
+		<text>За сколько миллисекунд время плавно замедляется и возвращается. 0 — мгновенно.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_cooldown">
+		<text>Откат, с</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_cooldown_desc">
+		<text>Сколько секунд после окончания нельзя включить замедление снова. Общий для прицела и кнопки.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_refund">
+		<text>Возврат отката, %</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_refund_desc">
+		<text>Если выключить замедление раньше времени, откат станет короче на этот процент от неиспользованной доли. Пример при 50%: использовал 40% времени, осталось 60% — откат короче на 30%. 0 — без возврата.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_enable">
+		<text>Индикатор</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_enable_desc">
+		<text>Показывает оставшееся время замедления.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_cd">
+		<text>Показывать откат</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_cd_desc">
+		<text>Серым — сколько секунд до следующего включения.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_pos">
+		<text>Положение индикатора</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_pos_desc">
+		<text>У прицела или внизу слева над значками бафов.</text>
+	</string>
+	<string id="ui_mcm_lst_ostslowmo_pos_center">
+		<text>У прицела</text>
+	</string>
+	<string id="ui_mcm_lst_ostslowmo_pos_left">
+		<text>Внизу слева</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_dx">
+		<text>Сдвиг по горизонтали</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_dx_desc">
+		<text>В единицах интерфейса.</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_dy">
+		<text>Сдвиг по вертикали</text>
+	</string>
+	<string id="ui_mcm_ostslowmo_hud_dy_desc">
+		<text>В единицах интерфейса.</text>
+	</string>
+	<string id="st_ostslowmo_s">
+		<text>З</text>
+	</string>
+</string_table>

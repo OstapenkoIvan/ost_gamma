@@ -1,0 +1,9 @@
+# Документы Claude Docs
+
+- Требования к ИИ: https://claude.ai/artifact/B5y2TpsoMGWBNhKLf6VyQ6
+- GAMMA ИИ: фракции: https://claude.ai/artifact/X7Yw7o7x1GhWi31FKEdSA8
+- GAMMA ИИ: план реализации: https://claude.ai/artifact/Y8v3VMKSKP7MPLb5QiD3b1
+- GAMMA ИИ: разбор AlifePlus и AlifeTactics: https://claude.ai/artifact/5b2n46ihCYdTT5hZrso1c4
+- GAMMA ИИ: план изучения переменных и мод-зонд: https://claude.ai/artifact/QroxELpdpAQmRcayrdcZS8
+
+Правило: результаты ночных/автономных разборов переносятся в эти документы только после одобрения Ивана.

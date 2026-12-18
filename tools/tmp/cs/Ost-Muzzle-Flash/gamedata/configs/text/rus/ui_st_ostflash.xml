@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_ostflash">
+		<text>Ost — Вспышки выстрелов</text>
+	</string>
+	<string id="ui_mcm_ostflash_title">
+		<text>Ost — Вспышки выстрелов</text>
+	</string>
+	<string id="ui_mcm_ostflash_enable">
+		<text>Включить</text>
+	</string>
+	<string id="ui_mcm_ostflash_enable_desc">
+		<text>Добавляет вспышку и свет у дула при выстрелах NPC поверх мода Олега. Его дым остаётся.</text>
+	</string>
+	<string id="ui_mcm_ostflash_preset">
+		<text>Пресет</text>
+	</string>
+	<string id="ui_mcm_ostflash_preset_desc">
+		<text>Сила вспышки. «Как до Олега» — свет и размер, которые были у стволов до мода Oleh's Streamlined Weapon VFX. «Олег» — мод ничего не добавляет.</text>
+	</string>
+	<string id="ui_mcm_lst_ostflash_p100">
+		<text>Как до Олега</text>
+	</string>
+	<string id="ui_mcm_lst_ostflash_p75">
+		<text>75%</text>
+	</string>
+	<string id="ui_mcm_lst_ostflash_p50">
+		<text>50%</text>
+	</string>
+	<string id="ui_mcm_lst_ostflash_p25">
+		<text>25%</text>
+	</string>
+	<string id="ui_mcm_lst_ostflash_p0">
+		<text>Олег</text>
+	</string>
+	<string id="ui_mcm_ostflash_particles">
+		<text>Частица вспышки</text>
+	</string>
+	<string id="ui_mcm_ostflash_particles_desc">
+		<text>Огонь у дула. Используются вспышки Олега трёх размеров; размер зависит от калибра и пресета.</text>
+	</string>
+	<string id="ui_mcm_ostflash_old_parts">
+		<text>Старые частицы (до Олега)</text>
+	</string>
+	<string id="ui_mcm_ostflash_old_parts_desc">
+		<text>Только для пресета «Как до Олега». Включать, только если проверено, что частицы generic_weapon03/05/06 есть в игре: иначе игра вылетит при выстреле.</text>
+	</string>
+	<string id="ui_mcm_ostflash_lights">
+		<text>Свет от выстрела</text>
+	</string>
+	<string id="ui_mcm_ostflash_lights_desc">
+		<text>Короткая подсветка вокруг стрелка. Главное, что видно ночью и в помещениях.</text>
+	</string>
+	<string id="ui_mcm_ostflash_max_lights">
+		<text>Источников света одновременно</text>
+	</string>
+	<string id="ui_mcm_ostflash_max_lights_desc">
+		<text>Если все заняты, свет забирается у самой дальней вспышки. Больше — красивее в больших перестрелках, но тяжелее для видеокарты.</text>
+	</string>
+	<string id="ui_mcm_ostflash_shadows">
+		<text>Тени от вспышек</text>
+	</string>
+	<string id="ui_mcm_ostflash_shadows_desc">
+		<text>Свет вспышки отбрасывает тени. Красиво ночью, но заметно нагружает видеокарту в перестрелках.</text>
+	</string>
+	<string id="ui_mcm_ostflash_max_dist">
+		<text>Дальность, м</text>
+	</string>
+	<string id="ui_mcm_ostflash_max_dist_desc">
+		<text>Вспышки дальше этого расстояния от вас не рисуются.</text>
+	</string>
+	<string id="ui_mcm_ostflash_actor">
+		<text>Своё оружие</text>
+	</string>
+	<string id="ui_mcm_ostflash_actor_desc">
+		<text>Свет при ваших выстрелах (без частицы: у своего ствола её не нарисовать точно у дула).</text>
+	</string>
+	<string id="ui_mcm_ostflash_debug">
+		<text>Отладка</text>
+	</string>
+	<string id="ui_mcm_ostflash_debug_desc">
+		<text>Вместо вспышки — зелёный свет на полсекунды в рассчитанной точке дула; в лог пишется ствол. Чтобы проверить, что вспышка стоит на месте.</text>
+	</string>
+</string_table>

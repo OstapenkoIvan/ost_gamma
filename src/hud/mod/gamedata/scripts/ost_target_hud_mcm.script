@@ -1,0 +1,248 @@
+-- NSF Target HUD: дистанция до цели, пробитие пули и броня NPC (по формуле grok_bo)
+-- Положение и каждый элемент настраиваются в MCM (страница "Индикатор цели")
+
+local DEF = {
+	dist_enable = true, pen_enable = true, armor_enable = true,
+	dist_pos = 0, info_pos = 0,          -- 0 = у прицела, 1 = внизу слева над здоровьем
+	dist_dx = 0, dist_dy = 0, info_dx = 0, info_dy = 0,
+	mutant_dist = true, color = true,
+}
+local C = {}
+local T = {}
+local function load_cfg()
+	T.m      = game.translate_string("st_nsfhud_m")
+	T.bullet = game.translate_string("st_nsfhud_bullet")
+	T.head   = game.translate_string("st_nsfhud_head")
+	T.body   = game.translate_string("st_nsfhud_body")
+	for k, v in pairs(DEF) do
+		local x = nil
+		if ui_mcm and ui_mcm.get then x = ui_mcm.get("nsfhud/" .. k) end
+		if x == nil then x = v end
+		C[k] = x
+	end
+	C.dist_pos = tonumber(C.dist_pos) or 0
+	C.info_pos = tonumber(C.info_pos) or 0
+end
+
+-- якоря в координатах интерфейса 1024x768
+local ANCHOR = {
+	[0] = { x = 512 + 22, y = 384 + 12, rel = true, dir = 1 },    -- ниже и правее прицела, строки вниз
+	[1] = { x = 14, y = 614, rel = false, dir = -1 },             -- внизу слева над PSY-полосой, строки вверх
+}
+
+local COL_N = "%c[230,215,215,215]"
+local COL_Y = "%c[255,110,220,110]"
+local COL_X = "%c[255,230,95,85]"
+
+----------------------------------------------------------------------
+-- HUD
+class "UINSFTargetHUD" (CUIScriptWnd)
+function UINSFTargetHUD:__init() super()
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_nsf_target_hud.xml")
+	self.dist = xml:InitTextWnd("dist", self)
+	self.info = xml:InitTextWnd("info", self)
+	self.dist:SetText("")
+	self.info:SetText("")
+end
+function UINSFTargetHUD:__finalize() end
+
+local HUD = nil
+local function place(wnd, pos, dx, dy, row)
+	local a = ANCHOR[pos] or ANCHOR[0]
+	local ratio = utils_xml and utils_xml.screen_ratio and utils_xml.screen_ratio() or 1
+	local x
+	if a.rel then x = 512 + ((a.x - 512) + dx) * ratio else x = (a.x + dx) * ratio end
+	wnd:SetWndPos(vector2():set(x, a.y + dy + row * 16 * (a.dir or 1)))
+end
+
+local function activate()
+	if HUD == nil then
+		HUD = UINSFTargetHUD()
+		get_hud():AddDialogToRender(HUD)
+	end
+end
+local function deactivate()
+	if HUD ~= nil then
+		get_hud():RemoveDialogToRender(HUD)
+		HUD = nil
+	end
+end
+local function clear()
+	if HUD then HUD.dist:SetText(""); HUD.info:SetText("") end
+end
+
+----------------------------------------------------------------------
+-- расчёт пробития (повторяет grok_bo.npc_on_before_hit)
+local ini_capture = ini_file("creatures\\grok_bo_models_capture.ltx")
+local ini_bones   = ini_file("creatures\\grok_bo_bone_profiles.ltx")
+local ini_damage  = ini_file("creatures\\damages.ltx")
+local DIFF = { [1] = 1.3, [2] = 1.05, [3] = 0.90, [4] = 0.80 }
+local FACTION_RES = { greh = 0.90, isg = 0.65, monolith = 0.90, bandit = 1.10 }
+local prof_cache = {}
+
+local function armor_profile(npc)
+	local viz = npc:get_visual_name()
+	if prof_cache[viz] ~= nil then return prof_cache[viz] end
+	local res = false
+	local ok = pcall(function()
+		local v = viz
+		if not ini_capture:section_exist(v) then v = "actors\\stalker_bandit\\stalker_bandit_berill_nohelm_1" end
+		local path = ini_capture:r_string_ex(v, "model_path")
+		local sect = ini_file(path):r_string_ex("bone_protection", "bones_protection_sect")
+		local function bone_val(profile, bone)
+			local s = ini_damage:r_string_ex(profile, bone)
+			local p = s and str_explode(s, ",")
+			return p and tonumber(p[2]) or 0
+		end
+		res = {
+			head = bone_val(ini_bones:r_string_ex(sect, "head_profile"), "bip01_head"),
+			body = bone_val(ini_bones:r_string_ex(sect, "bone_profile"), "bip01_spine1"),
+			ap_scale = tonumber(ini_bones:r_string_ex(sect, "ap_scale")) or 1,
+		}
+	end)
+	if not ok then res = false end
+	prof_cache[viz] = res
+	return res
+end
+
+local function current_armor(npc, group, default)
+	local t = grok_bo and grok_bo.custom_bone_value
+	local v = t and tonumber(t[npc:id() .. "_" .. group])
+	return v or default
+end
+
+local function bullet_ap(npc, dist)
+	local wpn = db.actor:active_item()
+	if not (wpn and IsWeapon(wpn)) or IsMelee(wpn) then return nil end
+	local ok, res = pcall(function()
+		local sec = wpn:section()
+		local list = utils_item.get_ammo(sec, wpn:id())
+		local ammo = list and list[wpn:get_ammo_type() + 1]
+		if not ammo then return nil end
+		local k_ap = (ini_sys:r_float_ex(ammo, "k_ap") or 0) * 10
+		local air = ini_sys:r_float_ex(ammo, "k_air_resistance") or 0.05
+		local parent = ini_sys:r_string_ex(sec, "parent_section") or sec
+		if grok_bo and grok_bo.snipers and grok_bo.snipers[parent] then k_ap = k_ap + 0.05 end
+		local sil = (wpn:weapon_is_silencer() or (grok_bo and grok_bo.integrated_silencer and grok_bo.integrated_silencer[parent])) and 1.07 or 1
+		-- состояние ствола (детали оружия)
+		local barrel = 1
+		local parts = se_load_var(wpn:id(), wpn:name(), "parts")
+		if parts then
+			for k, v in pairs(parts) do
+				if string.find(k, "barrel") then barrel = v / 100 end
+			end
+		end
+		local bc = math.min((130 - 1.12 * barrel) * (barrel * 1.12) / 100, 1)
+		local gp = alife_storage_manager.get_state().diff_game
+		local gnum = (type(gp) == "table" and gp["type"]) or 1
+		local diff = DIFF[gnum] or 1
+		local comm = character_community(npc)
+		local fres = FACTION_RES[comm] or 1
+		-- если стоит Ost — Баланс фракций и он реально подменил grok_bo, берём его множитель
+		if grok_bo and grok_bo.OST_FB_PATCHED and ost_faction_balance_mcm and ost_faction_balance_mcm.get_pen then
+			fres = ost_faction_balance_mcm.get_pen(comm) or fres
+		end
+		local distf = 1 + dist / 200 * (air * 0.5 / (1 - air + 0.1))
+		return { k_ap = k_ap, mult = bc / distf * fres * sil * diff * 0.80 }
+	end)
+	return ok and res or nil
+end
+
+----------------------------------------------------------------------
+local next_t = 0
+local function update()
+	if not HUD then return end
+	local tg = time_global()
+	if tg < next_t then return end
+	next_t = tg + 100
+
+	local obj = level.get_target_obj()
+	if not (obj and (IsStalker(obj) or IsMonster(obj)) and obj.alive and obj:alive() and obj:id() ~= AC_ID) then
+		clear(); return
+	end
+	local dist = level.get_target_dist() or db.actor:position():distance_to(obj:position())
+	local stalker = IsStalker(obj)
+
+	-- дистанция
+	if C.dist_enable and (stalker or C.mutant_dist) then
+		HUD.dist:SetText(string.format("%s%d %s", C.color and COL_N or "", math.floor(dist + 0.5), T.m))
+		place(HUD.dist, C.dist_pos, C.dist_dx, C.dist_dy, 0)
+	else
+		HUD.dist:SetText("")
+	end
+
+	-- пробитие и броня (только люди)
+	local txt = ""
+	if stalker and (C.pen_enable or C.armor_enable) then
+		local prof = armor_profile(obj)
+		local b = C.pen_enable and bullet_ap(obj, dist) or nil
+		if prof then
+			local head = current_armor(obj, 15, prof.head)
+			local body = current_armor(obj, 11, prof.body)
+			local eff = b and (b.k_ap * prof.ap_scale * b.mult) or nil
+			-- правило grok_bo: пробьёт, если 1.6 x АР > брони (с учётом износа брони этим же выстрелом)
+			local CN = C.color and COL_N or ""
+			local function col(armor)
+				if not C.color then return "" end
+				if not eff then return COL_N end
+				return (eff * 1.6 > armor) and COL_Y or COL_X
+			end
+			-- без цвета: пометка + (пробьёт) / - (не пробьёт)
+			local function mark(armor)
+				if C.color or not eff then return "" end
+				return (eff * 1.6 > armor) and "+" or "-"
+			end
+			local parts = {}
+			if C.pen_enable and eff then
+				parts[#parts + 1] = string.format("%s%s %d", CN, T.bullet, math.floor(eff * 100 + 0.5))
+			end
+			if C.armor_enable then
+				parts[#parts + 1] = string.format("%s%s %d%s", col(head), T.head, math.floor(head * 100 + 0.5), mark(head))
+				parts[#parts + 1] = string.format("%s%s %d%s", col(body), T.body, math.floor(body * 100 + 0.5), mark(body))
+			elseif C.pen_enable and eff then
+				parts[#parts + 1] = string.format("%s%s%s  %s%s%s", col(head), T.head, mark(head), col(body), T.body, mark(body))
+			end
+			txt = table.concat(parts, "   ")
+		end
+	end
+	HUD.info:SetText(txt)
+	if txt ~= "" then
+		local row = (C.dist_enable and C.info_pos == C.dist_pos and C.info_dx == C.dist_dx and C.info_dy == C.dist_dy) and 1 or 0
+		place(HUD.info, C.info_pos, C.info_dx, C.info_dy, row)
+	end
+end
+
+----------------------------------------------------------------------
+-- MCM
+function on_mcm_load()
+	return { id = "nsfhud", sh = true, gr = {
+		{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_nsfhud_title", size = {512,50}, spacing = 20 },
+		{ id = "dist_enable", type = "check", val = 1, def = true },
+		{ id = "mutant_dist", type = "check", val = 1, def = true },
+		{ id = "dist_pos", type = "list", val = 2, def = 0, content = { {0, "nsfhud_pos_center"}, {1, "nsfhud_pos_left"} } },
+		{ id = "dist_dx", type = "track", val = 2, min = -300, max = 300, step = 2, def = 0 },
+		{ id = "dist_dy", type = "track", val = 2, min = -300, max = 300, step = 2, def = 0 },
+		{ id = "div1", type = "line" },
+		{ id = "pen_enable", type = "check", val = 1, def = true },
+		{ id = "color", type = "check", val = 1, def = true },
+		{ id = "armor_enable", type = "check", val = 1, def = true },
+		{ id = "info_pos", type = "list", val = 2, def = 0, content = { {0, "nsfhud_pos_center"}, {1, "nsfhud_pos_left"} } },
+		{ id = "info_dx", type = "track", val = 2, min = -300, max = 300, step = 2, def = 0 },
+		{ id = "info_dy", type = "track", val = 2, min = -300, max = 300, step = 2, def = 0 },
+	}}
+end
+
+local function on_first_update()
+	load_cfg()
+	activate()
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", on_first_update)
+	RegisterScriptCallback("actor_on_update", update)
+	RegisterScriptCallback("actor_on_net_destroy", deactivate)
+	RegisterScriptCallback("on_screen_resolution_changed", function() deactivate(); activate() end)
+	RegisterScriptCallback("on_option_change", load_cfg)
+	RegisterScriptCallback("mcm_option_change", load_cfg)
+end

@@ -1,0 +1,20 @@
+peri: front 1.00, 30deg 0.40, 90deg 0.40
+9x18 head pen (r=8m): npc@12m alarmed:	false	 npc@35m:	false
+9x18 body no-pen (r=15m): npc@12m:	true	 npc@35m:	false
+engine ricochet @35m allowed:	false
+engine ricochet @12m allowed:	true
+7.62x54 no-pen (r=45m): npc@35m alarmed via hear:	true
+no record -> pass:	true
+blur offset 32.5 m
+---- v3.5 miss tests
+9x18 miss r=10: npc@8m alarmed:	true	 npc@15m:	false	(expect true,false)
+after 3.5 s -> GAMMA default (pass):	true	(expect true)
+ricochet miss @15m blocked:	true	(expect true)
+ricochet from before the shot -> allowed:	true	(expect true)
+mult 0: npc@8m alarmed:	false	(expect false)
+miss disabled -> pass:	true	(expect true)
+7.62x54 miss r=30, hear @35m:	false	(expect false)
+7.62x54 miss x1.5=45m, hear @35m:	true	(expect true)
+---- faction pen
+bandit:	1.1	isg:	0.65	(GAMMA 1.1 / 0.65)
+with Ost FB:	1	(expect 1)

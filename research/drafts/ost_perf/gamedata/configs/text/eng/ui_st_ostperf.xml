@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_ostperf">
+		<text>Ost - Script Speedups</text>
+	</string>
+	<string id="ui_mcm_ostperf_title">
+		<text>Ost - Script Speedups</text>
+	</string>
+	<string id="ui_mcm_ostperf_cache">
+		<text>Handler order cache</text>
+	</string>
+	<string id="ui_mcm_ostperf_cache_desc">
+		<text>The game re-sorts the handler list on every event dispatch. With the cache the list is sorted once and rebuilt only when it changes. Call order stays the same.</text>
+	</string>
+	<string id="ui_mcm_ostperf_selfcheck">
+		<text>Cache self-check</text>
+	</string>
+	<string id="ui_mcm_ostperf_selfcheck_desc">
+		<text>Every two seconds compares the cache with the real list. On a mismatch the cache turns itself off for the session and writes a log line.</text>
+	</string>
+	<string id="ui_mcm_ostperf_guards">
+		<text>Fast base guard check</text>
+	</string>
+	<string id="ui_mcm_ostperf_guards_desc">
+		<text>Replaces the slow scan over all guards in Guards Spawner with a table lookup. Guard behaviour stays the same.</text>
+	</string>
+	<string id="ui_mcm_ostperf_speed">
+		<text>Skip unchanged speed updates</text>
+	</string>
+	<string id="ui_mcm_ostperf_speed_desc">
+		<text>Player speed is recalculated only when a multiplier really changes.</text>
+	</string>
+</string_table>

@@ -1,0 +1,125 @@
+Ost Profiler - report #1
+Window: 300.0 s real time, frames: 17663, avg frame: 16.98 ms (~59 FPS)
+Lua in script callbacks (top level): 1.251 ms per frame = 7.4% of frame time
+Calibration: 0.08 us subtracted from each sample; profiler self-cost ~0.31 us per call
+Handler time is inclusive: it contains nested callbacks the handler triggers.
+
+Profiler itself added ~0.056 ms per frame (3222387 samples in window)
+
+TOP-40 handlers by total time
+  #  ms/frame  % frame   calls/frame    avg us    max us  callback                     handler
+  1    0.0967     0.57          0.59     163.7      3601  on_enemy_eval                guards_spawner.on_enemy_eval:179
+  2    0.0680     0.40          1.00      68.0      3026  actor_on_update              zzz_player_injuries.actor_on_update:1496
+  3    0.0655     0.39          0.00   28916.1   1156623  on_xml_read                  modxml_tutorial_hooks:174
+  4    0.0639     0.38          1.00      63.9      3510  actor_on_update              weapon_cover_tilt.actor_on_update:838
+  5    0.0389     0.23         20.89       1.9      2541  actor_on_update              utils_catspaw_hudmarks:1255 (object)
+  6    0.0374     0.22          1.00      37.4     12124  actor_on_update              ui_hud_dotmarks.actor_on_update:5620
+  7    0.0373     0.22          1.00      37.4      3343  actor_on_update              aaaa_script_fixes_mp.anomaly_restrictor_update:991
+  8    0.0335     0.20          1.00      33.5       407  actor_on_update              item_weapon:1057
+  9    0.0256     0.15          4.79       5.3      1906  actor_on_update              ui_hud_dotmarks:3394 (object)
+ 10    0.0232     0.14          1.00      23.2       372  actor_on_update              fluid_aim:52
+ 11    0.0229     0.14          1.00      22.9      7942  actor_on_update              actor_effects:1631
+ 12    0.0209     0.12          1.00      20.9      2922  actor_on_update              light_gem_mcm.light_gem:20
+ 13    0.0176     0.10          2.50       7.0       371  npc_on_choose_weapon         xr_combat.lua:66
+ 14    0.0162     0.10          1.00      16.2      2804  actor_on_update              z_3d_scopes.actor_on_update:834
+ 15    0.0162     0.10          1.00      16.2       748  actor_on_update              liz_inertia_expanded.actor_on_update:196
+ 16    0.0157     0.09          1.00      15.7       110  actor_on_update              sound_ambient_wind_rain_oleh:262
+ 17    0.0132     0.08          0.00  233653.1    233653  actor_on_update              drx_da_main.drx_da_actor_on_update_callback:1699
+ 18    0.0129     0.08          1.00      12.9        60  actor_on_update              ui_pda_radio_tab:584
+ 19    0.0120     0.07          1.00      12.0       106  actor_on_update              dorn_prone_fix_main:115
+ 20    0.0111     0.07          1.00      11.1        47  actor_on_update              npe_execution:540
+ 21    0.0107     0.06          1.00      10.7      2749  actor_on_update              z_mark_switch.actor_on_update:680
+ 22    0.0097     0.06          1.00       9.7       272  actor_on_update              battery_warning.batt_checker:39
+ 23    0.0091     0.05          0.00  161432.8    161433  on_loading_screen_key_prompt aaaa_script_fixes_mp.luagc_cleanup:1651
+ 24    0.0086     0.05          1.00       8.6        60  actor_on_update              grok_doom_weapons_inspect.check_anim:95
+ 25    0.0082     0.05          1.00       8.2        95  actor_on_update              level_environment:433
+ 26    0.0080     0.05          1.00       8.0      1198  actor_on_update              liz_inertia_expanded_crawl.actor_on_update:86
+ 27    0.0079     0.05          0.25      32.3     24331  actor_on_update              lam2.actor_on_update:271
+ 28    0.0079     0.05          1.00       7.9        52  actor_on_update              z_3dss_scope_late.actor_on_update:51
+ 29    0.0076     0.04          1.00       7.6        63  actor_on_update              bind_anomaly_field:482
+ 30    0.0073     0.04          1.00       7.3        71  actor_on_update              ssfx_wetness:36
+ 31    0.0072     0.04          0.96       7.5       275  actor_on_update              utils_catspaw_hudmarks:471 (object)
+ 32    0.0072     0.04          1.00       7.2      2995  actor_on_update              txr_mines.actor_on_update:161
+ 33    0.0072     0.04          0.02     292.6      1245  actor_on_hud_animation_play  animation_common.actor_on_hud_animation_play:84
+ 34    0.0060     0.04          1.00       6.0        58  on_key_hold                  axr_keybind.on_key_hold:66
+ 35    0.0060     0.04          1.00       6.0        72  actor_on_update              bed_bugs.clean_blocker_scan:31
+ 36    0.0059     0.03          1.00       5.9        58  actor_on_update              af_inspect.actor_on_update:152
+ 37    0.0059     0.03          1.00       5.9       145  actor_on_update              arszi_psy.actor_on_update:65
+ 38    0.0056     0.03          1.00       5.6        72  actor_on_update              grok_artefacts_bip.actor_on_update:99
+ 39    0.0050     0.03          1.00       5.0       105  actor_on_update              demonized_ledge_grabbing.speedSaver:204
+ 40    0.0049     0.03          1.00       4.9       261  actor_on_update              item_radio:1111
+
+CALLBACKS AS A WHOLE (dispatch = cost of the dispatch itself: sorting the subscriber list etc.)
+ ms/frame    dispatch ms/fr per frame     subs  callback
+   0.8814            0.1812      1.00      114  actor_on_update
+   0.1091            0.0071      0.59        6  on_enemy_eval
+   0.0656            0.0001      0.00       29  on_xml_read
+   0.0386            0.0218      1.00       20  on_key_hold
+   0.0345            0.0141      2.50        3  npc_on_choose_weapon
+   0.0252            0.0077      0.49       10  npc_on_update
+   0.0105            0.0051      0.80        4  squad_on_update
+   0.0092            0.0000      0.00        2  on_loading_screen_key_prompt
+   0.0083            0.0005      0.02       15  actor_on_hud_animation_play
+   0.0073            0.0030      0.32        4  monster_on_update
+   0.0064            0.0053      1.00        2  actor_on_update_pickup
+   0.0059            0.0045      0.85        3  npc_on_hear_callback
+   0.0053            0.0001      0.00      134  save_state
+   0.0047            0.0035      1.00        1  imgui_on_render
+   0.0045            0.0003      0.02        8  actor_on_footstep
+   0.0038            0.0027      0.51        2  npc_on_eval_danger
+   0.0030            0.0021      0.14        8  actor_on_interaction
+   0.0025            0.0008      0.02       40  on_key_release
+   0.0022            0.0010      0.01       54  on_key_press
+   0.0021            0.0011      0.05       20  actor_on_before_hit
+   0.0017            0.0000      0.00       22  actor_on_weapon_zoom_out
+   0.0014            0.0002      0.00       28  actor_on_item_take
+   0.0014            0.0004      0.03        9  on_console_execute
+   0.0013            0.0009      0.67        1  smart_terrain_on_update
+   0.0013            0.0005      0.02       21  on_before_key_press
+   0.0013            0.0013      1.01        0  on_before_key_hold
+   0.0011            0.0011      1.10        0  npc_on_danger_location_add
+   0.0011            0.0000      0.00       24  actor_on_weapon_zoom_in
+   0.0010            0.0000      0.00        3  ActorMenu_on_before_init_mode
+   0.0008            0.0001      0.00       10  ActorMenu_on_item_focus_receive
+   0.0008            0.0008      0.64        0  on_try_respawn
+   0.0007            0.0004      0.06        2  anomaly_on_before_activate
+   0.0007            0.0001      0.00       30  GUI_on_show
+   0.0007            0.0000      0.00       15  npc_on_before_hit
+   0.0006            0.0000      0.00       12  actor_on_changed_slot
+   0.0006            0.0006      0.50        0  on_before_mouse_move
+   0.0005            0.0000      0.00       28  npc_on_death_callback
+   0.0005            0.0000      0.00        4  actor_on_land
+   0.0005            0.0000      0.00       20  monster_on_death_callback
+   0.0004            0.0000      0.00        5  actor_on_info_callback
+
+BY SCRIPT FILE (sum of all handlers in the file)
+   0.0973 ms/frame  guards_spawner.script
+   0.0683 ms/frame  zzz_player_injuries.script
+   0.0655 ms/frame  modxml_tutorial_hooks.script
+   0.0647 ms/frame  ui_hud_dotmarks.script
+   0.0639 ms/frame  weapon_cover_tilt.script
+   0.0487 ms/frame  aaaa_script_fixes_mp.script
+   0.0479 ms/frame  utils_catspaw_hudmarks.script
+   0.0335 ms/frame  item_weapon.script
+   0.0233 ms/frame  fluid_aim.script
+   0.0233 ms/frame  actor_effects.script
+   0.0209 ms/frame  light_gem_mcm.script
+   0.0176 ms/frame  xr_combat.script
+   0.0174 ms/frame  z_3d_scopes.script
+   0.0163 ms/frame  liz_inertia_expanded.script
+   0.0157 ms/frame  sound_ambient_wind_rain_oleh.script
+   0.0143 ms/frame  drx_da_main.script
+   0.0129 ms/frame  ui_pda_radio_tab.script
+   0.0120 ms/frame  dorn_prone_fix_main.script
+   0.0111 ms/frame  npe_execution.script
+   0.0110 ms/frame  z_mark_switch.script
+   0.0108 ms/frame  txr_mines.script
+   0.0097 ms/frame  battery_warning.script
+   0.0086 ms/frame  grok_doom_weapons_inspect.script
+   0.0082 ms/frame  level_environment.script
+   0.0080 ms/frame  liz_inertia_expanded_crawl.script
+   0.0079 ms/frame  lam2.script
+   0.0079 ms/frame  z_3dss_scope_late.script
+   0.0078 ms/frame  bind_anomaly_field.script
+   0.0073 ms/frame  ssfx_wetness.script
+   0.0072 ms/frame  animation_common.script

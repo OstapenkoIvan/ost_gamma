@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_ostprof">
+		<text>Ost — Profiler</text>
+	</string>
+	<string id="ui_mcm_ostprof_title">
+		<text>Ost — Script profiler</text>
+	</string>
+	<string id="ui_mcm_ostprof_enable">
+		<text>Enable profiling</text>
+	</string>
+	<string id="ui_mcm_ostprof_enable_desc">
+		<text>Measures the time of every script callback handler and of the time event queues. Profiling itself adds a small load, keep it off for normal play. Turning it off fully restores the original code.</text>
+	</string>
+	<string id="ui_mcm_ostprof_report_min">
+		<text>Auto report, min</text>
+	</string>
+	<string id="ui_mcm_ostprof_report_min_desc">
+		<text>Every N minutes of real time writes a report to ost_profiler_report.txt in the appdata folder (next to the logs) and appends it to ost_profiler_history.txt. 0 = only on demand.</text>
+	</string>
+	<string id="ui_mcm_ostprof_top">
+		<text>Report rows</text>
+	</string>
+	<string id="ui_mcm_ostprof_top_desc">
+		<text>How many of the heaviest handlers go into the report file.</text>
+	</string>
+	<string id="ui_mcm_ostprof_log_top">
+		<text>Log rows</text>
+	</string>
+	<string id="ui_mcm_ostprof_log_top_desc">
+		<text>How many summary rows to copy into the game log. 0 = header only.</text>
+	</string>
+	<string id="ui_mcm_ostprof_notify">
+		<text>Notifications</text>
+	</string>
+	<string id="ui_mcm_ostprof_notify_desc">
+		<text>Short on-screen message when profiling starts, stops and a report is written.</text>
+	</string>
+	<string id="ui_mcm_ostprof_key">
+		<text>"Write report" key</text>
+	</string>
+	<string id="ui_mcm_ostprof_key_desc">
+		<text>Writes a report immediately. Unbound by default.</text>
+	</string>
+	<string id="ui_mcm_ostprof_btn_write">
+		<text>Write report now</text>
+	</string>
+	<string id="ui_mcm_ostprof_btn_write_desc">
+		<text>Writes a report covering the time since profiling started or was last reset. Works only while profiling is on.</text>
+	</string>
+	<string id="ui_mcm_ostprof_btn_reset">
+		<text>Reset statistics</text>
+	</string>
+	<string id="ui_mcm_ostprof_btn_reset_desc">
+		<text>Starts measuring from scratch. Useful right after a level load so loading spikes stay out of the report.</text>
+	</string>
+	<string id="st_ostprof_on">
+		<text>Profiler: on</text>
+	</string>
+	<string id="st_ostprof_off">
+		<text>Profiler: off</text>
+	</string>
+	<string id="st_ostprof_written">
+		<text>Profiler: report written (appdata/ost_profiler_report.txt)</text>
+	</string>
+	<string id="st_ostprof_write_fail">
+		<text>Profiler: could not write the file, summary is in the log</text>
+	</string>
+	<string id="st_ostprof_reset">
+		<text>Profiler: statistics reset</text>
+	</string>
+	<string id="ui_mcm_ostprof_on">
+		<text>Profiling on (starts by itself)</text>
+	</string>
+	<string id="ui_mcm_ostprof_on_desc">
+		<text>Profiling starts by itself on save load and every N minutes writes ost_profiler_report.txt and ost_profiler_history.txt (appdata folder). Profiling adds about 0.05 ms per frame. Turning it off fully restores the original code.</text>
+	</string>
+	<string id="ui_mcm_ostprof_ab">
+		<text>Ost Perf A/B test</text>
+	</string>
+	<string id="ui_mcm_ostprof_ab_desc">
+		<text>Measurement windows alternate: Ost Perf off, then on, and so on (window length = "report every N minutes"). Ost Perf MCM settings are not changed, the switch is temporary. The comparison of averages goes to ost_profiler_ab.txt. Untick to return Ost Perf to its own settings.</text>
+	</string>
+</string_table>

@@ -1,0 +1,198 @@
+1 G.A.M.M.A. Press Key to Drop Item {'script': 1}
+7 Blobs Zaton SIN Defence {'script': 1, 'cfg_misc': 1, 'cfg_sim': 1}
+10 Oleh's Tasks Crash Fixes {'script': 3, 'cfg_misc': 1}
+12 Jack Harris's HUBs Tweaks {'cfg_logic': 17, 'cfg_sim': 8}
+13 Jack Harris's Better Knife Skinning {'script': 1, 'script_other': 2}
+14 Jack Harris's Anti Lag {'script_other': 13, 'script': 4}
+15 Disable Bounty Squads by Jack Harris {'script': 1}
+16 Scrunkly's Collection of Mods {'script': 1, 'script_other': 2}
+18 463- Tasks QoL Pack - Serious {'script': 13, 'script_other': 14, 'cfg_misc': 1}
+33 437- Weighted NPC Random Loadouts - SD {'script': 1, 'cfg_loadout': 1}
+35 Oleh's NPC Footstep Sounds {'cfg_materials': 8, 'script_other': 1, 'cfg_ai': 1}
+36 Oleh's Miscellaneous Sound Improvements {'cfg_materials': 9, 'script_other': 19, 'script': 2, 'cfg_misc': 3, 'cfg_sim': 2, 'cfg_logic': 16, 'cfg_items': 1}
+37 Oleh's Extended MovementSFX {'cfg_materials': 1, 'script_other': 8}
+38 Oleh's Weapons Sounds Tweaks and Fixes {'script': 3, 'script_other': 9, 'cfg_misc': 1, 'cfg_weapon': 20}
+41 G.A.M.M.A. Guns Have No Condition {'script': 2, 'script_other': 5}
+42 417- New Extensible RF Sources - Catspaw {'script_other': 5, 'script': 1, 'cfg_logic': 15, 'cfg_items': 1}
+43 416- Devices of Anomaly Redone - BarryBogs {'script_other': 11, 'script': 1, 'cfg_logic': 16}
+45 447- FDDA Redone - lizzardman {'script_other': 51, 'script': 7, 'cfg_items': 7}
+46 287- G.A.M.M.A. Massive Text Overhaul Project - SageDaHerb and Dr.Pr1nkos {'script': 1, 'script_other': 3}
+47 G.A.M.M.A. Short Psi Storms {'script': 1}
+50 290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot {'script_other': 18, 'script': 1}
+52 189- Beef's NVG - theRealBeef {'script_other': 2, 'script': 1}
+56 461- GAMMA Immaculate Munitions Pack GIMP - andtheherois {'script_other': 4, 'script': 1, 'cfg_weapon': 51, 'cfg_items': 64}
+57 410- 3DSS for GAMMA - Redotix99 & Andtheherois & party50 {'script_other': 56, 'script': 4, 'cfg_misc': 1, 'cfg_items': 36, 'cfg_weapon': 111}
+61 Retrogue's Additional Weapons {'script': 3, 'cfg_weapon': 11, 'cfg_items': 3, 'cfg_loadout': 1}
+64 472- Dark Signal Amplified Footsteps Extended - Shrike & oleh5230 {'cfg_materials': 1, 'script_other': 8}
+68 G.A.M.M.A. NPCs cannot see through foliage - Tosox Version {'cfg_materials': 1}
+69 G.A.M.M.A. Vices are free {'script_other': 1, 'script': 1}
+70 G.A.M.M.A. NPCs Faster Reactions {'cfg_ai': 2}
+71 G.A.M.M.A. AI Rework {'script_other': 5, 'script': 6, 'cfg_logic': 11, 'cfg_sim': 41, 'cfg_ai': 2}
+78 SixSloth's & Veerserif's Hideout Furnitures 2.2.1 GAMMA patch {'script': 1, 'script_other': 2, 'cfg_items': 5}
+90 Teivaz's Gunslinger Exo Animations Port {'script_other': 1, 'cfg_ai': 1, 'cfg_items': 2}
+94 Oflin's and Noot Noot's Pointless Yellow Task Recoloring DLTX {'cfg_misc': 1}
+102 LSZ AI Tweaks {'cfg_ai': 4}
+103 330- Personal Adjustable Waypoint - Catspaw {'script_other': 8, 'script': 1, 'cfg_logic': 12, 'cfg_misc': 1}
+104 Kute's Free Zoom Rewrite {'script': 1, 'script_other': 3}
+106 Grulag's In-game G.A.M.M.A. Manual {'script': 1}
+108 Grok's and Darkasleif's Armor Exchange {'script': 2}
+109 Grok's & Bert's Casings Falling Sounds {'script': 1}
+110 Garbage Transition Point in Rostok CLOSER {'script_other': 1, 'cfg_logic': 1, 'cfg_items': 1}
+118 G_FLAT's Individualy Recruitable Companions {'script_other': 2, 'script': 1}
+122 FishWings XR Reach Task Script Fix {'script': 1}
+123 Fermuto's Part Disassembly Fix {'script': 1}
+124 Demonized More Dangerous Phantoms {'script': 1, 'script_other': 1}
+128 Darkasleif's Stop Selling Documents {'script': 1}
+138 Anomaly 1.5.2 fixes {'script': 1, 'script_other': 1, 'cfg_logic': 1}
+142 G.A.M.M.A. ZCP 1.4 Balanced Spawns {'script_other': 20, 'script': 5, 'cfg_misc': 3}
+143 G.A.M.M.A. X10 spawn rebalance {'script_other': 1, 'cfg_ai': 1, 'cfg_logic': 2}
+144 479- Voiced Actor Refined - SaloEater {'script_other': 11, 'script': 2}
+147 G.A.M.M.A. Vehicles in Darkscape {'script': 1}
+151 G.A.M.M.A. Stealth Crash Fix {'script': 1}
+152 G.A.M.M.A. Snipers Remover {'script': 1}
+160 G.A.M.M.A. No NPC Friendly Fire {'script': 1}
+162 G.A.M.M.A. Light Sources Spawner {'script': 1, 'script_other': 1, 'cfg_items': 1}
+167 G.A.M.M.A. Quests Rebalance {'script': 7, 'cfg_logic': 1, 'cfg_misc': 13, 'cfg_items': 1}
+168 G.A.M.M.A. Disguise does not remove patches {'script': 1}
+169 G.A.M.M.A. Crook's Identification UI Fix {'script': 2}
+172 G.A.M.M.A. Burer Fix {'cfg_ai': 1}
+177 G.A.M.M.A. Alife optimization {'cfg_sim': 5, 'cfg_logic': 5}
+178 G.A.M.M.A. Alife fixes {'script_other': 1, 'script': 1, 'cfg_logic': 8}
+179 G.A.M.M.A. Additional Storylines fixes {'script_other': 1, 'script': 1, 'cfg_logic': 12, 'cfg_sim': 10, 'cfg_misc': 1}
+185 G.A.M.M.A. No harmonica {'script': 2}
+187 G.A.M.M.A. DNPCAV Crash Fix {'script': 1}
+193 G.A.M.M.A. Weapon Pack {'script_other': 18, 'script': 7, 'cfg_weapon': 72, 'cfg_loadout': 19, 'cfg_items': 28}
+194 423- Mossberg 590 Reanimation - SoulCrystal {'script_other': 23, 'script': 2, 'cfg_loadout': 4, 'cfg_weapon': 2, 'cfg_items': 2}
+196 G.A.M.M.A. Large Files {'script': 3, 'script_other': 4, 'cfg_weapon': 28, 'cfg_items': 1, 'cfg_loadout': 1}
+199 G.A.M.M.A. Sin and Mutants are Allies {'script': 1}
+201 G.A.M.M.A. Radiation Effects Overhaul {'script_other': 1, 'script': 1}
+204 G.A.M.M.A. Psy Fields in the North {'script': 1}
+206 G.A.M.M.A. Outfits Balances {'cfg_ai': 1, 'cfg_items': 1}
+207 G.A.M.M.A. NPC Spawns {'cfg_sim': 466, 'cfg_logic': 29}
+208 G.A.M.M.A. Mutants Overhaul {'cfg_ai': 7}
+209 G.A.M.M.A. Agroprom Underground Transition Randomizer {'script_other': 1, 'cfg_misc': 1}
+210 G.A.M.M.A. Agroprom Underground Remake {'script_other': 2, 'cfg_sim': 1, 'cfg_ai': 1}
+211 G.A.M.M.A. Miracle Machine Remake {'cfg_ai': 1, 'cfg_logic': 4}
+214 G.A.M.M.A. Enhanced Recoil {'script': 1}
+215 G.A.M.M.A. Close Quarter Combat {'script_other': 3, 'script': 1, 'cfg_ai': 3, 'cfg_weapon': 2, 'cfg_items': 1}
+216 G.A.M.M.A. Better Quick Release System {'script': 1}
+220 G.A.M.M.A. Actor Damage Balancer {'script': 2, 'script_other': 3, 'cfg_ai': 1}
+228 G.A.M.M.A. UI {'script_other': 11, 'script': 3, 'cfg_weapon': 1, 'cfg_items': 4}
+230 G.A.M.M.A. Artefacts Reinvention {'script_other': 10, 'script': 10, 'cfg_ai': 1, 'cfg_logic': 75, 'cfg_sim': 46, 'cfg_misc': 1, 'cfg_items': 7}
+232 G.A.M.M.A. Starting Loadouts {'script': 1, 'script_other': 1, 'cfg_weapon': 1, 'cfg_loadout': 2}
+234 G.A.M.M.A. Rare Stashes Balance {'script_other': 2, 'script': 2, 'cfg_items': 1}
+235 G.A.M.M.A. NPC Loot Claim Remade {'script': 2, 'script_other': 1}
+236 G.A.M.M.A. NPC Loadouts {'cfg_loadout': 18}
+239 G.A.M.M.A. Lottery Rebalance {'script': 1}
+240 G.A.M.M.A. Killing Friends Reduces Goodwill {'script': 1}
+241 G.A.M.M.A. Helmets need armor repair kits {'script': 1, 'cfg_items': 1}
+245 G.A.M.M.A. Cannot Sell Guns and Armors {'script': 1}
+246 G.A.M.M.A. Economy (don't disable, turn on Black Market to buy gear) {'script': 9, 'script_other': 11, 'cfg_ai': 1, 'cfg_logic': 2, 'cfg_sim': 1, 'cfg_misc': 1, 'cfg_items': 89}
+247 G.A.M.M.A. Dynamic Tasks Balance {'script': 1, 'cfg_misc': 2, 'cfg_loadout': 1, 'cfg_items': 1}
+252 G.A.M.M.A. Cooking Overhaul {'script': 1, 'script_other': 2, 'cfg_items': 1}
+255 G.A.M.M.A. Armors repair like WPO {'script': 1}
+258 501- Zone Recycle Bin - Catspaw {'script_other': 3, 'script': 1, 'cfg_items': 3}
+266 491- Uzi Family - SoulCrystal {'script_other': 2, 'cfg_weapon': 5, 'cfg_items': 16, 'cfg_loadout': 1}
+267 490- MSBS Grot - Bert {'script_other': 1, 'script': 1, 'cfg_weapon': 7, 'cfg_items': 27, 'cfg_loadout': 1}
+269 487- MAC10 Quality Control - SoulCrystal {'script_other': 9, 'cfg_weapon': 4, 'cfg_loadout': 1}
+270 486- Billwa's Weapon Collection - SeDzhiMol & Billwa {'cfg_weapon': 7, 'cfg_loadout': 3, 'cfg_items': 8}
+271 485- Escape From Tarkov MTS-255 Shotgun Revolver - frostychun {'script': 1, 'cfg_items': 1, 'cfg_loadout': 1}
+274 480- Squad Filler - xcvb {'script': 1}
+277 474- Arena Crowd Sound Reactions Restored - MFB {'cfg_logic': 8, 'cfg_misc': 1}
+278 470- Gadgets for Hideout Furniture - DoktorDauerfeuer {'script_other': 4, 'script': 1, 'cfg_items': 5}
+285 458- Repair Notifications - SaloEater {'script_other': 5, 'script': 1}
+286 455- EFT RSH-12 - frostychun {'script': 1, 'cfg_items': 1, 'cfg_loadout': 1}
+287 453- Items Model Drop After Usage - Kute {'cfg_materials': 4, 'script_other': 2, 'cfg_items': 1}
+288 451- Ashot and Yar Special Delivery Quest - FreeStalkerLhan {'script_other': 2, 'cfg_misc': 1}
+289 450- Useful Idiots - bellyillish {'script_other': 14, 'cfg_logic': 1, 'cfg_ai': 7}
+295 433- UDP-9 Carbine - Pilliii {'script_other': 4, 'script': 1, 'cfg_weapon': 3, 'cfg_loadout': 2, 'cfg_items': 7}
+296 432- BRN-180 Assault Rifle - JMerc75 {'cfg_weapon': 1, 'cfg_items': 5, 'cfg_loadout': 1}
+297 Oleh's Bolt Impact Sounds {'cfg_materials': 4}
+298 Teamson & Oleh's Bullet and Grenade Impact Sounds {'cfg_materials': 4}
+299 426- Dynamic Emission Cover - Utjan {'script': 2, 'script_other': 1}
+300 425- Dynamic News Manager Fixes and Tweaks - dEmergence {'script': 1}
+304 415- M98B Reanimation - frostychun {'cfg_weapon': 2, 'cfg_loadout': 1}
+307 413- Milspec PDA - Catspaw {'script_other': 10, 'script': 1, 'cfg_logic': 1, 'cfg_items': 2}
+308 408- BAS Pistols Reanimation Pack - frostychun {'cfg_loadout': 1}
+309 407- IWP MP9 - frostychun {'cfg_weapon': 2, 'cfg_items': 1, 'cfg_loadout': 1}
+310 406- Random RPK Reanimation - Firebreath {'script_other': 3, 'script': 1, 'cfg_weapon': 1, 'cfg_loadout': 2}
+311 405- IWP Benelli - frostychun {'script': 1, 'cfg_items': 1, 'cfg_loadout': 1}
+312 404- DesertTech MDR Pack - Andtheherois & Bert {'script_other': 5, 'script': 1, 'cfg_weapon': 3, 'cfg_items': 6, 'cfg_loadout': 1}
+313 403- New Tasks - iTheon {'script': 16, 'script_other': 18, 'cfg_logic': 15, 'cfg_misc': 1, 'cfg_sim': 1, 'cfg_items': 4}
+317 395- Pripyat Department Store Open Doors - ComradeCatilina {'cfg_logic': 2}
+324 385- Even More Hideout Furnitures - facelessez {'cfg_logic': 1, 'cfg_items': 9}
+330 372- Guitar Position Fix - VodoXleb {'script': 1}
+337 363- Winchester 1892 - billwa {'script_other': 10, 'cfg_items': 7, 'cfg_loadout': 1}
+340 359- Pretty Pistols Reanimated - FIREBREATH {'script_other': 1, 'script': 1}
+344 355- Steyr Scout - JMerc75 {'cfg_weapon': 3, 'cfg_items': 7, 'cfg_loadout': 1}
+357 339- XM4 Rifle - KeatonB_08 {'script': 1, 'cfg_weapon': 2, 'cfg_items': 1, 'cfg_loadout': 1}
+360 336- Item UI Improvements - Utjan {'script_other': 4, 'script': 2}
+364 332- QoL Patch to Tweak_Breeki's RF Receiver Hidden Packages - Cookbook {'script': 1, 'script_other': 2}
+366 329- Fair Fast Travel 2.7+ - Catspaw {'script_other': 11, 'cfg_logic': 3}
+368 327- Semi Radiant AI - xcvb {'script_other': 1, 'script': 1, 'cfg_logic': 22, 'cfg_sim': 69}
+379 316- SPAS12 Reanimation & Remodel - Firebreath {'script_other': 11, 'script': 1, 'cfg_weapon': 1}
+380 315- SVU Reanimation & Remodel - BarryBogs {'script_other': 9, 'script': 1}
+386 303- Dark Signal UI Audio - Shrike {'script': 1}
+396 292- Ithaca M37 Shotgun - Blackgrowl {'script_other': 10, 'cfg_weapon': 1, 'cfg_items': 13, 'cfg_loadout': 2}
+397 291- Configurable Balanced Mutants - izperehoda {'cfg_ai': 1, 'cfg_items': 1}
+399 288- ACE52 Rifle Replacer - Firebreath {'script_other': 9, 'script': 1, 'cfg_weapon': 3, 'cfg_items': 2, 'cfg_loadout': 2}
+408 277- Tommy Gun - Firebreath {'script_other': 9, 'script': 1, 'cfg_weapon': 5, 'cfg_items': 3, 'cfg_loadout': 2}
+411 268- VSSK Reanimation and Remodel - BarryBogs {'script_other': 9, 'script': 1, 'cfg_weapon': 1, 'cfg_items': 19}
+417 254- Better RF Receiver sound - Coverdrave {'script': 2, 'script_other': 1}
+422 248- Night Mutants - xcvb {'script_other': 1, 'cfg_sim': 1}
+423 247- Player Icon Fix - MissingnoBW {'script': 1}
+425 245- Hideout Furniture - Aoldri {'script_other': 34, 'script': 1, 'cfg_misc': 2, 'cfg_items': 30}
+429 235- Weapon Cover Tilt - Demonized {'script': 11, 'script_other': 4}
+430 234- Dynamic Anomalies Overhaul - Demonized {'script_other': 13, 'cfg_misc': 1, 'cfg_items': 1}
+433 227- Increased Companions Distance - Dhatri {'script': 2, 'cfg_logic': 1}
+435 225- Placeable Campfires - xcvb {'script_other': 3, 'cfg_logic': 1, 'cfg_items': 1}
+438 452- Interaction Dot Marks - Catspaw {'script_other': 25, 'cfg_logic': 3}
+442 311- NPC Stop Looting Dead Bodies - DTTheGunslinger {'script': 1, 'cfg_ai': 1}
+444 205- Old to ammo to new ammo converter (less item bloat) - Great_Day {'script': 1}
+449 197- New Storylines (DLTX minimodpack) - Demonized {'script': 3, 'script_other': 5, 'cfg_logic': 37, 'cfg_sim': 35, 'cfg_misc': 6, 'cfg_items': 1, 'cfg_loadout': 1}
+450 196- DLTX Minimodpack - Demonized {'script_other': 3, 'cfg_items': 3, 'cfg_loadout': 1, 'cfg_ai': 1}
+461 181- Ballistics Overhaul (GBOOBS) - Grokitach {'script': 3, 'cfg_ai': 2, 'cfg_weapon': 4}
+477 163- Identification UI - CrookR {'script': 1}
+479 161- Improved player and NPCs ranks (longer for player, faster for companions) - mandothreesixtee {'script_other': 2, 'cfg_ai': 1}
+480 160- Military not attacked by duty at Rostok - GhenTuong {'script': 1}
+481 159- Extra level transitions - Demonized {'script_other': 3, 'cfg_logic': 1, 'cfg_items': 4}
+482 158- ABF - Jurkonov {'script_other': 3, 'cfg_ai': 3}
+483 157- Fixed Player Thermal Res - Indescript {'cfg_ai': 1}
+484 156- No Exos in the South - Grokitach {'script': 2, 'cfg_ai': 2}
+485 155- UNISG Trader Fix - Qball {'script': 1, 'cfg_logic': 3, 'cfg_misc': 1}
+486 154- RF Receiver Tasks - Tweaki_Breeki {'script': 2, 'cfg_items': 1}
+487 153- More Dynamic Tasks - xcvb {'cfg_misc': 1, 'cfg_items': 1}
+488 152- Configurable loot condition - dph {'script_other': 3, 'script': 1}
+490 149- Upgrades pricing overhaul - KronQ {'script_other': 4, 'cfg_misc': 21, 'cfg_sim': 4, 'cfg_items': 1}
+491 148- Outfit Drop Chance - arti {'script': 1}
+502 135- Undercover Communications - Banjaji {'script': 1}
+507 129- Mask Reflections - shader fix - Grokitach {'script': 2}
+508 128- Guide Tasks Fix - RavenAscendant {'script': 1}
+510 126- Companions no headlamps in Stealth - Tweaki_Breeki {'script': 1}
+511 125- New Safe Zones - Tweaki_Breeki {'script': 2, 'cfg_logic': 1, 'cfg_items': 1}
+513 123- Modular Tweaks - Vintar0 {'script': 3, 'cfg_ai': 5, 'cfg_weapon': 1}
+518 118- Gotta go Also Slow - reter {'script': 1}
+519 117- Gotta Go Fast - Grokitach {'script': 2, 'script_other': 2}
+520 116- Dialogues Expanded - indyora {'script_other': 1, 'script': 1, 'cfg_misc': 1}
+522 114- Aslan Lottery Fixes - Starcry_ {'script': 1}
+527 108- Remove dropping weapons from damage - Great_Day {'script_other': 1, 'script': 2}
+540 95- Doom-like weapon inspection - Grokitach {'script': 1}
+542 92- Vityaz Replacer Remake - Blackgrowl {'script_other': 12, 'script': 1, 'cfg_weapon': 3}
+543 91- Pretty Pistols Pack - Blackgrowl {'script_other': 2, 'cfg_weapon': 33, 'cfg_items': 11, 'cfg_loadout': 1}
+558 76- BAS patch 28-12-21 (2nd 76) - Mich {'script_other': 3, 'cfg_weapon': 42, 'cfg_loadout': 13, 'cfg_items': 47}
+559 76- Boomsticks and Sharpsticks - Mich {'script_other': 5, 'script': 1, 'cfg_weapon': 99, 'cfg_items': 48, 'cfg_loadout': 13}
+573 62- Stash Overhaul No Loot - Grokitach {'script_other': 1, 'script': 1, 'cfg_items': 1}
+574 61- Stash Overhaul TBFix - Grokitach {'script': 1}
+575 60- Stash Overhaul - Grokitach {'script_other': 1, 'script': 1, 'cfg_items': 2}
+576 59- Fixes bugged stashes - Tweaki_Breeki {'script': 1, 'cfg_items': 1}
+577 58- New Stashes Location - Tweaki_Breeki {'script': 1, 'cfg_items': 1}
+579 56- Phantoms at low psy health - xcvb {'script_other': 1, 'cfg_sim': 1}
+585 47- Powered Exos - arti {'script': 1, 'script_other': 4, 'cfg_items': 4}
+586 46- Outfits Affects Movespeed - arti {'script_other': 2, 'script': 2, 'cfg_items': 1}
+587 45- Stealth Overhaul - xcvb {'script_other': 4, 'script': 3, 'cfg_ai': 3}
+601 29- Dux's Innemurable Characters Kit - DuxFortis {'cfg_ai': 1, 'cfg_misc': 1, 'cfg_sim': 3, 'cfg_items': 1, 'cfg_loadout': 1}
+606 23- THAP Rework - IENCE {'cfg_ai': 1}
+609 19- Horror Overhaul - DesmanMetzger {'script': 2, 'cfg_logic': 2, 'cfg_misc': 1}
+616 11- Preblowout Murder - Ethylia {'script': 1}
+622 5- Anomaly Radio Extended - DesmanMetzger {'script_other': 1, 'cfg_logic': 5, 'cfg_sim': 1, 'cfg_misc': 2}
+624 3- Soundscape Overhaul - Solarint {'cfg_ai': 15}

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_ostperf">
+		<text>Ost — Ускорение скриптов</text>
+	</string>
+	<string id="ui_mcm_ostperf_title">
+		<text>Ost — Ускорение скриптов</text>
+	</string>
+	<string id="ui_mcm_ostperf_cache">
+		<text>Кэш порядка обработчиков</text>
+	</string>
+	<string id="ui_mcm_ostperf_cache_desc">
+		<text>Игра при каждой рассылке события заново сортирует список обработчиков. С кэшем список сортируется один раз и пересобирается только при изменении. Порядок вызова тот же.</text>
+	</string>
+	<string id="ui_mcm_ostperf_selfcheck">
+		<text>Самопроверка кэша</text>
+	</string>
+	<string id="ui_mcm_ostperf_selfcheck_desc">
+		<text>Раз в две секунды сверяет кэш с настоящим списком. При расхождении кэш выключается до конца сессии и пишет строку в лог.</text>
+	</string>
+	<string id="ui_mcm_ostperf_guards">
+		<text>Быстрая проверка охранников баз</text>
+	</string>
+	<string id="ui_mcm_ostperf_guards_desc">
+		<text>Заменяет медленный перебор всех охранников в Guards Spawner на поиск по таблице. Поведение охранников то же.</text>
+	</string>
+	<string id="ui_mcm_ostperf_speed">
+		<text>Не пересчитывать ту же скорость</text>
+	</string>
+	<string id="ui_mcm_ostperf_speed_desc">
+		<text>Скорость игрока пересчитывается только когда множитель действительно изменился.</text>
+	</string>
+</string_table>
