@@ -1,6 +1,6 @@
 # Документы Claude Docs
 
-- Требования к ИИ: https://claude.ai/artifact/B5y2TpsoMGWBNhKLf6VyQ6
+- Требования к ИИ: https://claude.ai/artifact/B5y2TpsoMGWBNhKLf6VyQ6 — перенесено в `docs/knowledge/AI_REQUIREMENTS.md` (18.12), основная копия теперь там
 - GAMMA ИИ: фракции: https://claude.ai/artifact/X7Yw7o7x1GhWi31FKEdSA8
 - GAMMA ИИ: план реализации: https://claude.ai/artifact/Y8v3VMKSKP7MPLb5QiD3b1
 - GAMMA ИИ: разбор AlifePlus и AlifeTactics: https://claude.ai/artifact/5b2n46ihCYdTT5hZrso1c4
