@@ -207,3 +207,15 @@
 ## 2026-12-18 13:2x: переезд в репозиторий
 - База перенесена в github.com/OstapenkoIvan/ost_gamma (ветка main, коммит 9670471). С этого момента репозиторий — единственный источник истины; копия /home/claude/audit в старом чате больше не обновляется.
 - Справочные данные: data/ref-data.tgz.part00..01 (sha256 в data/ref-data.sha256), разворачивает bootstrap.sh вместе со ссылками /home/claude/{audit/*,probe,flash,perf,prof,patch35,patch36,hud,slowmo,fb,pmfix,check,mcmsim,scripts,ivan_in} и /tmp/<tools/tmp/*>. На чистой машине bootstrap ещё не прогонялся — первый тред проекта = проверка.
+
+## 2026-12-19 (ночь 18→19.12): прокачка и снаряжение NPC — указатель
+Полные цепочки с файлом и строкой: `research/xp/npc_progression.md`. Здесь только то, что важно другим темам.
+- **Ранг в движке не различает NPC:** ai_stalker.cpp:763-779 делает clamp(rank,0,100), ранги в игре 1000+ → у всех разброс ×0.8, иммунитет ×1.0 ([ranks_properties], GAMMA Economy game_relations.ltx:254-260).
+- **Точность NPC:** ai_stalker_fire.cpp:75-140; зависит от стойки/движения и от прицела (IsScopeAttached + zoom_state), не от ранга. Lua-крючок `npc_shot_dispersion` (_g.script:1213) — 0 подписчиков, свободный рычаг.
+- **target_prior.script (GAMMA Economy)** перехватывает `simulation_objects.evaluate_prior` (:92) и `sim_board.simulation_board:get_squad_target` (:219): приоритет точки × коэффициент «локация × ранг командира» (:160-200). Тема «моды ИИ / симуляция»: записи о выборе цели отряда по `simulation_objects.script` надо читать с учётом этого перехвата.
+- **Обыск трупов и подбор вещей у обычных NPC выключены:** Useful Idiots `illish/patches/xr_corpse_detection.lua`, `xr_gather_items.lua`, настройка `idiots/options/noNpcLooting` (по умолчанию в GAMMA включена; у Ивана true в старом файле настроек).
+- **Оффлайн-бой** (sim_offline_combat.script :333-350): идёт только на локациях, где обычных отрядов больше ceil(30×(1+1.5)/2)=38 при настройках Ивана.
+- **Оружие NPC:** xrs_rnd_npc_loadout.script (мод 437) по событию se_stalker_on_spawn, один раз; таблицы G.A.M.M.A. NPC Loadouts. `loadouts_injector.script` и `remove_gun_from_loadout.script` — пустые файлы.
+- **Броня NPC:** grok_bo.script:736-786, по имени модели; модель из профиля. Сохраняемая смена модели: xr_motivator.script:77-85 (`se_obj_state.visual`).
+- **Инструменты:** `tools/scripts/mkwin.py` (вид победителей /tmp/win, запускать после bootstrap), `eg.sh` (поиск по включённым модам), `ltxdb.py` (LTX как в движке, с DLTX), `npc_gear.py`.
+- **Зонд v1.4:** реестр NPC `ost_ai_probe_npc.csv`, разбор `research/xp/npc_stats.py` (см. `docs/mods/ai-probe.md`).
