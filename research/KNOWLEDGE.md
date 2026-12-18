@@ -207,3 +207,8 @@
 ## 2026-12-18 13:2x: переезд в репозиторий
 - База перенесена в github.com/OstapenkoIvan/ost_gamma (ветка main, коммит 9670471). С этого момента репозиторий — единственный источник истины; копия /home/claude/audit в старом чате больше не обновляется.
 - Справочные данные: data/ref-data.tgz.part00..01 (sha256 в data/ref-data.sha256), разворачивает bootstrap.sh вместе со ссылками /home/claude/{audit/*,probe,flash,perf,prof,patch35,patch36,hud,slowmo,fb,pmfix,check,mcmsim,scripts,ivan_in} и /tmp/<tools/tmp/*>. На чистой машине bootstrap ещё не прогонялся — первый тред проекта = проверка.
+
+## 2026-12-18 14:5x: трава (подробно docs/visual/grass.md)
+- Рендер травы (xray-monolith all-in-one-vs2022-wpo, src/Layers/xrRender): DetailManager_Decompress.cpp:122-124 d_size=ceil(2 м/r__detail_density) => сетка d_size² на клетку 2×2 м; :154-165 дизеринг по яркости из level.details; :257 масштаб × r__detail_height. xrRender_console.cpp:1392 density 0.04..1, :1394 height 0.5..2, :1395 details_reload, :1846 radius; :579-588 dm_size=floor(radius/4)*2.
+- GAMMA 0.9.5.1 ставит detail_density 0.7 (MCM values axr_options.ltx:4283), у Ивана user.ltx:537 то же, radius 110, height 0.5. Старый GAMMA (версия 920): 0.25.
+- Трава не в коллизии: зрение NPC (Feel_Vision.cpp:243 ObjectSpace.RayQuery) её не учитывает.
