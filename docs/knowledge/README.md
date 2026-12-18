@@ -25,6 +25,7 @@
 | `../../docs/gear/db/README.md` | **справочник снаряжения** из конфигов сборки: все стволы (база / сборка после прокачки / киты), патроны, 161 костюм, шлемы, броня NPC; шпаргалки по ролям `roles_outfits.md`, `roles_weapons.md`; генератор `tools/gear/gear_db.py` (18–19.12) |
 | `../../docs/gear/` | снаряжение Ивана и сравнения (`suits.md`, `helmets.md`, `weapons.md`, `ammo_armor.md`) |
 | `../../docs/mods/` | по файлу на каждый мод Ost |
+| `../../tools/scripts/pe_tool.py` | файлы частиц: прочитать эффект из particles.xr, проверить свой .pe так, как его читает движок |
 | `../../docs/concepts/` | подробные концепции модов (ИИ фракций, заметность врагов) |
 | `../../docs/links.md` | документы Claude Docs (требования, план, разборы) |
 
@@ -34,7 +35,7 @@
 | Тема | Ветка | Где находки |
 |---|---|---|
 | Разбор модов ИИ | `claude/project-thread-liw56a` | раздел 9 `research/mods_ai/MODS_AI.md` (xr_danger, Useful Idiots перекрывает is_danger) |
-| Заметность врагов и трассеры | `claude/project-thread-cgweqo` | запись 18.12 11:50 в `research/KNOWLEDGE.md` |
+| Заметность врагов и трассеры | `claude/project-thread-hibhbd` (продолжение cgweqo, ночь 18→19.12) | записи 18.12 11:50 и «ночь» в `research/KNOWLEDGE.md`, `docs/mods/enemy-tracers.md`, `docs/concepts/enemy-visibility.md` |
 | Баланс опыта | `claude/project-thread-tzcr2i` | `research/xp/xp_findings_1218.md` |
 
 Когда ветка попадает в `main`, строку из этой таблицы убрать, а шпаргалку перенести в таблицу «Проверенные знания».
