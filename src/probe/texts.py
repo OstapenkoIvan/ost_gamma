@@ -2,7 +2,7 @@ from xml.sax.saxutils import escape
 import os
 RU={
 'ui_mcm_menu_ostprobe':'Ost — AI Probe',
-'ui_mcm_ostprobe_title':'Ost — зонд ИИ',
+'ui_mcm_ostprobe_title':'Ost — зонд ИИ (на Ost Core)',
 'ui_mcm_ostprobe_enable':'Включить зонд',
 'ui_mcm_ostprobe_enable_desc':'Зонд ничего не меняет в игре, только читает данные и пишет их в файлы в папке appdata. Пока выключен, кнопки и клавиши зонда не работают.',
 'ui_mcm_ostprobe_notify':'Уведомления',
@@ -45,10 +45,11 @@ RU={
 'st_ostprobe_rec_on':'Зонд: запись идёт',
 'st_ostprobe_rec_off':'Зонд: запись остановлена',
 'st_ostprobe_write_fail':'Зонд: не удалось открыть файл',
+'st_ostprobe_no_core':'Зонд: нужен мод Ost Core 0.1 (интерфейс 1) — зонд выключен',
 }
 EN={
 'ui_mcm_menu_ostprobe':'Ost — AI Probe',
-'ui_mcm_ostprobe_title':'Ost — AI probe',
+'ui_mcm_ostprobe_title':'Ost — AI probe (on Ost Core)',
 'ui_mcm_ostprobe_enable':'Enable the probe',
 'ui_mcm_ostprobe_enable_desc':'The probe changes nothing in the game, it only reads data and writes it to files in the appdata folder. While disabled, its buttons and keys do nothing.',
 'ui_mcm_ostprobe_notify':'Notifications',
@@ -91,6 +92,7 @@ EN={
 'st_ostprobe_rec_on':'Probe: recording',
 'st_ostprobe_rec_off':'Probe: recording stopped',
 'st_ostprobe_write_fail':'Probe: could not open the file',
+'st_ostprobe_no_core':'Probe: needs the Ost Core 0.1 mod (interface 1) - the probe is off',
 }
 assert set(RU)==set(EN)
 for lang,D in (('rus',RU),('eng',EN)):

@@ -4,7 +4,7 @@
 		<text>Ost — AI Probe</text>
 	</string>
 	<string id="ui_mcm_ostprobe_title">
-		<text>Ost — AI probe</text>
+		<text>Ost — AI probe (on Ost Core)</text>
 	</string>
 	<string id="ui_mcm_ostprobe_enable">
 		<text>Enable the probe</text>
@@ -131,5 +131,8 @@
 	</string>
 	<string id="st_ostprobe_write_fail">
 		<text>Probe: could not open the file</text>
+	</string>
+	<string id="st_ostprobe_no_core">
+		<text>Probe: needs the Ost Core 0.1 mod (interface 1) - the probe is off</text>
 	</string>
 </string_table>

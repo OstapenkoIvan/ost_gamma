@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_ostcore">
+		<text>Ost — Core</text>
+	</string>
+	<string id="ui_mcm_ostcore_title">
+		<text>Ost — Core: основа модов Ost</text>
+	</string>
+	<string id="ui_mcm_ostcore_on">
+		<text>Core включён</text>
+	</string>
+	<string id="ui_mcm_ostcore_on_desc">
+		<text>Общий выключатель. Выключено — все моды Ost, работающие на Core (зонд, профайлер), замолкают, их подписки на события снимаются. Сам Core ничего в игре не меняет.</text>
+	</string>
+	<string id="ui_mcm_ostcore_notify">
+		<text>Оповещать об ошибках</text>
+	</string>
+	<string id="ui_mcm_ostcore_notify_desc">
+		<text>Если в моде Ost случилась ошибка, на экране появится сообщение (не чаще раза в минуту на одно место), а подробности с полным стеком лягут в appdata/ost_core_log.txt. Пришлите этот файл.</text>
+	</string>
+	<string id="ui_mcm_ostcore_timing">
+		<text>Замер времени обработчиков</text>
+	</string>
+	<string id="ui_mcm_ostcore_timing_desc">
+		<text>Для каждого обработчика модов Ost считает среднее и наибольшее время вызова. Стоит около 0,3 мкс на вызов. Результат — в сводке журнала.</text>
+	</string>
+	<string id="ui_mcm_ostcore_stats_min">
+		<text>Сводка в журнал, мин</text>
+	</string>
+	<string id="ui_mcm_ostcore_stats_min_desc">
+		<text>Каждые N минут реального времени пишет в журнал сводку: вызовы, ошибки, время каждого обработчика и шага. 0 — только при выходе и по кнопке.</text>
+	</string>
+	<string id="ui_mcm_ostcore_flush_sec">
+		<text>Запись файлов, сек</text>
+	</string>
+	<string id="ui_mcm_ostcore_flush_sec_desc">
+		<text>Как часто накопленные строки модов Ost пишутся в файлы. Кроме того, всё пишется при сохранении, смене уровня, выходе и фатальной ошибке Lua.</text>
+	</string>
+	<string id="ui_mcm_ostcore_err_off">
+		<text>Снимать после ошибок подряд</text>
+	</string>
+	<string id="ui_mcm_ostcore_err_off_desc">
+		<text>Если обработчик ошибся столько раз подряд, Core перестаёт его вызывать до перезагрузки. 0 — не снимать никогда (по умолчанию).</text>
+	</string>
+	<string id="ui_mcm_ostcore_debug">
+		<text>Подробный журнал</text>
+	</string>
+	<string id="ui_mcm_ostcore_debug_desc">
+		<text>Пишет в журнал отладочные строки модов Ost. Для обычной игры не нужно.</text>
+	</string>
+	<string id="ui_mcm_ostcore_btn_stats">
+		<text>Записать сводку сейчас</text>
+	</string>
+	<string id="ui_mcm_ostcore_btn_stats_desc">
+		<text>Пишет сводку статистики в appdata/ost_core_log.txt.</text>
+	</string>
+	<string id="ui_mcm_ostcore_btn_check">
+		<text>Самопроверка</text>
+	</string>
+	<string id="ui_mcm_ostcore_btn_check_desc">
+		<text>Повторяет самопроверку и пишет её в журнал: версии, моды Ost, события, чей код стоит в ключевых функциях, какие моды-режиссёры включены.</text>
+	</string>
+	<string id="st_ostcore_handler_error">
+		<text>Ost Core: ошибка в «%s», событие %s (раз: %d). Журнал: appdata/ost_core_log.txt</text>
+	</string>
+	<string id="st_ostcore_handler_off">
+		<text>Ost Core: обработчик «%s» (%s) снят после ошибок подряд</text>
+	</string>
+	<string id="st_ostcore_check_warn">
+		<text>Ost Core: самопроверка — расхождений: %d. Подробно: appdata/ost_core_log.txt</text>
+	</string>
+	<string id="st_ostcore_check_done">
+		<text>Ost Core: самопроверка записана, расхождений: %d</text>
+	</string>
+	<string id="st_ostcore_stats_written">
+		<text>Ost Core: сводка записана в appdata/ost_core_log.txt</text>
+	</string>
+	<string id="st_ostcore_iface">
+		<text>Ost Core: «%s» рассчитан на другую версию Core — мод выключен</text>
+	</string>
+</string_table>

@@ -1,0 +1,278 @@
+--[[
+	Ost Core 0.1 — слой событий.
+
+	Одна подписка в движке на событие, сколько бы модов Ost его ни слушали. Подписка ставится, когда
+	появился первый потребитель, и снимается, когда ушёл последний (ленивая подписка): выключенный
+	мод не оставляет нагрузки. Ярус подписки — поздний (CALLBACKS_POST), чтобы видеть результат чужих
+	подписчиков и не менять их порядок.
+
+	Каждый обработчик вызывается через xpcall: ошибка одного не обрывает остальных и не уходит в движок.
+	Ошибка пишется в журнал Core и показывается оповещением (решение Ивана 19.12). Для каждого
+	обработчика считаются вызовы, ошибки и время (таймер движка profile_timer, микросекунды).
+
+	Правила объединения ответов (запреты, множители) — в 0.2, вместе с первым модом, который
+	отвечает движку. В 0.1 таблица-флаг проходит через обработчики как есть.
+]]
+
+cfg = { timing = true, err_off = 0 }
+
+local subs    = {}   -- subs[событие] = { list = {записи}, fn = рассыльщик, reg = подписан в движке, n = рассылок }
+local master  = true -- Core включён (общая галочка MCM)
+local known   = nil  -- таблица intercepts из axr_main: какие события существуют
+local RESET_US = 1000000
+
+local function traceback(e)
+	if debug and debug.traceback then return debug.traceback(tostring(e), 2) end
+	return tostring(e)
+end
+
+-- таблица событий axr_main (local intercepts) по upvalue его функций. Ost Perf и профайлер подменяют
+-- callback_set / callback_unset / make_callback своими обёртками, поэтому сначала callback_add (его никто не
+-- подменяет), потом остальные, и внутрь обёрток (upvalue-функции) — до 3 уровней
+local function find_intercepts()
+	if not (debug and debug.getupvalue and axr_main) then return nil end
+	local seen = {}
+	local function scan(fn, depth)
+		if type(fn) ~= "function" or seen[fn] or depth > 3 then return nil end
+		seen[fn] = true
+		local i = 1
+		local inner = {}
+		while true do
+			local n, v = debug.getupvalue(fn, i)
+			if not n then break end
+			if n == "intercepts" and type(v) == "table" then return v end
+			if type(v) == "function" then inner[#inner + 1] = v end
+			i = i + 1
+		end
+		for j = 1, #inner do
+			local r = scan(inner[j], depth + 1)
+			if r then return r end
+		end
+		return nil
+	end
+	for _, name in ipairs({ "callback_add", "callback_set", "callback_unset", "make_callback" }) do
+		local r = scan(rawget(axr_main, name) or axr_main[name], 0)
+		if r then return r end
+	end
+	return nil
+end
+
+function intercepts()
+	if not known then known = find_intercepts() end
+	return known
+end
+
+-- существует ли событие; если таблицу найти не удалось — считаем, что существует
+function exists(ev)
+	local k = intercepts()
+	if not k then return true end
+	return k[ev] ~= nil
+end
+
+local function fn_label(fn)
+	if not (debug and debug.getinfo) then return "?" end
+	local info = debug.getinfo(fn, "S")
+	if not info then return "?" end
+	local src = info.short_src or info.source or "?"
+	local file = src:match("([^\\/]+)%.script") or src:match("([^\\/]+)$") or src
+	return file .. ":" .. tostring(info.linedefined or 0)
+end
+
+-------------------------------------------------------------------------------
+-- вызов одного обработчика
+-------------------------------------------------------------------------------
+local function on_error(rec, err)
+	local st = rec.st
+	st.errs = st.errs + 1
+	rec.err_row = rec.err_row + 1
+	local h = ost_core_mcm and ost_core_mcm._handler_error
+	if h then pcall(h, rec.client, rec.ev, st, err) end
+	local lim = tonumber(cfg.err_off) or 0
+	if lim > 0 and rec.err_row >= lim and not rec.dead then
+		rec.dead = true
+		rec.client._off_by_errors = (rec.client._off_by_errors or 0) + 1
+		local hh = ost_core_mcm and ost_core_mcm._handler_disabled
+		if hh then pcall(hh, rec.client, rec.ev, st) end
+		local s = subs[rec.ev]
+		if s then
+			local nl = {}
+			for i = 1, #s.list do if s.list[i] ~= rec then nl[#nl + 1] = s.list[i] end end
+			s.list = nl
+			sync(rec.ev)
+		end
+	end
+end
+
+local function call(rec, ...)
+	local st = rec.st
+	local ok, err
+	if rec.t and cfg.timing and rec.depth == 0 then
+		local t = rec.t
+		rec.depth = 1
+		t:start()
+		ok, err = xpcall(rec.fn, traceback, ...)
+		t:stop()
+		rec.depth = 0
+		local cur = t:time()
+		local dt = cur - rec.acc
+		if cur > RESET_US then rec.t = profile_timer(); rec.acc = 0 else rec.acc = cur end
+		if dt < 0 then dt = 0 end
+		st.us = st.us + dt
+		st.timed = st.timed + 1
+		if dt > st.max then st.max = dt end
+	else
+		rec.depth = rec.depth + 1
+		ok, err = xpcall(rec.fn, traceback, ...)
+		rec.depth = rec.depth - 1
+	end
+	st.calls = st.calls + 1
+	if ok then
+		rec.err_row = 0
+	else
+		on_error(rec, err)
+	end
+end
+
+local function make_dispatcher(s)
+	return function(...)
+		local list = s.list -- снимок: подписка и отписка во время рассылки создают новый список
+		s.n = s.n + 1
+		for i = 1, #list do
+			local rec = list[i]
+			if not rec.dead and (master or rec.always) then call(rec, ...) end
+		end
+		local after = s.after -- служебный шаг Core после всех обработчиков (запись файлов, сохранение)
+		if after then
+			local ok, err = xpcall(after, traceback, ...)
+			if not ok and ost_core_log then ost_core_log.line("E", "core", "after-step error: " .. tostring(err)) end
+		end
+	end
+end
+
+-------------------------------------------------------------------------------
+-- подписка в движке
+-------------------------------------------------------------------------------
+local function wanted(s)
+	for i = 1, #s.list do
+		local r = s.list[i]
+		if not r.dead and (master or r.always) then return true end
+	end
+	return false
+end
+
+function sync(ev)
+	local s = subs[ev]
+	if not s then return end
+	local w = wanted(s)
+	if w and not s.reg then
+		if RegisterScriptCallbackPost then RegisterScriptCallbackPost(ev, s.fn) else RegisterScriptCallback(ev, s.fn) end
+		s.reg = true
+	elseif not w and s.reg then
+		UnregisterScriptCallback(ev, s.fn)
+		s.reg = false
+	end
+end
+
+local function stat_of(client, ev, label)
+	local key = ev .. " | " .. label
+	local st = client.st[key]
+	if not st then
+		st = { ev = ev, label = label, calls = 0, errs = 0, us = 0, max = 0, timed = 0 }
+		client.st[key] = st
+	end
+	return st
+end
+
+-- подписать обработчик клиента. false, "absent" — такого события нет в этой сборке
+function on(client, ev, fn, always)
+	if type(fn) ~= "function" or type(ev) ~= "string" then return false, "bad args" end
+	if not exists(ev) then return false, "absent" end
+	local s = subs[ev]
+	if not s then
+		s = { list = {}, reg = false, n = 0 }
+		s.fn = make_dispatcher(s)
+		subs[ev] = s
+	end
+	for i = 1, #s.list do
+		local r = s.list[i]
+		if r.fn == fn and r.client == client and not r.dead then return true end
+	end
+	local rec = { client = client, ev = ev, fn = fn, always = always or false, depth = 0, err_row = 0, acc = 0,
+		t = profile_timer and profile_timer() or nil }
+	rec.st = stat_of(client, ev, fn_label(fn))
+	local nl = {}
+	for i = 1, #s.list do nl[i] = s.list[i] end
+	nl[#nl + 1] = rec
+	s.list = nl
+	sync(ev)
+	return true
+end
+
+-- отписать обработчик (fn = nil — все обработчики клиента на это событие)
+function off(client, ev, fn)
+	local s = subs[ev]
+	if not s then return end
+	local nl, changed = {}, false
+	for i = 1, #s.list do
+		local r = s.list[i]
+		if r.client == client and (fn == nil or r.fn == fn) then
+			r.dead = true
+			changed = true
+		else
+			nl[#nl + 1] = r
+		end
+	end
+	if changed then
+		s.list = nl
+		sync(ev)
+	end
+end
+
+-- отписать все обработчики клиента
+function off_all(client)
+	for ev in pairs(subs) do off(client, ev) end
+end
+
+-- служебный шаг Core, который выполняется после всех обработчиков события (только для Core)
+function set_after(ev, fn)
+	local s = subs[ev]
+	if s then s.after = fn end
+end
+
+-- общая галочка Core: выключено — в движке остаются только служебные подписки Core (always)
+function set_master(v)
+	master = v and true or false
+	for ev in pairs(subs) do sync(ev) end
+end
+
+function is_master()
+	return master
+end
+
+-- для журнала и профайлера: события, число потребителей, подписан ли в движке, рассылок
+function snapshot()
+	local out = {}
+	for ev, s in pairs(subs) do
+		local n = 0
+		for i = 1, #s.list do if not s.list[i].dead then n = n + 1 end end
+		out[#out + 1] = { ev = ev, consumers = n, reg = s.reg, dispatches = s.n }
+	end
+	table.sort(out, function(a, b) return a.ev < b.ev end)
+	return out
+end
+
+-- число подписок клиента на событие (для тестов и самопроверки)
+function count(client, ev)
+	local s = subs[ev]
+	if not s then return 0 end
+	local n = 0
+	for i = 1, #s.list do
+		local r = s.list[i]
+		if not r.dead and (client == nil or r.client == client) then n = n + 1 end
+	end
+	return n
+end
+
+function _test_api()
+	return { subs = subs, find_intercepts = find_intercepts, reset_known = function() known = nil end }
+end

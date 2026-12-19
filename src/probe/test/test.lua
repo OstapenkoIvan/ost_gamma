@@ -230,7 +230,17 @@ end
 function RegisterScriptCallback(n, f) axr_main.callback_set(n, f) end
 function UnregisterScriptCallback(n, f) axr_main.callback_unset(n, f) end
 function SendScriptCallback(n, ...) axr_main.make_callback(n, ...) end
+-- v1.5: зонд подписывается через Ost Core. total_subs — подписки зонда в Core (как раньше — в движке);
+-- axr_main._count(имя) — подписки в движке: Core держит одну на событие, сколько бы потребителей ни было
+local P_api
 local function total_subs()
+	local c = P_api and P_api.core()
+	if not c then return 0 end
+	local n = 0
+	for ev in pairs(ost_core_events._test_api().subs) do n = n + ost_core_events.count(c, ev) end
+	return n
+end
+local function engine_total()
 	local n = 0
 	for name in pairs(axr_main._all()) do n = n + axr_main._count(name) end
 	return n
@@ -249,13 +259,21 @@ local function load_module(path, name)
 end
 
 -- ===== сценарий =====
+-- Ost Core 0.1: его скрипты загружены (как axr_main грузит все скрипты до on_game_start)
+for _, n in ipairs({ "ost_core_log", "ost_core_events", "ost_core_store", "ost_core_mcm" }) do
+	load_module(CORE_DIR .. "/" .. n .. ".script", n)
+end
+function CreateTimeEvent() end -- таймер записи Core: файлы в тестах пишутся явными сбросами и при остановке
 local P = load_module(MOD_SCRIPT, "ost_ai_probe_mcm")
 local A = P._test_api()
+P_api = A
 
 -- 1. загрузка
-ok(total_subs() == 0, "no subscriptions before on_game_start")
+ok(total_subs() == 0 and engine_total() == 0, "no subscriptions before on_game_start")
 P.on_game_start()
-ok(total_subs() == 5, "five idle subscriptions, got " .. total_subs())
+ok(A.core() ~= nil, "probe attached to Ost Core")
+ok(total_subs() == 3, "three idle subscriptions through Core (first update, key, net destroy), got " .. total_subs())
+ok(axr_main._count("on_option_change") == 1 and axr_main._count("mcm_option_change") == 1, "settings changes come through Core")
 ok(axr_main._count("actor_on_update") == 0, "no actor_on_update while idle")
 ok(#BAD_REG == 0, "idle callbacks exist in game: " .. table.concat(BAD_REG, ","))
 
@@ -281,7 +299,7 @@ for _, o in ipairs(mcm.gr) do ids[o.id] = o end
 for k in pairs(A.C) do ok(ids[k] ~= nil, "mcm option for setting " .. k) end
 for _, o in ipairs(mcm.gr) do
 	if o.type == "button" then ok(type(o.functor) == "table" and type(o.functor[1]) == "function", "button functor " .. o.id) end
-	if o.def ~= nil then ok(A.C[o.id] == o.def, "default matches for " .. o.id) end
+	if o.def ~= nil then ok(A.DEF[o.id] == o.def, "default matches for " .. o.id) end
 end
 
 -- 4. выключено: ничего не делает
@@ -451,9 +469,16 @@ local okc = pcall(function()
 	end
 end)
 ok(okc, "garbage arguments never propagate an error")
+-- v1.5: ошибки обработчиков ловит Ost Core: счётчики в Core, стек в ost_core_log.txt, оповещение на экране
 local garbage_errs = 0
-for _ in pairs(R.errs) do garbage_errs = garbage_errs + 1 end
-ok(garbage_errs > 0, "garbage errors are counted for the summary")
+for _, st in pairs(A.core().st) do garbage_errs = garbage_errs + st.errs end
+ok(garbage_errs > 0, "garbage errors are counted by Core for the summary")
+ost_core_log.flush_all()
+local corelog = slurp("ost_core_log.txt") or ""
+ok(corelog:find("handler error #1 in", 1, true) and corelog:find("stack traceback", 1, true), "garbage errors with stack in the Core log")
+local tip_err = false
+for _, t in ipairs(TIPS) do if t == "st_ostcore_handler_error" then tip_err = true end end
+ok(tip_err, "garbage errors shown on screen through Core")
 
 -- 11. опрос
 GEOM = { { x = 4.2, name = "materials\\bush", vis = 0.7 }, { x = 4.3, name = "materials\\bush", vis = 0.7 } }
@@ -788,7 +813,7 @@ local bad = 0
 for i = 1, #all do if #all[i] ~= NCOL then bad = bad + 1 end end
 ok(bad == 0, "every roster row has " .. NCOL .. " columns, bad " .. bad)
 local ses = rows("session")
-ok(#ses == 1 and ses[1][6] == "probe_1.4" and ses[1][28]:find("time_factor=6", 1, true) ~= nil, "session row with version and time factor")
+ok(#ses == 1 and ses[1][6] == "probe_1.5" and ses[1][28]:find("time_factor=6", 1, true) ~= nil and ses[1][28]:find("first_seen=save", 1, true) ~= nil, "session row with version and time factor")
 local seen = rows("seen")
 ok(#seen == 3, "first scan: 3 stalkers seen (mutants skipped), got " .. #seen)
 local c1, c2, c3 = by_id(seen, 1001), by_id(seen, 1002), by_id(seen, 1011)
@@ -910,6 +935,34 @@ ok(#rows("session") == 2 and #rows("seen") == 4, "roster on again: new session r
 SendScriptCallback("actor_on_net_destroy")
 ok(not A.NP().on and not A.CS().on and total_subs() == subs_n, "net destroy stops roster and census, subscriptions removed")
 ok(#rows("end") == 2, "net destroy writes end rows")
+-- v1.5: «первый вид» (ранг и игровое время) хранится в сохранении через Ost Core
+local md = {}
+SendScriptCallback("save_state", md)
+local so = md.ost_core and md.ost_core.mods.ostprobe and md.ost_core.mods.ostprobe.d.obj or {}
+ok(so[1002] and so[1002].n == "sim_default_stalker_11002" and type(so[1002].r) == "number" and type(so[1002].s) == "number",
+	"first seen of a living NPC is in the save")
+ok(so[1001] == nil and so[1004] == nil and so[1003] == nil and so[1011] == nil, "dead NPCs are not kept in the save")
+-- новая загрузка: ранг и время первой встречи — из сохранения, а не с момента загрузки
+so[1002].r, so[1002].s = 1234, GSEC - 7200
+SendScriptCallback("load_state", { ost_core = md.ost_core })
+SendScriptCallback("actor_on_first_update")
+TR = TR + 6000
+SendScriptCallback("actor_on_update")
+local last_seen
+for _, c in ipairs(rows("seen")) do if c[5] == "1002" then last_seen = c end end
+ok(last_seen and last_seen[16] == "1234" and last_seen[17] == "2.00", "after load: first rank and hours since first seen come from the save, got "
+	.. tostring(last_seen and last_seen[16]) .. " / " .. tostring(last_seen and last_seen[17]))
+-- другой объект с тем же номером: «первый вид» не переносится
+so = md.ost_core.mods.ostprobe.d.obj
+so[1002].n = "someone_else"
+SendScriptCallback("load_state", { ost_core = md.ost_core })
+SendScriptCallback("actor_on_net_destroy")
+SendScriptCallback("actor_on_first_update")
+TR = TR + 6000
+SendScriptCallback("actor_on_update")
+for _, c in ipairs(rows("seen")) do if c[5] == "1002" then last_seen = c end end
+ok(last_seen and last_seen[17] == "0.00", "same id, other NPC: first seen starts now")
+SendScriptCallback("actor_on_net_destroy")
 bad = 0
 all = rows()
 for i = 1, #all do if #all[i] ~= NCOL then bad = bad + 1 end end

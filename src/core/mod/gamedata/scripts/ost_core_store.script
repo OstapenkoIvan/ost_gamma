@@ -1,0 +1,125 @@
+--[[
+	Ost Core 0.1 — хранилище данных модов в сохранении.
+
+	Одна подтаблица m_data.ost_core в общей таблице сохранения (alife_storage_manager, события
+	save_state / load_state). Внутри — раздел на мод: { v = версия данных мода, d = данные }.
+	Раздел мода, который не подключён в этой сессии, переносится в сохранение как есть (не теряется
+	и не растёт). Данные на объект (d.obj[id]) удаляются, когда игра удаляет объект.
+	В сохранение идут только числа, строки, логические значения и таблицы из них; остальное
+	выбрасывается с предупреждением в журнал — иначе сохранение может не записаться.
+]]
+
+local KEY = "ost_core"
+local FORMAT = 1
+
+local DATA = { fmt = FORMAT, mods = {} }
+local loaded = false
+local warned = {}
+
+local function log(level, text)
+	if ost_core_log then ost_core_log.line(level, "store", text) end
+end
+
+-- раздел мода; ver — версия данных мода. Другая версия в сохранении — раздел начинается заново
+function get(id, ver)
+	local m = DATA.mods[id]
+	if type(m) ~= "table" or type(m.d) ~= "table" then
+		m = { v = ver or 1, d = {} }
+		DATA.mods[id] = m
+	elseif ver and m.v ~= ver then
+		log("W", string.format("%s: data version %s in save, mod wants %s - section reset", id, tostring(m.v), tostring(ver)))
+		m.v, m.d = ver, {}
+	end
+	return m.d
+end
+
+-- данные на объект: d.obj[id]; nil, если нет
+function obj(id, mod_id, ver, create)
+	local d = get(mod_id, ver)
+	local o = d.obj
+	if not o then
+		if not create then return nil end
+		o = {}
+		d.obj = o
+	end
+	local r = o[id]
+	if r == nil and create then
+		r = {}
+		o[id] = r
+	end
+	return r
+end
+
+-- удалить данные объекта у всех модов (объект удалён игрой)
+function forget(id)
+	for _, m in pairs(DATA.mods) do
+		local o = type(m) == "table" and type(m.d) == "table" and m.d.obj
+		if type(o) == "table" then o[id] = nil end
+	end
+end
+
+-- проверка «можно ли сохранить»: вырезает функции, объекты движка, ключи не строки/числа
+local function clean(t, path, depth, seen)
+	if depth > 12 or seen[t] then return 1 end
+	seen[t] = true
+	local cut = 0
+	for k, v in pairs(t) do
+		local tk, tv = type(k), type(v)
+		local bad = (tk ~= "string" and tk ~= "number")
+			or (tv ~= "string" and tv ~= "number" and tv ~= "boolean" and tv ~= "table")
+		if bad then
+			t[k] = nil
+			cut = cut + 1
+			local key = path .. "." .. tostring(k)
+			if not warned[key] then
+				warned[key] = true
+				log("W", "not saved (" .. tv .. "): " .. key)
+			end
+		elseif tv == "table" then
+			cut = cut + clean(v, path .. "." .. tostring(k), depth + 1, seen)
+		end
+	end
+	return cut
+end
+
+function on_save(m_data)
+	if type(m_data) ~= "table" then return end
+	local cut = 0
+	for id, m in pairs(DATA.mods) do
+		if type(m) == "table" and type(m.d) == "table" then cut = cut + clean(m.d, id, 0, {}) end
+	end
+	DATA.fmt = FORMAT
+	m_data[KEY] = DATA
+	return cut
+end
+
+function on_load(m_data)
+	loaded = true
+	local t = type(m_data) == "table" and m_data[KEY]
+	if type(t) == "table" and type(t.mods) == "table" then
+		DATA = t
+		if DATA.fmt ~= FORMAT then log("W", "store format " .. tostring(DATA.fmt) .. " -> " .. FORMAT) end
+		DATA.fmt = FORMAT
+	else
+		DATA = { fmt = FORMAT, mods = {} }
+	end
+end
+
+-- размер для журнала: разделов и записей верхнего уровня
+function summary()
+	local out = {}
+	for id, m in pairs(DATA.mods) do
+		local n, no = 0, 0
+		if type(m) == "table" and type(m.d) == "table" then
+			for _ in pairs(m.d) do n = n + 1 end
+			if type(m.d.obj) == "table" then for _ in pairs(m.d.obj) do no = no + 1 end end
+		end
+		out[#out + 1] = string.format("%s v%s keys=%d obj=%d", tostring(id), tostring(type(m) == "table" and m.v), n, no)
+	end
+	table.sort(out)
+	return out, loaded
+end
+
+function _test_api()
+	return { data = function() return DATA end, KEY = KEY }
+end

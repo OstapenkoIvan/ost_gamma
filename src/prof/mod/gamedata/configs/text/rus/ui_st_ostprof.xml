@@ -4,7 +4,7 @@
 		<text>Ost — Профайлер</text>
 	</string>
 	<string id="ui_mcm_ostprof_title">
-		<text>Ost — Профайлер скриптов</text>
+		<text>Ost — Профайлер скриптов (на Ost Core)</text>
 	</string>
 	<string id="ui_mcm_ostprof_enable">
 		<text>Включить замер</text>
@@ -80,5 +80,8 @@
 	</string>
 	<string id="ui_mcm_ostprof_ab_desc">
 		<text>Окна замера идут попеременно: Ost Perf выключен, потом включён, и так далее (длина окна - «отчёт каждые N минут»). Настройки Ost Perf в MCM при этом не трогаются, переключение временное. Сравнение средних пишется в ost_profiler_ab.txt. Выключите галку - Ost Perf вернётся к своим настройкам.</text>
+	</string>
+	<string id="st_ostprof_no_core">
+		<text>Профайлер: нужен мод Ost Core 0.1 (интерфейс 1) — замер выключен</text>
 	</string>
 </string_table>

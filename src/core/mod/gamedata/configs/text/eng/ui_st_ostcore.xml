@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_ostcore">
+		<text>Ost — Core</text>
+	</string>
+	<string id="ui_mcm_ostcore_title">
+		<text>Ost — Core: foundation for Ost mods</text>
+	</string>
+	<string id="ui_mcm_ostcore_on">
+		<text>Core enabled</text>
+	</string>
+	<string id="ui_mcm_ostcore_on_desc">
+		<text>Master switch. Off: every Ost mod running on Core (probe, profiler) goes silent and its event subscriptions are removed. Core itself changes nothing in the game.</text>
+	</string>
+	<string id="ui_mcm_ostcore_notify">
+		<text>Notify about errors</text>
+	</string>
+	<string id="ui_mcm_ostcore_notify_desc">
+		<text>If an Ost mod hits an error, an on-screen message appears (at most once a minute per place) and the details with the full stack go to appdata/ost_core_log.txt. Send that file.</text>
+	</string>
+	<string id="ui_mcm_ostcore_timing">
+		<text>Time the handlers</text>
+	</string>
+	<string id="ui_mcm_ostcore_timing_desc">
+		<text>Measures the average and the largest call time of every Ost mod handler. Costs about 0.3 us per call. The result is in the log summary.</text>
+	</string>
+	<string id="ui_mcm_ostcore_stats_min">
+		<text>Summary to the log, min</text>
+	</string>
+	<string id="ui_mcm_ostcore_stats_min_desc">
+		<text>Every N minutes of real time writes a summary to the log: calls, errors, time of every handler and step. 0 = only on exit and by button.</text>
+	</string>
+	<string id="ui_mcm_ostcore_flush_sec">
+		<text>File writes, s</text>
+	</string>
+	<string id="ui_mcm_ostcore_flush_sec_desc">
+		<text>How often buffered lines of Ost mods are written to their files. Everything is also written on save, level change, exit and a fatal Lua error.</text>
+	</string>
+	<string id="ui_mcm_ostcore_err_off">
+		<text>Remove after errors in a row</text>
+	</string>
+	<string id="ui_mcm_ostcore_err_off_desc">
+		<text>If a handler fails this many times in a row, Core stops calling it until reload. 0 = never (default).</text>
+	</string>
+	<string id="ui_mcm_ostcore_debug">
+		<text>Verbose log</text>
+	</string>
+	<string id="ui_mcm_ostcore_debug_desc">
+		<text>Writes debug lines of Ost mods to the log. Not needed for normal play.</text>
+	</string>
+	<string id="ui_mcm_ostcore_btn_stats">
+		<text>Write summary now</text>
+	</string>
+	<string id="ui_mcm_ostcore_btn_stats_desc">
+		<text>Writes the statistics summary to appdata/ost_core_log.txt.</text>
+	</string>
+	<string id="ui_mcm_ostcore_btn_check">
+		<text>Self-check</text>
+	</string>
+	<string id="ui_mcm_ostcore_btn_check_desc">
+		<text>Repeats the self-check and writes it to the log: versions, Ost mods, events, whose code sits in key functions, which director mods are on.</text>
+	</string>
+	<string id="st_ostcore_handler_error">
+		<text>Ost Core: error in "%s", event %s (times: %d). Log: appdata/ost_core_log.txt</text>
+	</string>
+	<string id="st_ostcore_handler_off">
+		<text>Ost Core: handler "%s" (%s) removed after errors in a row</text>
+	</string>
+	<string id="st_ostcore_check_warn">
+		<text>Ost Core: self-check found %d mismatch(es). Details: appdata/ost_core_log.txt</text>
+	</string>
+	<string id="st_ostcore_check_done">
+		<text>Ost Core: self-check written, mismatches: %d</text>
+	</string>
+	<string id="st_ostcore_stats_written">
+		<text>Ost Core: summary written to appdata/ost_core_log.txt</text>
+	</string>
+	<string id="st_ostcore_iface">
+		<text>Ost Core: "%s" is built for another Core version - the mod is off</text>
+	</string>
+</string_table>

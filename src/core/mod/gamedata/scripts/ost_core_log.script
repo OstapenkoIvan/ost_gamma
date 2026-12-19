@@ -1,0 +1,201 @@
+--[[
+	Ost Core 0.1 — журнал, файлы модов, оповещения.
+
+	Журнал Core: appdata/ost_core_log.txt (дописывается). В начале сессии — шапка с самопроверкой,
+	дальше строки модов-клиентов по каналам, ошибки обработчиков, сводки статистики.
+
+	Писатель файла (writer): строки копятся в памяти и пишутся пачкой — раз в flush_sec секунд
+	(одно таймер-событие движка, ставится только когда есть что писать), при сохранении,
+	при смене уровня, при выходе в меню и по событию фатальной ошибки Lua, чтобы хвост не терялся.
+	Сам модуль ни на что не подписан: подписки ставит ost_core_mcm при первом клиенте.
+]]
+
+local FILE_LOG      = "ost_core_log.txt"
+local MAX_LOG_LINES = 20000  -- предел строк журнала Core за сессию (защита от лавины ошибок)
+local MAX_BUF       = 4000   -- при таком размере буфер пишется сразу, не дожидаясь таймера
+
+cfg = { flush_sec = 5, debug = false }
+
+local writers = {}           -- [файл] = писатель
+local log_w   = nil          -- писатель журнала Core
+local t0      = nil          -- начало сессии, мс реального времени
+local nlines, ndropped = 0, 0
+local armed   = false        -- стоит ли таймер записи
+local last_flush = 0
+local pending_tips = {}
+local wstats  = { flushes = 0, bytes = 0, fails = 0 }
+
+local function now_ms()
+	if time_continual then return time_continual() end
+	return time_global()
+end
+
+function app_path(name)
+	return getFS():update_path("$app_data_root$", name)
+end
+
+-------------------------------------------------------------------------------
+-- писатель файла
+-------------------------------------------------------------------------------
+local W = {}
+W.__index = W
+
+local arm
+
+-- строка в буфер; true, если принята
+function W:add(line)
+	if self.closed then return false end
+	local b = self.buf
+	b[#b + 1] = line
+	self.lines = self.lines + 1
+	if #b >= MAX_BUF then self:flush() else arm() end
+	return true
+end
+
+function W:addf(fmt, ...)
+	return self:add(string.format(fmt, ...))
+end
+
+-- сколько строк ждёт записи
+function W:pending()
+	return #self.buf
+end
+
+-- записать буфер в файл; mode "a" — дописать, replace — перезаписать файл буфером
+function W:flush()
+	local b = self.buf
+	if #b == 0 then return true end
+	self.buf = {}
+	local path = app_path(self.file)
+	local need_header = false
+	if self.header and not self.header_done and not self.replace then
+		local ex = io.open(path, "r")
+		if ex then ex:close() else need_header = true end
+	end
+	local f = io.open(path, self.replace and "w" or "a")
+	if not f then
+		wstats.fails = wstats.fails + 1
+		self.fails = self.fails + 1
+		if self.fails == 1 and self ~= log_w then line("E", "core", "cannot open " .. tostring(self.file)) end
+		return false
+	end
+	if need_header or (self.replace and self.header) then f:write(self.header, "\n") end
+	self.header_done = true
+	local s = table.concat(b, "\n")
+	f:write(s, "\n")
+	f:close()
+	wstats.flushes = wstats.flushes + 1
+	wstats.bytes = wstats.bytes + #s
+	return true
+end
+
+function W:close()
+	self:flush()
+	self.closed = true
+	if writers[self.file] == self then writers[self.file] = nil end
+end
+
+-- писатель на файл в appdata. opts.replace = каждая запись перезаписывает файл
+function writer(file, header, owner, opts)
+	local w = writers[file]
+	if w and not w.closed then return w end
+	w = setmetatable({ file = file, header = header, owner = owner or "?", buf = {}, lines = 0, fails = 0,
+		replace = opts and opts.replace or false }, W)
+	writers[file] = w
+	return w
+end
+
+-- записать всё, что накопилось
+function flush_all()
+	last_flush = now_ms()
+	for _, w in pairs(writers) do
+		local ok, err = pcall(w.flush, w)
+		if not ok and w ~= log_w then line("E", "core", "flush " .. tostring(w.file) .. ": " .. tostring(err)) end
+	end
+end
+
+local flush_seq = 0
+local function on_timer()
+	armed = false
+	pcall(flush_all)
+	return true -- событие одноразовое; новое ставится с другим act_id (тот же id из своего события игра пропускает)
+end
+
+-- поставить таймер записи (одно таймер-событие на все файлы)
+arm = function()
+	if armed then return end
+	if CreateTimeEvent then
+		armed = true
+		flush_seq = flush_seq + 1
+		CreateTimeEvent("ost_core", "flush" .. flush_seq, math.max(1, tonumber(cfg.flush_sec) or 5), on_timer)
+	elseif now_ms() - last_flush >= (tonumber(cfg.flush_sec) or 5) * 1000 then
+		flush_all()
+	end
+end
+
+-------------------------------------------------------------------------------
+-- журнал Core
+-------------------------------------------------------------------------------
+local function lw()
+	if not log_w then
+		log_w = writer(FILE_LOG, nil, "core")
+		t0 = t0 or now_ms()
+	end
+	return log_w
+end
+
+-- строка журнала. level: I — сведения, W — предупреждение, E — ошибка, D — отладка
+function line(level, chan, text)
+	if level == "D" and not cfg.debug then return end
+	nlines = nlines + 1
+	if nlines > MAX_LOG_LINES then
+		ndropped = ndropped + 1
+		return
+	end
+	local w = lw()
+	w:add(string.format("%9.1f %s [%s] %s", (now_ms() - (t0 or now_ms())) / 1000, level, tostring(chan), tostring(text)))
+	if level == "E" then w:flush() end -- ошибка пишется сразу: вылет не должен съесть её
+end
+
+-- строка без отметки времени (шапка, таблицы)
+function raw(text)
+	nlines = nlines + 1
+	if nlines > MAX_LOG_LINES then ndropped = ndropped + 1 return end
+	lw():add(tostring(text))
+end
+
+-- начало сессии: отметка времени и пустая строка-разделитель
+function session_begin()
+	t0 = now_ms()
+	nlines, ndropped = 0, 0
+	lw():add("")
+end
+
+function counts()
+	return nlines, ndropped, wstats
+end
+
+-------------------------------------------------------------------------------
+-- оповещения на экране
+-------------------------------------------------------------------------------
+function notice(text)
+	if db and db.actor and news_manager and news_manager.send_tip then
+		local ok = pcall(news_manager.send_tip, db.actor, text, nil, nil, 10000)
+		if ok then return true end
+	end
+	pending_tips[#pending_tips + 1] = text -- до появления игрока — в очередь
+	return false
+end
+
+-- показать оповещения, накопленные до появления игрока
+function notice_flush()
+	local q = pending_tips
+	pending_tips = {}
+	for i = 1, #q do notice(q[i]) end
+end
+
+-- для тестов
+function _test_api()
+	return { writers = writers, wstats = wstats, armed = function() return armed end,
+		pending = function() return pending_tips end, log_w = function() return log_w end, MAX_LOG_LINES = MAX_LOG_LINES }
+end
