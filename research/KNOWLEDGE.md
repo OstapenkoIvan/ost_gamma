@@ -252,3 +252,9 @@
 - Лог Ивана 18.12 (ost_pack_1218_1816): линии шины s3ds_mark/s3ds_marks регистрирует 3DSS z_mark_switch.script — значит в игре работает полная версия 3DSS, а не старый 409 Mark Switch. Клавиши: keybind 13 (=), keybind_reverse 12 (-).
 - У Ивана 3DSS новее локальной копии: есть z_3dss_thermal_palettes.script (7206 байт, mods_manifest стр. 6611), у нас его нет; в его логе линию шины s3ds_palette регистрирует z_3d_scopes.script (у нас такой линии нет).
 - 19.12 Иван: прицел Torrey Pines Logic T12W 30Hz Thermal Reflex Sight (секция t12) на MP5SD6, режим сбрасывается при смене локации. t12 в 3DSS: s3ds_image_type = 3 (цветной тепловизор), ms_count не задан (mod_system_3dss_gamma_scopes.ltx стр. 208-213) => Mark Switch у него 1 метка, режимы = палитры из z_3dss_thermal_palettes. Смена локации в движке = сохранение + загрузка (CALifeUpdateManager::change_level), Lua-таблицы без save_state теряются. Версия: палитра хранится только в памяти — НЕ подтверждено, ждём файл от Ивана.
+
+## 2026-12-19: что входит в `get_luminocity()` (MT-TEST, xray-monolith all-in-one-vs2022-wpo-mt)
+- `get_luminocity()` = max(R,G,B) от `approximate`, клип 0..1 — `src/Layers/xrRender/LightTrack.h:86–91`.
+- `approximate` = цвет неба × видимость неба + цвет солнца × видимость солнца + сумма ламп — `LightTrack.cpp:217–257`.
+- На R2+ (DX11) лампы для объекта набираются только с типом `STYPE_LIGHTSOURCEHEMI` и `flags.bStatic` — `LightTrack.cpp:465–478`; маска фильтра — `xrCDB/ISpatial_q_box.cpp:39`. Этот тип и `bStatic = true` ставятся только лампам из файла уровня — `Light_DB.cpp:134, 150`. Остальной свет создаётся с `STYPE_LIGHTSOURCE` и `bStatic = false` — `light.cpp:11, 14`.
+- Итог: огонь костра, фонари, свет аномалий в освещённость объекта на DX11 не входят; Stealth Overhaul добавляет костёр (`camp_lum.script`, 0.45 ближе 42 м / 0.15 ближе 53 м) и фонарь (`20/дистанция`) вручную. В игре не проверено. Концепция: `docs/concepts/stealth-light.md`.

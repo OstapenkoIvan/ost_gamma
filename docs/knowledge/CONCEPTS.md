@@ -115,3 +115,4 @@
 - Пожелания к ИИ противников (14 пунктов) — `AI_REQUIREMENTS.md`.
 - ИИ и война фракций — `docs/concepts/ai-factions.md`.
 - Заметность врагов (трассеры, точка над стрелявшим) — `docs/concepts/enemy-visibility.md`.
+- Стелс по освещённости вместо часов (сначала замеры) — `docs/concepts/stealth-light.md`.
