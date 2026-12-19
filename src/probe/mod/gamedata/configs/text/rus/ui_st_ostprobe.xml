@@ -108,6 +108,18 @@
 	<string id="ui_mcm_ostprobe_census_hours_desc">
 		<text>Как часто перепись делает запись.</text>
 	</string>
+	<string id="ui_mcm_ostprobe_npc_on">
+		<text>Реестр NPC</text>
+	</string>
+	<string id="ui_mcm_ostprobe_npc_on_desc">
+		<text>Пишет в ost_ai_probe_npc.csv строку на каждого сталкера Зоны: при первом виде, при изменении ранга, смене локации, гибели (с убийцей), раз в игровые сутки и в конце сессии. Нужен для замера прокачки и срока жизни. Нагрузка маленькая, можно держать включённым всю ночь.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_npc_minutes">
+		<text>Период обхода реестра, игровых минут</text>
+	</string>
+	<string id="ui_mcm_ostprobe_npc_minutes_desc">
+		<text>Как часто реестр обходит всех сталкеров и считает, кто в онлайне, стоит на точке, идёт или в бою.</text>
+	</string>
 	<string id="st_ostprobe_snap">
 		<text>Зонд: снимок записан</text>
 	</string>
