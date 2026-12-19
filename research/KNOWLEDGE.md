@@ -252,7 +252,17 @@
 - Лог Ивана 18.12 (ost_pack_1218_1816): линии шины s3ds_mark/s3ds_marks регистрирует 3DSS z_mark_switch.script — значит в игре работает полная версия 3DSS, а не старый 409 Mark Switch. Клавиши: keybind 13 (=), keybind_reverse 12 (-).
 - У Ивана 3DSS новее локальной копии: есть z_3dss_thermal_palettes.script (7206 байт, mods_manifest стр. 6611), у нас его нет; в его логе линию шины s3ds_palette регистрирует z_3d_scopes.script (у нас такой линии нет).
 - 19.12 Иван: прицел Torrey Pines Logic T12W 30Hz Thermal Reflex Sight (секция t12) на MP5SD6, режим сбрасывается при смене локации. t12 в 3DSS: s3ds_image_type = 3 (цветной тепловизор), ms_count не задан (mod_system_3dss_gamma_scopes.ltx стр. 208-213) => Mark Switch у него 1 метка, режимы = палитры из z_3dss_thermal_palettes. Смена локации в движке = сохранение + загрузка (CALifeUpdateManager::change_level), Lua-таблицы без save_state теряются. Версия: палитра хранится только в памяти — НЕ подтверждено, ждём файл от Ивана.
-- 19.12 файл Ивана (ivan_in/z_3dss_thermal_palettes_1219.script): палитра = z_mark_switch.current_mark(wpn, zoom_type) (resolve), индекс вне списка -> 0; без ключа s3ds_thermal_palettes тип 3 = {rainbow, rainbow_inverted}; mark_count берёт длину своего списка через z_3d_scopes.parse_parameters. То есть режим T12W хранится в метке Mark Switch (в сейве).
-- Движок: при смене локации после автосейва деструктор CALifeObjectRegistry вызывает on_unregister у ВСЕХ объектов (xrGame/alife_object_registry.cpp:17-23) -> se_item шлёт server_entity_on_unregister -> 3DSS чистит current_marks. Сейв к этому моменту уже записан, после загрузки load_state возвращает метки — сам по себе это сброс не объясняет.
-- Лог 19.12 (ivan_in/ost_pack_1219_0335.tgz): смена локации = строка 8681 (autosave) -> 14595 (загрузка l08_yantar); строк «MARK DEBUG» нет.
-- Сделан Ost Thermal Memory v1.0 (src/thermem, docs/mods/thermal-memory.md): помнит выбранную метку и возвращает при сбросе, журнал appdata/ost_thermal_memory.txt — по нему установить причину.
+
+## 2026-12-19: что входит в `get_luminocity()` (MT-TEST, xray-monolith all-in-one-vs2022-wpo-mt)
+- `get_luminocity()` = max(R,G,B) от `approximate`, клип 0..1 — `src/Layers/xrRender/LightTrack.h:86–91`.
+- `approximate` = цвет неба × видимость неба + цвет солнца × видимость солнца + сумма ламп — `LightTrack.cpp:217–257`.
+- На R2+ (DX11) лампы для объекта набираются только с типом `STYPE_LIGHTSOURCEHEMI` и `flags.bStatic` — `LightTrack.cpp:465–478`; маска фильтра — `xrCDB/ISpatial_q_box.cpp:39`. Этот тип и `bStatic = true` ставятся только лампам из файла уровня — `Light_DB.cpp:134, 150`. Остальной свет создаётся с `STYPE_LIGHTSOURCE` и `bStatic = false` — `light.cpp:11, 14`.
+- Итог: огонь костра, фонари, свет аномалий в освещённость объекта на DX11 не входят; Stealth Overhaul добавляет костёр (`camp_lum.script`, 0.45 ближе 42 м / 0.15 ближе 53 м) и фонарь (`20/дистанция`) вручную. В игре не проверено. Концепция: `docs/concepts/stealth-light.md`.
+
+## 19.12 — запись зонда на Свалке (`ivan_in/ost_pack_1219_1159.tgz`, отчёт https://claude.ai/artifact/9JzhtRdoGsPuDkVLRmRPtY)
+- Скорость времени ×24 = alife `time_factor 6` × консольный `time_factor 4`, введённый Иваном (лог `xray_steamuser.log` стр. 19693 `@ time_factor 4` после `@ g_god 1`; стр. 135449 `@ time_factor 1`). Реально 8,23 ч (Time continual 238972→29876223 мс), игровых 200,5 ч. Часы журнала зонда тоже ускорены (блок 2400 с на 4 игровых часа). Зонд пишет в сессию только alife time_factor.
+- Замер на 152 тыс. NPC-часов: риск гибели рядом с игроком 0,094/ч (модель 18.12 — 0,047), вдали 0,0013/ч (0,00036); опыт рядом 20,5/ч (17,6), вдали 0,076/ч (0,018). Ступень ранга сменили 11 NPC из 2019, 10 — на Свалке рядом с игроком.
+- 185 из 190 смертей вдали от игрока — Затон, Болота, Юпитер (подтверждает порог оффлайн-боя 38 отрядов, SIMULATION.md раздел 6). ИИГ во всей Зоне 25→8 за 8 суток.
+- Население Зоны стабильно: 1111 существ в 12-й день, 1110 в 20-й; 441 смерть, 424 новых NPC.
+- Свалка: северный блокпост — 53 из 70 заходов отрядов Долга; Депо и Барахолка — одиночки; бандиты 14 заходов за 8 суток; на 15 точках из 19 чаще стоят мутанты/зомби.
+- Скрипты подсчёта: ветка `claude/project-thread-j3kjv9`, `research/probe_runs/`.
