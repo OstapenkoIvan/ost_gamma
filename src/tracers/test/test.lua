@@ -22,6 +22,10 @@ function V:set(a, b, c)
 	if type(a) == "table" then self.x, self.y, self.z = a.x, a.y, a.z else self.x, self.y, self.z = a, b, c end
 	return self
 end
+function V:mad(v, k) self.x, self.y, self.z = self.x + v.x * k, self.y + v.y * k, self.z + v.z * k; return self end
+function V:sub(v) self.x, self.y, self.z = self.x - v.x, self.y - v.y, self.z - v.z; return self end
+function V:magnitude() return math.sqrt(self.x * self.x + self.y * self.y + self.z * self.z) end
+function V:normalize() local m = self:magnitude(); self.x, self.y, self.z = self.x / m, self.y / m, self.z / m; return self end
 local function vec(x, y, z) return vector():set(x, y, z) end
 local function norm(x, y, z) local m = math.sqrt(x * x + y * y + z * z) return vec(x / m, y / m, z / m) end
 
@@ -229,7 +233,7 @@ SendScriptCallback("actor_on_first_update")
 ok(cnt("bullet_on_init") == 1 and cnt("save_state") == 1, "bullet_on_init + save_state subscribed")
 ok(#BAD_REG == 0, "no unknown callbacks after enable: " .. table.concat(BAD_REG, ","))
 local fh = io.open(STATS); local st = fh and fh:read("*a") or ""; if fh then fh:close() end
-ok(st:find("[start] Ost Tracers v0.1", 1, true), "stats start line written")
+ok(st:find("[start] Ost Tracers v0.2", 1, true) and st:find("size 6", 1, true), "stats start line written")
 
 -- --- имена эффектов: каждая комбинация, которую может выбрать скрипт, есть в архиве
 local missing = {}
@@ -249,12 +253,17 @@ local e1 = npc(101); local w1 = wpn(501)
 local d = shoot(101, 501, vec(100, 1.5, 0), vec(0, 1.6, 0.5))
 ok(nplays() == 1, "enemy shot toward me drawn")
 ok(last().name == "ost\\tr_2_r_3", "effect name preset2 rifle bucket3: " .. tostring(last() and last().name))
-ok(math.abs(last().pos.x - 100) < 1e-6 and math.abs(last().vel.x - d.x * 880) < 1e-3, "effect at muzzle with bullet velocity")
+local dist1 = math.sqrt(100 * 100 + 0.1 * 0.1)
+local v_exp = math.min(880, 0.75 * dist1 / A.T_MIN)
+ok(math.abs(last().pos.x - 100) < 1e-6 and math.abs(last().vel.x - d.x * v_exp) < 1e-3, "effect at muzzle, 100 m: slowed to 75% path in T_MIN (" .. v_exp .. " m/s)")
+ok(A.T_MIN == 0.2, "T_MIN matches gen_pe.py")
 ok(cnt("actor_on_update") == 1, "marker deferred to next frame")
 ok(#ADD_CALLS == 0, "no marker created inside bullet callback")
 SendScriptCallback("actor_on_update")
 ok(#ADD_CALLS == 1 and ADD_CALLS[1].id == 101 and ADD_CALLS[1].texture == "ui_catsy_marker_intdot", "marker added over shooter")
 ok(ADD_CALLS[1].expire_time == T + 3000, "marker expires in 3 s")
+local a1 = ADD_CALLS[1]
+ok(a1.width == 6 and a1.height == 6 and not a1.skip_scale_by_dist and a1.scale_up_amt == 0 and a1.scale_dn_amt == 0, "marker size applied via zero-scale (skip_scale off)")
 ok(cnt("actor_on_update") == 0, "actor_on_update unsubscribed after placing marks")
 T = T + 1000
 shoot(101, 501, vec(100, 1.5, 0), vec(0, 1.6, 0.5))
@@ -272,6 +281,9 @@ shoot(102, 502, vec(80, 1.5, 0), vec(0, 1.6, 0)); ok(nplays() == n0, "neutral sh
 shoot(300, 503, vec(80, 1.5, 0), vec(0, 1.6, 0)); ok(nplays() == n0, "non-stalker shooter skipped")
 shoot(0, 504, CAM, vec(100, 1.6, 0)); ok(nplays() == n0, "own bullet skipped")
 shoot(101, 501, vec(80, 1.5, 0), vec(0, 1.6, 0), "ammo_vog-25"); ok(nplays() == n0, "unknown ammo class skipped")
+ok(A.state().ST.unk["ammo_vog-25"] == true, "unknown ammo section remembered for stats")
+shoot(101, 501, vec(250, 1.6, 0), vec(0, 1.6, 0.5)); ok(nplays() == n0 + 1 and math.abs(math.sqrt(last().vel.x^2 + last().vel.y^2 + last().vel.z^2) - 880) < 1e-3, "250 m: real bullet speed (path takes longer than T_MIN)")
+n0 = nplays()
 npc(103); wpn(505, true)
 shoot(103, 505, vec(80, 1.5, 0), vec(0, 1.6, 0)); ok(nplays() == n0, "silenced skipped by default")
 local S = A.state().ST
@@ -439,6 +451,25 @@ do
 	sh(vec(100, 1.6, 0), vec(0, 1.6, 2), "ammo_5.45x39_fmj"); ok(#SNDPLAYS == 3, "tracer-ammo filter does not mute the whine")
 	MCM["osttracer/tracer_ammo"] = nil
 	MCM["osttracer/snd"] = nil; MCM["osttracer/enable"] = false; A4.apply_cfg(); MCM["osttracer/enable"] = nil
+end
+
+-- --- 9b. кнопка «Тестовая черта»: после закрытия меню три черты, потом отписка
+do
+	local M5 = load_module(MOD_SCRIPT, "ost_enemy_tracers_mcm5")
+	local A5 = M5._test_api()
+	A5.apply_cfg()
+	local n1, u0 = nplays(), cnt("actor_on_update")
+	M5.test_tracer()
+	ok(cnt("actor_on_update") == u0 + 1, "test button subscribes actor_on_update")
+	SendScriptCallback("actor_on_update"); ok(nplays() == n1, "first update only starts the 1 s countdown")
+	T = T + 1000; SendScriptCallback("actor_on_update"); ok(nplays() == n1 + 1, "test tracer 1 after 1 s")
+	local p1 = last()
+	ok(p1 and p1.pos.x > 50 and p1.vel.x < 0, "test tracer starts ahead and flies toward the camera")
+	T = T + 700; SendScriptCallback("actor_on_update")
+	T = T + 700; SendScriptCallback("actor_on_update")
+	ok(nplays() == n1 + 3 and cnt("actor_on_update") == u0, "three test tracers, then unsubscribed")
+	ok(A5.state().ST.test == 3, "test tracers counted in stats")
+	MCM["osttracer/enable"] = false; A5.apply_cfg(); MCM["osttracer/enable"] = nil
 end
 
 -- --- 10. нет файлов частиц: мод не подписывается, сообщение в игре и в логе

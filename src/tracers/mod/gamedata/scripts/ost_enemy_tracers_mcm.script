@@ -1,5 +1,7 @@
 --[[
-	Ost — Трассеры врагов v0.1 (18.12.2026, не проверено в игре)
+	Ost — Трассеры врагов v0.2 (19.12.2026)
+	v0.2 после первого теста Ивана: черта шире и ярче, живёт не меньше 0.2 с (скрипт замедляет её на ближних
+	дистанциях), размер точки над стрелком теперь работает (в v0.1 он не применялся), кнопка «Тестовая черта» в MCM.
 
 	Зачем: враг выдаёт себя выстрелом. Движок рисует трассеры одинаково для всех (и свои, и чужие),
 	длиной не больше 1.5 м и толщиной 6.5 см — издалека их не видно. Этот мод рисует СВОЮ черту
@@ -45,6 +47,7 @@ local DEF = {
 	snd_vol     = 0.8,
 	marker      = true,   -- белая точка над стрелком
 	marker_time = 3,      -- секунд
+	marker_size = 6,      -- размер точки в единицах экрана 1024×768
 	stats       = true,
 	debug       = false,  -- рисовать черту для всех пуль, включая свои, без фильтров направления
 }
@@ -69,6 +72,7 @@ local function load_cfg()
 	C.min_dist = tonumber(C.min_dist) or 20
 	C.max_dist = tonumber(C.max_dist) or 300
 	C.marker_time = tonumber(C.marker_time) or 3
+	C.marker_size = tonumber(C.marker_size) or 6
 	C.snd_radius = tonumber(C.snd_radius) or 3
 	C.snd_vol = tonumber(C.snd_vol) or 0.8
 end
@@ -204,10 +208,17 @@ local ST = {}
 local function st_reset()
 	ST = { npc = 0, drawn = 0, own = 0, no_class = 0, no_tracer_ammo = 0, away = 0, near = 0, far = 0, wide = 0,
 		not_enemy = 0, silenced = 0, nth = 0, cap = 0, dup = 0, marks = 0, max_live = 0, t_us = 0, t_n = 0, errors = 0,
-		snd = 0, snd_blocked = 0 }
+		snd = 0, snd_blocked = 0, unk = {}, unk_n = 0, test = 0 }
 end
 st_reset()
 local st_next = 0
+local function unk_list()
+	if ST.unk_n == 0 then return "" end
+	local t = {}
+	for k in pairs(ST.unk) do t[#t + 1] = k end
+	table.sort(t)
+	return " | no class sections: " .. table.concat(t, ", ")
+end
 local timer
 local function st_file(line)
 	local f = io.open(getFS():update_path("$app_data_root$", "ost_tracers_stats.txt"), "a")
@@ -222,7 +233,8 @@ local function st_flush(force)
 	local avg = ST.t_n > 0 and (ST.t_us / ST.t_n) or 0
 	st_file(string.format("[%s] NPC bullets %d (own %d) | drawn %d, max at once %d, markers %d, near-miss sounds %d (behind cover %d) | skipped: away %d, wide %d, near %d, far %d, not enemy %d, silenced %d, nth %d, no class %d, no tracer ammo %d, shotgun dup %d, cap %d | errors %d | handler avg %.1f us over %d calls",
 		gt, ST.npc, ST.own, ST.drawn, ST.max_live, ST.marks, ST.snd, ST.snd_blocked, ST.away, ST.wide, ST.near, ST.far, ST.not_enemy, ST.silenced, ST.nth,
-		ST.no_class, ST.no_tracer_ammo, ST.dup, ST.cap, ST.errors, avg, ST.t_n))
+		ST.no_class, ST.no_tracer_ammo, ST.dup, ST.cap, ST.errors, avg, ST.t_n)
+		.. string.format(" | test tracers %d", ST.test) .. unk_list())
 end
 
 -------------------------------------------------------------------------------
@@ -258,7 +270,11 @@ local function place_marks()
 			elseif level.object_by_id(id) then
 				hmm:AddMarker({
 					id = id, mark_id = mid, texture = MARK_TEX,
-					width = 6, height = 6, skip_scale_by_dist = true,
+					-- Размер применяется только через ScaleMarkerByDistance (utils_catspaw_hudmarks.script, мод 452, строки 1626–1631,
+					-- 1162–1176): с skip_scale_by_dist = true width/height игнорируются и точка берёт размер из xml (v0.1: «огромные точки»).
+					-- Поэтому масштаб по дистанции включён, но с нулевыми коэффициентами — размер постоянный.
+					width = C.marker_size, height = C.marker_size,
+					scale_up_amt = 0, scale_dn_amt = 0,
 					bone = "bip01_head", pos_adjust = MARK_ADJ,
 					expire_time = exp,
 					los_check_int = 300, los_check_range = 600,
@@ -338,6 +354,20 @@ local shot_count = {}    -- id стрелка -> счётчик (для «каж
 local last_pellet = {}   -- id оружия -> time_global() последней дробины
 local VEL
 
+-- Видимая жизнь черты не меньше T_MIN (совпадает с T_MIN в gen_pe.py): если пуля проходит видимую часть пути
+-- быстрее, черта летит медленнее пули и гаснет на той же доле пути.
+local T_MIN = 0.2
+local function draw(preset, cls, pos, dir, speed, dist)
+	local slow = C.speed == 2
+	local near = C.fade == 2
+	local p = take_particle(pe_name(preset, cls, bucket(dist), slow, near))
+	local sp = min((speed or 800) * (slow and 0.5 or 1), (near and 0.95 or 0.75) * dist / T_MIN)
+	if not VEL then VEL = vector() end
+	VEL:set(dir.x * sp, dir.y * sp, dir.z * sp)
+	p:move_to(pos, VEL)
+	p:play(false)
+end
+
 local function on_bullet(b)
 	local pid = b.parent_id
 	if pid == AID and not C.debug then ST.own = ST.own + 1; return end
@@ -345,7 +375,11 @@ local function on_bullet(b)
 
 	local sec = b.section
 	local cls = ammo_class(sec)
-	if not cls then ST.no_class = ST.no_class + 1; return end
+	if not cls then
+		ST.no_class = ST.no_class + 1
+		if sec and not ST.unk[sec] and ST.unk_n < 10 then ST.unk[sec] = true; ST.unk_n = ST.unk_n + 1 end
+		return
+	end
 
 	local now = time_global()
 	local wid = b.weapon_id
@@ -404,14 +438,7 @@ local function on_bullet(b)
 		if live_n >= active_cap then ST.cap = ST.cap + 1; return end
 	end
 
-	local slow = C.speed == 2
-	local name = pe_name(preset, cls, bucket(dist), slow, C.fade == 2)
-	local p = take_particle(name)
-	local sp = (b.speed or 800) * (slow and 0.5 or 1)
-	if not VEL then VEL = vector() end
-	VEL:set(dir.x * sp, dir.y * sp, dir.z * sp)
-	p:move_to(pos, VEL)
-	p:play(false)
+	draw(preset, cls, pos, dir, b.speed, dist)
 	ST.drawn = ST.drawn + 1
 	live_n = live_n + 1
 	if live_n > ST.max_live then ST.max_live = live_n end
@@ -458,6 +485,48 @@ local function engine_tracers_apply()
 end
 
 -------------------------------------------------------------------------------
+-- Кнопка «Тестовая черта»: через 1 с после закрытия меню три черты пролетают мимо игрока
+-- (из точки в 60, 120 и 200 м впереди-справа в точку в 2 м справа от камеры). Проверяет, что эффекты видно,
+-- без боя и без фильтров. actor_on_update не идёт, пока открыто меню, поэтому отсчёт начинается после закрытия.
+-------------------------------------------------------------------------------
+local TEST_D = { 60, 120, 200 }
+local test_i, test_t = 0, nil
+local function test_update()
+	local now = time_global()
+	if not test_t then test_t = now + 1000; return end
+	if now < test_t then return end
+	test_i = test_i + 1
+	local ok = pcall(function()
+		local cam, cd = device().cam_pos, device().cam_dir
+		local up = vector():set(0, 1, 0)
+		local right = vector():set(cd.z, 0, -cd.x)
+		if right:magnitude() < 0.01 then right:set(1, 0, 0) end
+		right:normalize()
+		local d = TEST_D[test_i]
+		local start = vector():set(cam):mad(cd, d):mad(right, d * 0.1):mad(up, 1)
+		local aim = vector():set(cam):mad(right, 2)
+		local dir = vector():set(aim):sub(start)
+		local dist = dir:magnitude()
+		dir:normalize()
+		draw(C.preset, "r", start, dir, 800, dist)
+		ST.test = ST.test + 1
+	end)
+	if not ok or test_i >= #TEST_D then
+		UnregisterScriptCallback("actor_on_update", test_update)
+		test_i, test_t = 0, nil
+	else
+		test_t = now + 700
+	end
+end
+
+function test_tracer()
+	if not (C.enable and not broken and check_files() and db.actor) then return end
+	UnregisterScriptCallback("actor_on_update", test_update)
+	test_i, test_t = 0, nil
+	RegisterScriptCallback("actor_on_update", test_update)
+end
+
+-------------------------------------------------------------------------------
 -- Управление
 -------------------------------------------------------------------------------
 local subscribed = false
@@ -488,6 +557,8 @@ local function apply_cfg()
 		stop_all_particles()
 		clear_marks()
 		live_n = 0
+		UnregisterScriptCallback("actor_on_update", test_update)
+		test_i, test_t = 0, nil
 	end
 	if not C.marker then clear_marks() end
 	engine_tracers_apply()
@@ -495,8 +566,8 @@ end
 
 local function on_first_update()
 	apply_cfg()
-	if C.stats then st_file(string.format("[start] Ost Tracers v0.1 | mode %d preset %d speed %d fade %d enemies %s radius %g dist %g-%g silenced %d nth %d engine_off %s marker %s sound %s",
-		C.mode, C.preset, C.speed, C.fade, tostring(C.enemies), C.miss_radius, C.min_dist, C.max_dist, C.silenced, C.nth, tostring(C.engine_off), tostring(C.marker), tostring(C.snd))) end
+	if C.stats then st_file(string.format("[start] Ost Tracers v0.2 | mode %d preset %d speed %d fade %d enemies %s radius %g dist %g-%g silenced %d nth %d engine_off %s marker %s size %g sound %s",
+		C.mode, C.preset, C.speed, C.fade, tostring(C.enemies), C.miss_radius, C.min_dist, C.max_dist, C.silenced, C.nth, tostring(C.engine_off), tostring(C.marker), C.marker_size, tostring(C.snd))) end
 end
 
 local function on_net_destroy()
@@ -507,6 +578,8 @@ local function on_net_destroy()
 	shot_count, last_pellet = {}, {}
 	live_n = 0
 	if engine_changed then exec_console_cmd("g_use_tracers on"); engine_changed = false end
+	UnregisterScriptCallback("actor_on_update", test_update)
+	test_i, test_t = 0, nil
 end
 
 function on_mcm_load()
@@ -533,9 +606,11 @@ function on_mcm_load()
 		{ id = "div4", type = "line" },
 		{ id = "marker", type = "check", val = 1, def = true },
 		{ id = "marker_time", type = "track", val = 2, min = 1, max = 8, step = 1, def = 3 },
+		{ id = "marker_size", type = "track", val = 2, min = 3, max = 16, step = 1, def = 6 },
 		{ id = "div3", type = "line" },
 		{ id = "stats", type = "check", val = 1, def = true },
 		{ id = "debug", type = "check", val = 1, def = false },
+		{ id = "test", type = "button", functor = { test_tracer } },
 	}}
 end
 
@@ -551,7 +626,7 @@ function _test_api()
 	return {
 		C = C, apply_cfg = apply_cfg, bullet_on_init = bullet_on_init, on_net_destroy = on_net_destroy,
 		place_marks = place_marks, ammo_class = ammo_class, bucket = bucket, pe_name = pe_name,
-		check_files = check_files, reset_files = function() files_ok = nil end,
+		check_files = check_files, test_tracer = test_tracer, test_update = test_update, draw = draw, T_MIN = T_MIN, reset_files = function() files_ok = nil end,
 		state = function() return { pools = pools, ST = ST, broken = broken, subscribed = subscribed, engine_changed = engine_changed,
 			mark_pending = mark_pending, live_n = live_n } end,
 		BUCKETS = BUCKETS, POOL_N = POOL_N,

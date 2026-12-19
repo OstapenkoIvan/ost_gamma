@@ -10,7 +10,7 @@
 | Profiler | v1.2 | отчёты + `ost_profiler_ab.txt` (A/B с Perf) |
 | Perf | v1.1 | первый запуск в игре, только через A/B |
 | Muzzle Flash | v1.2 | `ost_flash_debug.txt` — срабатывает ли хук, сколько рисуется (пакет 18.12 разобран) |
-| Enemy Tracers | v0.1 (19.12, ещё не установлен) | поставить, проверить по `docs/mods/enemy-tracers.md` «Как проверить в игре», скриншоты, `ost_tracers_stats.txt` |
+| Enemy Tracers | v0.2 (19.12 вечер, после первого теста: точки огромные, черт не видно) | поставить v0.2, нажать в MCM «Тестовая черта», бой днём и ночью, скриншоты, `ost_tracers_stats.txt` |
 | Target HUD, Slow-mo, Faction Balance, PM Laser Hotfix | см. docs/mods | — |
 
 Настройки MCM для теста: Profiler — «Замер включён» да, отчёт 5 мин, «A/B-тест Ost Perf» да; Perf — всё вкл.; Probe — Включено, Автозапись, Перепись Зоны; Muzzle Flash — «Статистика в файл» да, debug нет.

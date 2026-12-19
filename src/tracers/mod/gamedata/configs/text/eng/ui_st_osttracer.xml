@@ -147,6 +147,18 @@
 	<string id="ui_mcm_osttracer_marker_time_desc">
 		<text>How long the dot stays after the last shot.</text>
 	</string>
+	<string id="ui_mcm_osttracer_marker_size">
+		<text>Dot size</text>
+	</string>
+	<string id="ui_mcm_osttracer_marker_size_desc">
+		<text>Dot size on screen, constant at any distance. 6 is a small dot.</text>
+	</string>
+	<string id="ui_mcm_osttracer_test">
+		<text>Test tracer</text>
+	</string>
+	<string id="ui_mcm_osttracer_test_desc">
+		<text>Press and close the menu: a second later three tracers fly past you on the right (from 60, 120 and 200 m). Checks that tracers are visible without a fight.</text>
+	</string>
 	<string id="ui_mcm_osttracer_stats">
 		<text>Statistics</text>
 	</string>

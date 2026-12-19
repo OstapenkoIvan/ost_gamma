@@ -147,6 +147,18 @@
 	<string id="ui_mcm_osttracer_marker_time_desc">
 		<text>Сколько секунд точка висит после последнего выстрела.</text>
 	</string>
+	<string id="ui_mcm_osttracer_marker_size">
+		<text>Размер точки</text>
+	</string>
+	<string id="ui_mcm_osttracer_marker_size_desc">
+		<text>Размер точки на экране, постоянный на любой дистанции. 6 — маленькая точка.</text>
+	</string>
+	<string id="ui_mcm_osttracer_test">
+		<text>Тестовая черта</text>
+	</string>
+	<string id="ui_mcm_osttracer_test_desc">
+		<text>Нажмите и закройте меню: через секунду мимо вас справа пролетят три черты (из 60, 120 и 200 м). Проверка, что черту видно, без боя.</text>
+	</string>
 	<string id="ui_mcm_osttracer_stats">
 		<text>Статистика</text>
 	</string>
