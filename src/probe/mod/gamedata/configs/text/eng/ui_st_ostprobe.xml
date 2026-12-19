@@ -4,7 +4,7 @@
 		<text>Ost — AI Probe</text>
 	</string>
 	<string id="ui_mcm_ostprobe_title">
-		<text>Ost — AI probe</text>
+		<text>Ost — AI probe (on Ost Core)</text>
 	</string>
 	<string id="ui_mcm_ostprobe_enable">
 		<text>Enable the probe</text>
@@ -108,6 +108,18 @@
 	<string id="ui_mcm_ostprobe_census_hours_desc">
 		<text>How often the census writes a row.</text>
 	</string>
+	<string id="ui_mcm_ostprobe_npc_on">
+		<text>NPC roster</text>
+	</string>
+	<string id="ui_mcm_ostprobe_npc_on_desc">
+		<text>Writes a row per stalker to ost_ai_probe_npc.csv: when first seen, on rank change, level change, death (with the killer), once per game day and at session end. Needed to measure progression and lifetime. Cheap enough to keep on all night.</text>
+	</string>
+	<string id="ui_mcm_ostprobe_npc_minutes">
+		<text>Roster scan period, game minutes</text>
+	</string>
+	<string id="ui_mcm_ostprobe_npc_minutes_desc">
+		<text>How often the roster walks all stalkers and counts who is online, staying at a smart terrain, moving or fighting.</text>
+	</string>
 	<string id="st_ostprobe_snap">
 		<text>Probe: snapshot written</text>
 	</string>
@@ -119,5 +131,8 @@
 	</string>
 	<string id="st_ostprobe_write_fail">
 		<text>Probe: could not open the file</text>
+	</string>
+	<string id="st_ostprobe_no_core">
+		<text>Probe: needs the Ost Core 0.1 mod (interface 1) - the probe is off</text>
 	</string>
 </string_table>

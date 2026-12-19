@@ -266,3 +266,8 @@
 - Население Зоны стабильно: 1111 существ в 12-й день, 1110 в 20-й; 441 смерть, 424 новых NPC.
 - Свалка: северный блокпост — 53 из 70 заходов отрядов Долга; Депо и Барахолка — одиночки; бандиты 14 заходов за 8 суток; на 15 точках из 19 чаще стоят мутанты/зомби.
 - Скрипты подсчёта: ветка `claude/project-thread-j3kjv9`, `research/probe_runs/`.
+
+## 19.12 — Ost Core 0.1: что выяснилось при сборке (тесты, не игра)
+- `CreateTimeEvent(ev, act, …)` с уже существующей парой ev/act ничего не делает (user_anom `_g_patches.script:1588` `if not ev_queue[ev_id][act_id]`). Пока событие выполняется, оно ещё в очереди, поэтому пересоздать тот же id изнутри его же функции нельзя — Core использует новый act_id на каждый взвод (`ost_core_log.script` arm, `ost_core_mcm.script` stats_timer).
+- Ost Perf подменяет `axr_main.callback_set` и `callback_unset` своими обёртками (`src/perf/mod/gamedata/scripts/ost_perf_mcm.script`, снятие — стр. 230), и upvalue `intercepts` у них уже нет. Кто ищет таблицу событий через upvalue `callback_set`, при Perf её не найдёт. Core ищет её обходом upvalue (глубина ≤ 3), начиная с `axr_main.callback_add`, который никто не подменяет (`ost_core_events.script` find_intercepts; тест в `src/core/test/test_core.lua`).
+- Порядок `on_game_start` — по алфавиту файлов (`axr_main.on_game_start`), а пространства имён грузятся лениво: `ost_ai_probe_mcm` стартует раньше `ost_core_mcm`, поэтому Core запускается при первом `attach`, а не в своём `on_game_start`.

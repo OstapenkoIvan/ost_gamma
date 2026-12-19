@@ -27,5 +27,7 @@ print('callbacks: axr_main %d, total with AddScriptCallback %d' % (base, len(nam
 L = lj.LuaRuntime(unpack_returned_tuples=True)
 L.globals().REAL_CALLBACKS = L.table_from(sorted(names))
 L.globals().MOD_SCRIPT = '/home/claude/probe/mod/gamedata/scripts/ost_ai_probe_mcm.script'
+# v1.5: зонд работает на Ost Core — модули Core из соседней папки src/core
+L.globals().CORE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))), 'core', 'mod', 'gamedata', 'scripts')
 L.execute('dofile("/home/claude/probe/test/test.lua")')
 sys.exit(1 if L.globals().RESULT_FAIL else 0)

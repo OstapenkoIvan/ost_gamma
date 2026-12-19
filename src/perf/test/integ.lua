@@ -35,6 +35,10 @@ function SendScriptCallback(n, ...) axr_main.make_callback(n, ...) end
 local real_make = axr_main.make_callback
 
 local perf = load_module("ost_perf_mcm", "/home/claude/perf/mod/gamedata/scripts/ost_perf_mcm.script")
+-- профайлер v1.3 работает на Ost Core 0.1: модули Core загружены, как в игре (axr_main грузит все скрипты заранее)
+for _, n in ipairs({ "ost_core_log", "ost_core_events", "ost_core_store", "ost_core_mcm" }) do
+	load_module(n, "/home/claude/core/mod/gamedata/scripts/" .. n .. ".script")
+end
 local prof = load_module("ost_profiler_mcm", "/home/claude/prof/mod/gamedata/scripts/ost_profiler_mcm.script")
 local PA, RA = perf._test_api(), prof._test_api()
 -- guards/speed модулей в этом стенде нет: start должен тихо вернуть false

@@ -1,0 +1,608 @@
+--[[
+	Ost Core 0.1 — основа для модов Ost (отдельный мод в MO2).
+
+	Core сам ничего не меняет в игре. Пока нет ни одного мода-клиента, он ни на что не подписан.
+	Клиенту даёт:
+	  события      client:on(событие, функция) / client:off(...)   — ленивая подписка, изоляция ошибок, счётчики и время
+	  журнал       client:log(...), client:warn(...)                — appdata/ost_core_log.txt, канал = id мода
+	  файлы        client:writer(файл, заголовок)                   — запись пачками, без потерь при выходе и вылете Lua
+	  настройки    client:settings(DEF, on_change)                  — живые значения из MCM, вызов on_change только при изменении
+	  хранилище    client:data(), client:obj(id, create)            — данные мода в сохранении (attach{ store = версия })
+	  замер        client:measure(метка, функция, ...)              — время шага (сред./макс.) в сводке журнала
+	  оповещение   client:notice(текст)
+	Самопроверка при загрузке: версии, клиенты, события, чей код стоит в ключевых функциях
+	(выбор цели отрядов, оценка врага и опасности, респаун, оффлайн-бой, рассылка событий), какие
+	моды-режиссёры есть. Расхождение с ожидаемым — предупреждение в журнал и на экран.
+
+	Ошибка в обработчике мода: в журнал (первые 3 раза с полным стеком, дальше счётчик) и оповещение
+	на экране (не чаще раза в минуту на обработчик). Решение Ивана 19.12.
+
+	Подключение мода-клиента (в его on_game_start):
+		local core = ost_core_mcm and ost_core_mcm.attach and ost_core_mcm.attach({ id = "ostprobe", name = "Ost AI Probe",
+			version = "1.5", iface = 1, store = 1 })
+		if not core then ... мод остаётся выключенным ... end
+]]
+
+VERSION = "0.1"
+IFACE   = 1          -- версия интерфейса для модов-клиентов
+local MCM_ID = "ostcore"
+
+local DEF = {
+	on        = true,   -- Core включён; выключено — все моды Ost на Core замолкают
+	notify    = true,   -- оповещение на экране при ошибке обработчика
+	timing    = true,   -- время каждого обработчика (таймер движка, ~0,3 мкс на вызов)
+	stats_min = 5,      -- сводка статистики в журнал каждые N минут реального времени, 0 = только при выходе
+	flush_sec = 5,      -- период записи файлов, секунд
+	err_off   = 0,      -- снять обработчик после N ошибок подряд, 0 = никогда
+	debug     = false,  -- подробный журнал
+}
+local C = {}
+for k, v in pairs(DEF) do C[k] = v end
+
+local clients = {}      -- [id] = клиент
+local corder  = {}      -- id в порядке подключения
+local booted  = false   -- служебные подписки Core поставлены
+local CORE    = nil     -- служебный клиент самого Core
+local session = { started = false, n = 0, stats_armed = false }
+local check_res = nil   -- результат последней самопроверки
+local want_obj = false  -- кто-то хранит данные на объект
+
+local function L(level, text) ost_core_log.line(level, "core", text) end
+local function now_ms() if time_continual then return time_continual() end return time_global() end
+
+local function tr(key, ...)
+	local s = game and game.translate_string and game.translate_string(key) or key
+	if select("#", ...) > 0 then
+		local ok, r = pcall(string.format, s, ...)
+		if ok then return r end
+	end
+	return s
+end
+
+local function fmt(fmt_s, ...)
+	if select("#", ...) == 0 then return tostring(fmt_s) end
+	local ok, r = pcall(string.format, fmt_s, ...)
+	if ok then return r end
+	return tostring(fmt_s)
+end
+
+local function load_cfg()
+	for k, v in pairs(DEF) do
+		local x
+		if ui_mcm and ui_mcm.get then x = ui_mcm.get(MCM_ID .. "/" .. k) end
+		if x == nil then x = v end
+		C[k] = x
+	end
+	ost_core_events.cfg.timing = C.timing and true or false
+	ost_core_events.cfg.err_off = tonumber(C.err_off) or 0
+	ost_core_log.cfg.flush_sec = tonumber(C.flush_sec) or 5
+	ost_core_log.cfg.debug = C.debug and true or false
+end
+
+-------------------------------------------------------------------------------
+-- клиент
+-------------------------------------------------------------------------------
+local Client = {}
+Client.__index = Client
+
+function Client:on(ev, fn)
+	local ok, why = ost_core_events.on(self, ev, fn, self.always)
+	if not ok and why == "absent" and not self.absent[ev] then
+		self.absent[ev] = true
+		ost_core_log.line("W", self.id, "event absent in this build: " .. tostring(ev))
+	end
+	return ok, why
+end
+
+function Client:off(ev, fn) ost_core_events.off(self, ev, fn) end
+function Client:off_all() ost_core_events.off_all(self) end
+function Client:log(f, ...) ost_core_log.line("I", self.id, fmt(f, ...)) end
+function Client:warn(f, ...) ost_core_log.line("W", self.id, fmt(f, ...)) end
+function Client:debug(f, ...) if C.debug then ost_core_log.line("D", self.id, fmt(f, ...)) end end
+function Client:notice(text) return ost_core_log.notice(text) end
+function Client:writer(file, header, opts) return ost_core_log.writer(file, header, self.id, opts) end
+function Client:active() return ost_core_events.is_master() end
+
+-- данные мода в сохранении (раздел создаётся при первом обращении; после загрузки — из сохранения)
+function Client:data() return ost_core_store.get(self.id, self.store_v) end
+function Client:obj(id, create) return ost_core_store.obj(id, self.id, self.store_v, create) end
+
+-- живые настройки из MCM: таблица обновляется сама; on_change(cfg) — только при изменении.
+-- into — своя таблица мода (тогда ссылки на неё в моде остаются верными)
+function Client:settings(def, on_change, into)
+	self.def = def
+	self.cfg = into or self.cfg or {}
+	self.on_change = on_change
+	self:reload(true)
+	return self.cfg
+end
+
+function Client:reload(silent)
+	if not self.def then return false end
+	local changed = false
+	for k, v in pairs(self.def) do
+		local x
+		if ui_mcm and ui_mcm.get then
+			local ok, r = pcall(ui_mcm.get, self.id .. "/" .. k)
+			if ok then x = r end
+		end
+		if x == nil then x = v end
+		if self.cfg[k] ~= x then changed = true end
+		self.cfg[k] = x
+	end
+	if changed and not silent and self.on_change then self:call("settings", self.on_change, self.cfg) end
+	return changed
+end
+
+-- защищённый вызов функции клиента вне событий (ошибка — как у обработчика)
+function Client:call(label, fn, ...)
+	local ok, a, b = xpcall(fn, function(e) return debug and debug.traceback and debug.traceback(tostring(e), 2) or tostring(e) end, ...)
+	if not ok then
+		local st = self.st["(call) | " .. label]
+		if not st then st = { ev = "(call)", label = label, calls = 0, errs = 0, us = 0, max = 0, timed = 0 }; self.st["(call) | " .. label] = st end
+		st.calls = st.calls + 1
+		st.errs = st.errs + 1
+		_handler_error(self, "(call)", st, a)
+		return nil
+	end
+	return a, b
+end
+
+-- замер шага: время одного вызова fn(...) в сводку журнала (вызовов, среднее, максимум)
+function Client:measure(label, fn, ...)
+	local m = self.meas[label]
+	if not m then m = { n = 0, us = 0, max = 0, errs = 0 } self.meas[label] = m end
+	local t = profile_timer and profile_timer() or nil
+	local c0 = (not t) and os and os.clock and os.clock() or nil
+	if t then t:start() end
+	local ok, a, b = xpcall(fn, function(e) return debug and debug.traceback and debug.traceback(tostring(e), 2) or tostring(e) end, ...)
+	local dt = 0
+	if t then t:stop() dt = t:time() elseif c0 then dt = (os.clock() - c0) * 1e6 end
+	m.n = m.n + 1
+	m.us = m.us + dt
+	if dt > m.max then m.max = dt end
+	if not ok then
+		m.errs = m.errs + 1
+		local st = self.st["(step) | " .. label]
+		if not st then st = { ev = "(step)", label = label, calls = 0, errs = 0, us = 0, max = 0, timed = 0 }; self.st["(step) | " .. label] = st end
+		st.calls = st.calls + 1
+		st.errs = st.errs + 1
+		_handler_error(self, "(step) " .. label, st, a)
+		return nil
+	end
+	return a, b
+end
+
+-------------------------------------------------------------------------------
+-- ошибки обработчиков (зовёт ost_core_events)
+-------------------------------------------------------------------------------
+local tip_next = {}   -- ключ -> время, раньше которого оповещение не повторяется
+local TIP_GAP_MS = 60000
+
+function _handler_error(client, ev, st, err)
+	local id = client and client.id or "?"
+	local n = st.errs
+	if n <= 3 then
+		ost_core_log.line("E", id, string.format("handler error #%d in %s (%s):\n%s", n, tostring(ev), tostring(st.label), tostring(err)))
+	elseif n % 100 == 0 then
+		ost_core_log.line("E", id, string.format("handler %s (%s): %d errors so far", tostring(ev), tostring(st.label), n))
+	end
+	if C.notify then
+		local key = id .. "|" .. tostring(ev) .. "|" .. tostring(st.label)
+		local now = now_ms()
+		if not tip_next[key] or now >= tip_next[key] then
+			tip_next[key] = now + TIP_GAP_MS
+			ost_core_log.notice(tr("st_ostcore_handler_error", client and client.name or id, tostring(ev), n))
+		end
+	end
+end
+
+function _handler_disabled(client, ev, st)
+	local id = client and client.id or "?"
+	ost_core_log.line("E", id, string.format("handler %s (%s) switched off after %d errors in a row", tostring(ev), tostring(st.label), tonumber(C.err_off) or 0))
+	ost_core_log.notice(tr("st_ostcore_handler_off", client and client.name or id, tostring(ev)))
+end
+
+-------------------------------------------------------------------------------
+-- самопроверка
+-------------------------------------------------------------------------------
+-- где ожидаем код в ключевых функциях (файл-победитель сборки и строка, сверено 19.12 по research/work/monkey.tsv
+-- и illish/patches/*.lua). alt — допустимые другие источники (наши моды, которые подменяют на время)
+local OWNERS = {
+	{ "axr_main.make_callback", "axr_main.script", 609, alt = { "ost_perf_mcm.script", "ost_profiler_mcm.script" } },
+	{ "simulation_objects.evaluate_prior", "target_prior.script", 92 },
+	{ "sim_board.simulation_board.get_squad_target", "target_prior.script", 221 },
+	{ "xr_combat.evaluator_check_combat.evaluate", "xr_combat.lua", 24 },
+	{ "xr_combat_ignore.is_enemy", "xr_combat_ignore.lua", 9 },
+	{ "xr_danger.is_danger", "xr_danger.lua", 43 },
+	{ "xr_danger.get_danger_time", "xr_danger.lua", 13 },
+	{ "state_mgr.set_state", "state_mgr.lua", 12 },
+	{ "smart_terrain.se_smart_terrain.try_respawn", "smart_terrain.script", 1599 },
+	{ "sim_offline_combat.simulate_battle", "sim_offline_combat.script", 472 },
+	{ "sim_offline_combat.calculate_squad_power", "sim_offline_combat.script", 639 },
+}
+
+-- моды-режиссёры симуляции и наши моды: имя скрипта -> подпись
+local DIRECTORS = {
+	{ "smr_pop", "ZCP 1.4 (population)" },
+	{ "target_prior", "G.A.M.M.A. Economy target_prior (squad targets)" },
+	{ "guards_spawner", "xcvb's Guards Spawner" },
+	{ "squads_filler", "480 Squad Filler" },
+	{ "clash_manager_mcm", "494 Pathfinder Clash Routing" },
+	{ "safespawn", "Cypret's SafeSpawn" },
+	{ "semiradiant_ai_mcm", "327 Semi Radiant AI" },
+	{ "ap_api", "483 Alife Plus" },
+	{ "ag_mcm", "493 Alife Guard" },
+	{ "ost_perf_mcm", "Ost Perf" },
+	{ "ost_profiler_mcm", "Ost Profiler" },
+}
+
+local function ns(name)
+	local ok, v = pcall(function() return _G[name] end)
+	if ok and type(v) == "table" then return v end
+	return nil
+end
+
+-- функция по пути «модуль.класс.метод»; luabind-классы читаем через pcall
+local function resolve(path)
+	local parts = {}
+	for p in string.gmatch(path, "[^%.]+") do parts[#parts + 1] = p end
+	local v = ns(parts[1])
+	for i = 2, #parts do
+		if v == nil then return nil end
+		local ok, r = pcall(function() return v[parts[i]] end)
+		v = ok and r or nil
+	end
+	return v
+end
+
+local function src_of(fn)
+	if type(fn) ~= "function" or not (debug and debug.getinfo) then return nil end
+	local info = debug.getinfo(fn, "S")
+	if not info then return nil end
+	local src = tostring(info.source or info.short_src or "?")
+	local file = src:match("([^\\/]+)$") or src
+	return file, info.linedefined or 0, src
+end
+
+function self_check()
+	local res = { warn = 0, lines = {} }
+	local function add(s) res.lines[#res.lines + 1] = s end
+	local function warn(s) res.warn = res.warn + 1; add("  ! " .. s) end
+
+	add(string.format("== Ost Core %s (interface %d) self-check", VERSION, IFACE))
+	local lvl = "?"
+	if level and level.name then
+		local ok, n = pcall(level.name)
+		if ok then lvl = tostring(n) end
+	end
+	add(string.format("   game %s, modded exes %s, %s, level %s", tostring(rawget(_G, "GAME_VERSION")),
+		tostring(rawget(_G, "MODDED_EXES_VERSION")), tostring(jit and jit.version or _VERSION), lvl))
+	local okd, d = pcall(function() return os.date("%Y-%m-%d %H:%M:%S") end)
+	if okd then add("   real time " .. tostring(d)) end
+
+	-- клиенты
+	add("-- clients")
+	for _, id in ipairs(corder) do
+		local c = clients[id]
+		add(string.format("   %s %s v%s (interface %s)%s", id, tostring(c.name), tostring(c.version), tostring(c.iface),
+			c.store_v and (" store v" .. c.store_v) or ""))
+	end
+	for _, r in ipairs(session.refused or {}) do warn("refused: " .. r) end
+
+	-- события
+	local ic = ost_core_events.intercepts()
+	if ic then
+		local n = 0
+		for _ in pairs(ic) do n = n + 1 end
+		add("-- events: " .. n .. " known in axr_main")
+	else
+		warn("events: axr_main intercepts table not found (axr_main changed?)")
+	end
+	for _, s in ipairs(ost_core_events.snapshot()) do
+		add(string.format("   %-34s consumers %d, engine %s", s.ev, s.consumers, s.reg and "subscribed" or "off"))
+	end
+	for _, id in ipairs(corder) do
+		for ev in pairs(clients[id].absent) do warn(id .. ": event absent in this build: " .. ev) end
+	end
+
+	-- чей код в ключевых функциях
+	add("-- function owners (file:line, expected)")
+	for _, o in ipairs(OWNERS) do
+		local fn = resolve(o[1])
+		local file, line = src_of(fn)
+		if not file then
+			warn(string.format("%-46s MISSING (expected %s:%d)", o[1], o[2], o[3]))
+		elseif file == o[2] and line == o[3] then
+			add(string.format("   %-46s %s:%d ok", o[1], file, line))
+		else
+			local alt = false
+			for _, a in ipairs(o.alt or {}) do if file == a then alt = true end end
+			if alt then
+				add(string.format("   %-46s %s:%d (Ost mod, expected)", o[1], file, line))
+			else
+				warn(string.format("%-46s %s:%d CHANGED (expected %s:%d) - re-check before trusting this chain", o[1], file, line, o[2], o[3]))
+			end
+		end
+	end
+
+	-- моды-режиссёры
+	add("-- directors and Ost mods (script present)")
+	local yes, no = {}, {}
+	for _, dmod in ipairs(DIRECTORS) do
+		if ns(dmod[1]) then yes[#yes + 1] = dmod[2] else no[#no + 1] = dmod[2] end
+	end
+	add("   on:  " .. (#yes > 0 and table.concat(yes, "; ") or "-"))
+	add("   off: " .. (#no > 0 and table.concat(no, "; ") or "-"))
+
+	-- хранилище
+	local st, loaded = ost_core_store.summary()
+	add("-- store: " .. (loaded and "loaded from save" or "new (no save data yet)") .. (#st > 0 and (": " .. table.concat(st, ", ")) or ""))
+	add(string.format("== self-check done: %d warning(s)", res.warn))
+	check_res = res
+	return res
+end
+
+local function write_check(show)
+	local res = self_check()
+	for _, s in ipairs(res.lines) do ost_core_log.raw(s) end
+	ost_core_log.flush_all()
+	if res.warn > 0 and show then ost_core_log.notice(tr("st_ostcore_check_warn", res.warn)) end
+	return res
+end
+
+-------------------------------------------------------------------------------
+-- сводка статистики
+-------------------------------------------------------------------------------
+local LIGHT_AVG_MS, LIGHT_MAX_MS = 0.1, 2.0 -- порог «лёгкий шаг» (docs/knowledge/WAR_MODS.md, разд. 5)
+
+local function verdict(avg_ms, max_ms)
+	if avg_ms <= LIGHT_AVG_MS and max_ms <= LIGHT_MAX_MS then return "light" end
+	return "HEAVY"
+end
+
+function stats_lines()
+	local out = {}
+	local secs = math.max(1, (now_ms() - (session.t0 or now_ms())) / 1000)
+	out[#out + 1] = string.format("-- stats after %.0f s real time (timing %s; light = avg <= %.1f ms and max <= %.0f ms per call)",
+		secs, C.timing and "on" or "off", LIGHT_AVG_MS, LIGHT_MAX_MS)
+	out[#out + 1] = "   client      calls    per_s   errs   avg_us    max_us   ms/s  event | handler"
+	for _, id in ipairs(corder) do
+		local c = clients[id]
+		local rows = {}
+		for _, st in pairs(c.st) do rows[#rows + 1] = st end
+		table.sort(rows, function(a, b) if a.us ~= b.us then return a.us > b.us end return a.calls > b.calls end)
+		for _, st in ipairs(rows) do
+			if st.calls > 0 then
+				local avg = st.timed > 0 and st.us / st.timed or 0
+				out[#out + 1] = string.format("   %-10s %7d %8.2f %6d %8.1f %9.0f %6.3f  %s | %s", id, st.calls, st.calls / secs, st.errs,
+					avg, st.max, st.us / 1000 / secs, st.ev, st.label)
+			end
+		end
+		local labels = {}
+		for k in pairs(c.meas) do labels[#labels + 1] = k end
+		table.sort(labels)
+		for _, k in ipairs(labels) do
+			local m = c.meas[k]
+			local avg = m.n > 0 and m.us / m.n / 1000 or 0
+			out[#out + 1] = string.format("   %-10s step %-28s n=%d avg=%.3f ms max=%.3f ms errs=%d -> %s", id, k, m.n, avg,
+				m.max / 1000, m.errs, verdict(avg, m.max / 1000))
+		end
+	end
+	local nl, nd, ws = ost_core_log.counts()
+	out[#out + 1] = string.format("   files: %d writes, %d bytes, %d failed opens; core log lines %d (dropped %d)",
+		ws.flushes, ws.bytes, ws.fails, nl, nd)
+	return out
+end
+
+function write_stats()
+	for _, s in ipairs(stats_lines()) do ost_core_log.raw(s) end
+	ost_core_log.flush_all()
+end
+
+-- таймер сводки: каждый раз новый act_id — повторная постановка того же id из своего же события игра пропускает
+local stats_seq = 0
+local arm_stats
+
+local function stats_timer(seq)
+	if seq ~= stats_seq then return true end -- устаревший таймер (сессия сменилась)
+	session.stats_armed = false
+	pcall(write_stats)
+	arm_stats()
+	return true
+end
+
+arm_stats = function()
+	if session.stats_armed or not CreateTimeEvent or not session.started then return end
+	if (tonumber(C.stats_min) or 0) <= 0 then return end
+	session.stats_armed = true
+	stats_seq = stats_seq + 1
+	CreateTimeEvent("ost_core", "stats" .. stats_seq, C.stats_min * 60, stats_timer, stats_seq)
+end
+
+-------------------------------------------------------------------------------
+-- служебные обработчики Core
+-------------------------------------------------------------------------------
+local function each_client(fn)
+	for _, id in ipairs(corder) do
+		local c = clients[id]
+		if c then fn(c) end
+	end
+end
+
+local function apply_master(first)
+	local was = ost_core_events.is_master()
+	local want = C.on and true or false
+	if was == want and not first then return end
+	if not want then
+		-- клиенты останавливаются, пока их обработчики ещё вызываются
+		each_client(function(c) if c.on_state then c:call("on_state", c.on_state, false) end end)
+		ost_core_log.flush_all()
+		ost_core_events.set_master(false)
+		L("I", "Core switched off in MCM: all Ost clients are silent")
+	else
+		ost_core_events.set_master(true)
+		if not first then
+			L("I", "Core switched on in MCM")
+			each_client(function(c) c:reload(true) if c.on_state then c:call("on_state", c.on_state, true) end end)
+		end
+	end
+end
+
+local function core_first_update()
+	load_cfg()
+	session.started = true
+	session.t0 = now_ms()
+	session.n = session.n + 1
+	ost_core_log.session_begin()
+	write_check(true)
+	if (C.on and true or false) ~= ost_core_events.is_master() then apply_master(false) end
+	each_client(function(c) c:reload(true) end)
+	ost_core_log.notice_flush()
+	arm_stats()
+end
+
+local function core_option_change()
+	local was_on = C.on
+	load_cfg()
+	if was_on ~= C.on then apply_master(false) end
+	if not ost_core_events.is_master() then return end
+	each_client(function(c) c:reload(false) end)
+end
+
+local function core_flush() ost_core_log.flush_all() end
+local function core_keep() end -- держит подписку; работа — в шаге после обработчиков модов
+
+local function core_save(m_data)
+	ost_core_store.on_save(m_data)
+	ost_core_log.flush_all()
+end
+
+local function core_load(m_data) ost_core_store.on_load(m_data) end
+
+local function core_net_destroy()
+	if session.started then
+		L("I", "session end")
+		pcall(write_stats)
+	end
+	ost_core_log.flush_all()
+	session.started = false
+	session.stats_armed = false
+	stats_seq = stats_seq + 1 -- старый таймер сводки больше не сработает
+end
+
+local function core_fatal(offender)
+	L("E", "on_luabind_fatal_error: " .. tostring(offender))
+	ost_core_log.flush_all()
+end
+
+local function core_unregister(se_obj)
+	local id = se_obj and se_obj.id
+	if id then ost_core_store.forget(id) end
+end
+
+local function boot()
+	if booted then return end
+	booted = true
+	load_cfg()
+	CORE = setmetatable({ id = "core", name = "Ost Core", version = VERSION, iface = IFACE, st = {}, meas = {}, absent = {},
+		always = true }, Client)
+	-- служебные подписки (always) работают и при выключенном Core: настройки — чтобы его можно было включить
+	-- обратно; сохранение и загрузка — чтобы данные модов в сохранении не терялись, пока Core выключен
+	CORE:on("on_option_change", core_option_change)
+	CORE:on("mcm_option_change", core_option_change)
+	CORE:on("load_state", core_load) -- загрузка данных — до обработчиков модов (Core подписан первым)
+	CORE:on("save_state", core_keep)
+	ost_core_events.set_after("save_state", core_save) -- запись данных — после обработчиков модов
+	CORE.always = false
+	-- первое обновление — до обработчиков модов
+	CORE:on("actor_on_first_update", core_first_update)
+	-- запись файлов — после обработчиков модов: их последние строки тоже попадают
+	CORE:on("actor_on_net_destroy", core_keep)
+	ost_core_events.set_after("actor_on_net_destroy", core_net_destroy)
+	CORE:on("on_before_level_changing", core_keep)
+	ost_core_events.set_after("on_before_level_changing", core_flush)
+	CORE:on("on_luabind_fatal_error", core_fatal)
+	ost_core_events.set_after("on_luabind_fatal_error", core_flush)
+	if not C.on then ost_core_events.set_master(false) end
+end
+
+-------------------------------------------------------------------------------
+-- подключение модов
+-------------------------------------------------------------------------------
+-- spec: { id, name, version, iface, store = версия данных в сохранении, per_object = true, on_state = function(active) }
+-- Возвращает клиента или nil, причина ("iface", "id")
+function attach(spec)
+	if type(spec) ~= "table" or type(spec.id) ~= "string" or spec.id == "" or spec.id == "core" then
+		return nil, "id"
+	end
+	if spec.iface ~= IFACE then
+		session.refused = session.refused or {}
+		local r = string.format("%s wants interface %s, Core %s has %d", tostring(spec.id), tostring(spec.iface), VERSION, IFACE)
+		session.refused[#session.refused + 1] = r
+		boot()
+		L("W", "refused: " .. r)
+		ost_core_log.notice(tr("st_ostcore_iface", tostring(spec.name or spec.id)))
+		return nil, "iface"
+	end
+	boot()
+	local c = clients[spec.id]
+	if c then
+		-- повторное подключение (новая загрузка без перезапуска Lua): старые подписки снимаются
+		c:off_all()
+	else
+		c = setmetatable({ st = {}, meas = {}, absent = {} }, Client)
+		clients[spec.id] = c
+		corder[#corder + 1] = spec.id
+	end
+	c.id, c.name, c.version, c.iface = spec.id, spec.name or spec.id, spec.version or "?", spec.iface
+	c.store_v = spec.store
+	c.on_state = spec.on_state
+	if spec.per_object and not want_obj then
+		want_obj = true
+		CORE:on("server_entity_on_unregister", core_unregister)
+	end
+	L("I", string.format("attached %s %s v%s", c.id, tostring(c.name), tostring(c.version)))
+	return c
+end
+
+function get_client(id) return clients[id] end
+function clients_list() return corder end
+function is_on() return C.on and true or false end
+function last_check() return check_res end
+
+-------------------------------------------------------------------------------
+-- MCM
+-------------------------------------------------------------------------------
+function btn_stats()
+	write_stats()
+	ost_core_log.notice(tr("st_ostcore_stats_written"))
+end
+
+function btn_check()
+	local res = write_check(false)
+	ost_core_log.notice(tr("st_ostcore_check_done", res.warn))
+end
+
+function on_mcm_load()
+	return { id = MCM_ID, sh = true, gr = {
+		{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_ostcore_title", size = { 512, 50 }, spacing = 20 },
+		{ id = "on", type = "check", val = 1, def = true },
+		{ id = "notify", type = "check", val = 1, def = true },
+		{ id = "timing", type = "check", val = 1, def = true },
+		{ id = "stats_min", type = "track", val = 2, min = 0, max = 30, step = 1, def = 5 },
+		{ id = "flush_sec", type = "track", val = 2, min = 1, max = 30, step = 1, def = 5 },
+		{ id = "err_off", type = "track", val = 2, min = 0, max = 20, step = 1, def = 0 },
+		{ id = "debug", type = "check", val = 1, def = false },
+		{ id = "div1", type = "line" },
+		{ id = "btn_stats", type = "button", functor = { btn_stats } },
+		{ id = "btn_check", type = "button", functor = { btn_check } },
+	} }
+end
+
+-- для тестов
+function _test_api()
+	return { C = C, DEF = DEF, clients = clients, corder = corder, booted = function() return booted end,
+		CORE = function() return CORE end, session = session, OWNERS = OWNERS, load_cfg = load_cfg, stats_lines = stats_lines,
+		self_check = self_check, tip_next = tip_next }
+end

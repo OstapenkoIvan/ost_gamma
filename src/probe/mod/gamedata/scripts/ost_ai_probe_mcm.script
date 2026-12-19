@@ -18,16 +18,37 @@
 	отряды, бойцы, сумма и распределение рангов, занятые точки, смерти и новые
 	бойцы за период. Нужна для оценки темпа жизни Зоны и роста опыта.
 
+	Реестр NPC (v1.4, отдельный переключатель): ost_ai_probe_npc.csv, строка на каждого
+	сталкера при первом виде, при каждом изменении ранга, смене локации, гибели
+	(с убийцей), раз в игровые сутки и в конце сессии. В строке: ранг сейчас и при
+	первом виде, счётчики тиков (онлайн, отряд стоит на точке / идёт, в бою с людьми /
+	мутантами) и сохранённые игрой счётчики убийств. Нужен, чтобы измерить настоящую
+	прокачку и срок жизни по каждому NPC, а не по сумме фракции.
+
 	Пока запись не идёт, мод держит только обработчик клавиш и настроек: на боевые
 	колбэки и на actor_on_update он подписывается при старте записи и отписывается
-	при остановке. Все обработчики работают через pcall и не меняют флаги колбэков.
+	при остановке. Обработчики не меняют флаги колбэков.
+
+	v1.5 — работает на Ost Core 0.1 (нужен мод Ost Core, интерфейс 1):
+	- все подписки идут через Core (одна подписка в движке на событие, ошибки обработчиков —
+	  в appdata/ost_core_log.txt и оповещением на экране, счётчики и время каждого обработчика);
+	- настройки — через Core (живые значения MCM), файлы — писателями Core (пачками, без потерь при выходе);
+	- реестр NPC хранит «первый вид» (ранг и игровое время) в сохранении через Core: rank_first и
+	  hours_seen теперь считаются от первой встречи за всю игру, а не за сессию;
+	- шаги переписи и реестра замеряются Core (client:measure): среднее и наибольшее время шага
+	  в сводке журнала Core — это замер цены будущего журнала мира.
+	Без Core мод не работает: одно оповещение при загрузке, никаких подписок.
 ]]
 
 local MCM_ID   = "ostprobe"
-local VERSION  = "1.3"
+local VERSION  = "1.5"
+local CORE = nil  -- клиент Ost Core (nil — Core нет, мод выключен)
+local W_SNAP, W_EV, W_CEN, W_NPC = nil, nil, nil, nil
 local FILE_SNAP = "ost_ai_probe_snapshot.txt"
 local FILE_EV   = "ost_ai_probe_events.txt"
 local FILE_CEN  = "ost_ai_probe_census.csv"
+local FILE_NPC  = "ost_ai_probe_npc.csv"
+local NPC_MAX_ROWS = 400000 -- предел строк реестра за сессию; дальше пишутся только гибель и конец сессии
 local MAX_LINES = 40000    -- предел строк событий за одну запись, дальше только счётчики
 local MAX_RAY_STEPS = 48
 local EPS_L = 0.001        -- шаг за треугольник, как в движке (xr_area_raypick.cpp)
@@ -50,17 +71,25 @@ local DEF = {
 	census_on    = true,  -- перепись: численность фракций по локациям раз в N игровых часов
 	auto_rec     = true,  -- запись идёт сама с загрузки сейва, кусками по rec_max_min минут
 	census_hours = 2,
+	npc_on       = true,  -- реестр NPC: ранг и счётчики по каждому сталкеру
+	npc_minutes  = 30,    -- период обхода реестра, игровых минут
 }
 local C = {}
 for k, v in pairs(DEF) do C[k] = v end
 
+-- настройки живут в Core (client:settings): таблица C обновляется сама
 local function load_cfg()
-	for k, v in pairs(DEF) do
-		local x
-		if ui_mcm and ui_mcm.get then x = ui_mcm.get(MCM_ID .. "/" .. k) end
-		if x == nil then x = v end
-		C[k] = x
-	end
+	if CORE then CORE:reload(true) end
+end
+
+-- подписка через Core; false — события нет в этой сборке
+local function sub(name, fn)
+	if not CORE then return false end
+	return CORE:on(name, fn)
+end
+
+local function unsub(name, fn)
+	if CORE then CORE:off(name, fn) end
 end
 
 -------------------------------------------------------------------------------
@@ -527,14 +556,12 @@ end
 local function write_snapshot()
 	if not db.actor then return false end
 	local L = build_snapshot()
-	local f = io.open(app_path(FILE_SNAP), "a")
-	if not f then
+	W_SNAP:add(table.concat(L, "\n") .. "\n")
+	if not W_SNAP:flush() then
 		printf("! [Ost AI Probe] cannot open %s", FILE_SNAP)
 		tip("st_ostprobe_write_fail")
 		return false
 	end
-	f:write(table.concat(L, "\n"), "\n\n")
-	f:close()
 	printf("[Ost AI Probe] snapshot #%d written, %d lines", snap_n, #L)
 	tip("st_ostprobe_snap")
 	return true
@@ -609,10 +636,10 @@ local function ev(fmt, ...)
 	R.buf[#R.buf + 1] = string.format("%8.1f | ", (now_ms() - R.t0) / 1000) .. string.format(fmt, ...)
 end
 
+-- строки записи — писателю Core (в файл пачкой раз в несколько секунд и при выходе)
 local function flush()
 	if R.f and R.buf and #R.buf > 0 then
-		R.f:write(table.concat(R.buf, "\n"), "\n")
-		R.f:flush()
+		R.f:add(table.concat(R.buf, "\n"))
 		R.buf = {}
 	end
 end
@@ -864,17 +891,22 @@ local GROUPS = {
 	},
 }
 
+-- счётчик срабатываний за кусок записи; ошибки ловит Core (журнал + оповещение, ошибки в сводке — из счётчиков Core)
 local function wrap(name, fn)
 	return function(...)
 		local c = R.counts
 		if not c then return end
 		c[name] = (c[name] or 0) + 1
-		local ok, err = pcall(fn, ...)
-		if not ok then
-			local e = R.errs[name]
-			if not e then R.errs[name] = { n = 1, msg = tostring(err) } else e.n = e.n + 1 end
-		end
+		return fn(...)
 	end
+end
+
+-- ошибок обработчика за сессию по счётчикам Core
+local function core_errs(ev)
+	if not CORE then return 0 end
+	local n = 0
+	for _, st in pairs(CORE.st) do if st.ev == ev then n = n + st.errs end end
+	return n
 end
 
 -- таблица подписчиков axr_main (local intercepts): нужна только чтобы не подписываться на то, чего нет
@@ -895,13 +927,13 @@ local function subscribe()
 	local function add(list)
 		for i = 1, #list do
 			local name = list[i]
-			if ic and ic[name] == nil then
+			local w = wrap(name, H[name])
+			if (ic and ic[name] == nil) or not sub(name, w) then
 				R.missing[#R.missing + 1] = name
 			else
-				local w = wrap(name, H[name])
 				R.reg[name] = w
 				R.counts[name] = 0
-				RegisterScriptCallback(name, w)
+				R.err0[name] = core_errs(name)
 			end
 		end
 	end
@@ -913,7 +945,7 @@ end
 
 local function unsubscribe()
 	if not R.reg then return end
-	for name, w in pairs(R.reg) do UnregisterScriptCallback(name, w) end
+	for name, w in pairs(R.reg) do unsub(name, w) end
 	R.reg = nil
 end
 
@@ -976,8 +1008,10 @@ function build_summary()
 	L[#L + 1] = "intercepts table found: " .. tostring(R.ic_found)
 	for _, name in ipairs(sorted_keys(R.counts)) do
 		local e = R.errs[name]
-		L[#L + 1] = string.format("%-34s %7d%s", name, R.counts[name],
-			e and string.format("   ! handler errors %d, first: %s", e.n, e.msg) or "")
+		local ce = core_errs(name) - (R.err0 and R.err0[name] or 0)
+		L[#L + 1] = string.format("%-34s %7d%s%s", name, R.counts[name],
+			e and string.format("   ! handler errors %d, first: %s", e.n, e.msg) or "",
+			ce > 0 and string.format("   ! handler errors %d (stack in ost_core_log.txt)", ce) or "")
 	end
 	for _, name in ipairs(R.missing or {}) do L[#L + 1] = string.format("%-34s  ABSENT in this game build", name) end
 
@@ -1040,17 +1074,12 @@ end
 
 local rec_reset
 local function rec_start()
-	if R.on or not db.actor then return false end
-	local f = io.open(app_path(FILE_EV), "a")
-	if not f then
-		printf("! [Ost AI Probe] cannot open %s", FILE_EV)
-		tip("st_ostprobe_write_fail")
-		return false
-	end
+	if R.on or not db.actor or not CORE then return false end
+	local f = W_EV
 	build_opn()
 	rec_reset(f)
 	subscribe()
-	RegisterScriptCallback("actor_on_update", on_update)
+	sub("actor_on_update", on_update)
 	printf("[Ost AI Probe] recording started")
 	tip("st_ostprobe_rec_on")
 	return true
@@ -1060,14 +1089,14 @@ end
 rec_reset = function(f)
 	R = {
 		on = true, f = f, buf = {}, lines = 0, t0 = now_ms(), real0 = real_ms(), samples = 0, next_sample = 0,
-		counts = {}, errs = {}, disp = {}, burst = {}, mind = {}, maxd = {}, cover = {}, act_time = {}, switch = {},
+		counts = {}, errs = {}, err0 = {}, disp = {}, burst = {}, mind = {}, maxd = {}, cover = {}, act_time = {}, switch = {},
 		danger = {}, hear = {}, skipped = {}, shotb = {}, hitb = {}, fol = {}, npc = {}, last_act = {},
 		disp_state = {}, hit_bone = {}, hit_delay = {},
 		shot_n = 0, dng_n = 0, hear_n = 0,
 	}
-	f:write(string.format("===== Ost AI Probe v%s RECORDING level=%s game_time=%s:%s =====\n", VERSION, tostring(S(level.name)),
+	f:add(string.format("===== Ost AI Probe v%s RECORDING level=%s game_time=%s:%s =====", VERSION, tostring(S(level.name)),
 		tostring(S(level.get_time_hours)), tostring(S(level.get_time_minutes))))
-	f:write(string.format("settings: ray_radius=%s sample_sec=%s combat=%s shots=%s sim=%s rays=%s\n", tostring(C.ray_radius),
+	f:add(string.format("settings: ray_radius=%s sample_sec=%s combat=%s shots=%s sim=%s rays=%s", tostring(C.ray_radius),
 		tostring(C.sample_sec), tostring(C.rec_combat), tostring(C.rec_shots), tostring(C.rec_sim), tostring(C.rec_rays)))
 end
 
@@ -1081,9 +1110,9 @@ local function rec_close_chunk()
 	flush()
 	local ok, L = pcall(build_summary)
 	if ok then
-		R.f:write(table.concat(L, "\n"), "\n\n")
+		R.f:add(table.concat(L, "\n") .. "\n")
 	else
-		R.f:write("! summary error: " .. tostring(L) .. "\n\n")
+		R.f:add("! summary error: " .. tostring(L) .. "\n")
 	end
 end
 
@@ -1095,15 +1124,15 @@ local function rec_roll()
 	f:flush()
 	rec_reset(f)
 	R.reg, R.missing = reg, missing
-	for name in pairs(reg or {}) do R.counts[name] = 0 end
+	for name in pairs(reg or {}) do R.counts[name] = 0; R.err0[name] = core_errs(name) end
 end
 
 local function rec_stop()
 	if not R.on then return end
 	unsubscribe()
-	UnregisterScriptCallback("actor_on_update", on_update)
+	unsub("actor_on_update", on_update)
 	rec_close_chunk()
-	R.f:close()
+	R.f:flush()
 	local lines = R.lines
 	R = { on = false }
 	printf("[Ost AI Probe] recording stopped, %d event lines", lines)
@@ -1166,22 +1195,18 @@ end
 CH.server_entity_on_unregister = function(se, type_name)
 	if type_name == "sim_squad_scripted" then CS.squads[se.id] = nil end
 end
-CH.squad_on_npc_death = function(squad)
+CH.squad_on_npc_death = function(squad, se_npc, se_killer)
 	local k = cs_key(squad)
 	CS.deaths[k] = (CS.deaths[k] or 0) + 1
+	if CS.np_death then CS.np_death(squad, se_npc, se_killer) end
 end
 CH.squad_on_npc_creation = function(squad)
 	local k = cs_key(squad)
 	CS.births[k] = (CS.births[k] or 0) + 1
 end
 
-local CHW = {}
-for name, fn in pairs(CH) do
-	CHW[name] = function(...)
-		local ok, err = pcall(fn, ...)
-		if not ok then CS.err = tostring(err) end
-	end
-end
+-- обработчики переписи подписываются через Core как есть: ошибки ловит Core (журнал + оповещение)
+local CHW = CH
 
 function build_census_rows(day_txt)
 	local agg = {}
@@ -1254,25 +1279,244 @@ function build_census_rows(day_txt)
 	return out
 end
 
+local CEN_HDR = "game_day;game_time;level;faction;squads;npcs;points;rank_sum;" .. table.concat(RANK_ORDER, ";") .. ";deaths;new_npcs"
+
 local function census_write()
-	local path = app_path(FILE_CEN)
-	local exists = io.open(path, "r")
-	if exists then exists:close() end
-	local f = io.open(path, "a")
-	if not f then
-		printf("! [Ost AI Probe] cannot open %s", FILE_CEN)
-		return false
-	end
-	if not exists then
-		f:write("game_day;game_time;level;faction;squads;npcs;points;rank_sum;" .. table.concat(RANK_ORDER, ";") .. ";deaths;new_npcs\n")
-	end
 	local day = S(level.get_time_days) or 0
 	local hh, mm = S(level.get_time_hours) or 0, S(level.get_time_minutes) or 0
 	local rows = build_census_rows(string.format("%d;%02d:%02d", day, hh, mm))
-	f:write(table.concat(rows, "\n"), "\n")
-	f:close()
+	W_CEN:add(table.concat(rows, "\n"))
+	if not W_CEN:flush() then
+		printf("! [Ost AI Probe] cannot open %s", FILE_CEN)
+		return false
+	end
 	CS.rows = CS.rows + #rows
 	return true
+end
+
+-------------------------------------------------------------------------------
+-- РЕЕСТР NPC (v1.4)
+-------------------------------------------------------------------------------
+local NPC_HDR = "game_day;game_time;game_sec;event;id;name;profile;faction;level;squad_id;squad;leader;online;rank;tier;rank_first;hours_seen;"
+	.. "ticks;t_online;t_stay;t_move;t_fight_stalker;t_fight_mutant;killed_stalkers;killed_monsters;wounded_helped;items_sold;smart;"
+	.. "killer;killer_faction;killer_rank"
+local NP = { on = false, recs = {}, buf = {}, rows = 0, stamp = 0, last_sec = nil, last_full = nil, first = true, dirty = false }
+
+local function np_clock()
+	local day = S(level.get_time_days) or 0
+	local hh, mm = S(level.get_time_hours) or 0, S(level.get_time_minutes) or 0
+	return string.format("%d;%02d:%02d", day, hh, mm)
+end
+
+local function np_s(v)
+	if v == nil then return "" end
+	return (tostring(v):gsub("[;\r\n]", " "))
+end
+
+-- строка реестра из записи r; k — данные об убийце (только для гибели)
+local function np_row(ev_name, r, gs, k)
+	if NP.rows >= NPC_MAX_ROWS and ev_name ~= "death" and ev_name ~= "end" and ev_name ~= "session" then return end
+	NP.rows = NP.rows + 1
+	NP.buf[#NP.buf + 1] = string.format("%s;%d;%s;%s;%s;%s;%s;%s;%s;%s;%s;%s;%s;%s;%s;%.2f;%d;%d;%d;%d;%d;%d;%s;%s;%s;%s;%s;%s;%s;%s",
+		np_clock(), gs or 0, ev_name, np_s(r.id), np_s(r.name), np_s(r.profile), np_s(r.fac), np_s(r.level), np_s(r.sqid), np_s(r.sqsec),
+		r.leader and "1" or "0", r.online and "1" or "0", np_s(r.rank), np_s(r.tier), np_s(r.rank0),
+		((gs or 0) - (r.sec0 or gs or 0)) / 3600, r.n or 0, r.n_on or 0, r.n_stay or 0, r.n_move or 0, r.n_fs or 0, r.n_fm or 0,
+		np_s(r.ks), np_s(r.km), np_s(r.wh), np_s(r.is), np_s(r.smart),
+		np_s(k and k.name), np_s(k and k.fac), np_s(k and k.rank))
+	r.rank_w, r.level_w = r.rank, r.level
+end
+
+-- строки реестра — писателем Core сразу в файл (не чаще раза в 5 с; заголовок, если файла ещё нет)
+local function np_flush()
+	NP.dirty = false
+	if #NP.buf == 0 then return true end
+	W_NPC:add(table.concat(NP.buf, "\n"))
+	NP.buf = {}
+	if not W_NPC:flush() then
+		printf("! [Ost AI Probe] cannot open %s", FILE_NPC)
+		return false
+	end
+	return true
+end
+
+-- читает с серверного объекта то, что может измениться: ранг, ступень, счётчики из сохранения
+local function np_read(r, se)
+	r.rank = M(se, "rank") or r.rank or 0
+	r.tier = S(function() return ranks.get_se_obj_rank_name(se) end) or r.tier or ""
+	r.online = S(function() return se.online == true end) or false
+	local st = S(function() return alife_storage_manager.get_se_obj_state(se) end)
+	if type(st) == "table" then
+		r.ks, r.km, r.wh, r.is = st.killed_stalkers, st.killed_monsters, st.wounded_helped, st.items_sold
+	end
+end
+
+-- «первый вид» в сохранении (через Core): { n = имя, r = ранг, s = игровая секунда }
+local function np_first(se, r, gs)
+	local o = CORE and CORE:obj(se.id)
+	if o and o.n == r.name and type(o.r) == "number" and type(o.s) == "number" then
+		r.rank0, r.sec0 = o.r, o.s
+		return
+	end
+	r.rank0, r.sec0 = r.rank, gs
+	if CORE then
+		o = CORE:obj(se.id, true)
+		o.n, o.r, o.s = r.name, r.rank0, r.sec0
+	end
+end
+
+local function np_forget(id)
+	local d = CORE and CORE:data()
+	if d and d.obj then d.obj[id] = nil end
+end
+
+local function np_new(se, gs)
+	local r = { id = se.id, name = M(se, "name") or tostring(se.id), profile = M(se, "section_name") or "",
+		sec0 = gs, n = 0, n_on = 0, n_stay = 0, n_move = 0, n_fs = 0, n_fm = 0 }
+	np_read(r, se)
+	np_first(se, r, gs)
+	return r
+end
+
+-- один сталкер на обходе; q — данные его отряда
+local function np_touch(se, q, gs, full)
+	local id = se.id
+	local r = NP.recs[id]
+	local ev_name
+	if r and r.name ~= (M(se, "name") or r.name) then -- тот же номер, другой объект
+		np_row("gone", r, gs)
+		np_forget(id)
+		r = nil
+	end
+	if not r then
+		r = np_new(se, gs)
+		NP.recs[id] = r
+		ev_name = NP.first and "seen" or "new"
+	else
+		np_read(r, se)
+	end
+	r.mark = NP.stamp
+	r.fac, r.level, r.sqid, r.sqsec, r.smart, r.leader = q.fac, q.level, q.id, q.sec, q.smart, (q.leader == id)
+	r.n = r.n + 1
+	if r.online then
+		r.n_on = r.n_on + 1
+		local st = db.storage and db.storage[id]
+		local enemy = st and st.object and M(st.object, "best_enemy")
+		if enemy then
+			if S(IsStalker, enemy) then r.n_fs = r.n_fs + 1
+			elseif S(IsMonster, enemy) then r.n_fm = r.n_fm + 1 end
+		end
+	end
+	if q.act == 1 then r.n_stay = r.n_stay + 1 elseif q.act == 0 then r.n_move = r.n_move + 1 end
+	if not ev_name then
+		if r.rank ~= r.rank_w then ev_name = "rank"
+		elseif r.level ~= r.level_w then ev_name = "level"
+		elseif full then ev_name = "state" end
+	end
+	if ev_name then np_row(ev_name, r, gs) end
+end
+
+local function np_squad_info(sq, sim)
+	local q = { id = sq.id, fac = tostring(sq.player_id or "?"), level = se_level(sq), act = sq.current_action,
+		sec = M(sq, "section_name") or "", leader = M(sq, "commander_id") }
+	local tid = (q.act == 1 and sq.current_target_id) or sq.assigned_target_id or sq.smart_id
+	local t = tid and sim:object(tid)
+	q.smart = t and M(t, "name") or ""
+	return q
+end
+
+function np_scan(gs, full)
+	NP.stamp = NP.stamp + 1
+	local sim = alife()
+	for sid in pairs(CS.squads) do
+		local sq = sim:object(sid)
+		if sq and is_squad_se(sq) then
+			pcall(function() -- сломанный отряд пропускаем
+				local q = np_squad_info(sq, sim)
+				for m in sq:squad_members() do
+					local se = m.object or (m.id and sim:object(m.id))
+					local c = se and M(se, "clsid")
+					if c and IsStalker(nil, c) then np_touch(se, q, gs, full) end
+				end
+			end)
+		end
+	end
+	for id, r in pairs(NP.recs) do
+		if r.mark ~= NP.stamp then -- пропал без события гибели (удалён игрой)
+			np_row("gone", r, gs)
+			NP.recs[id] = nil
+			np_forget(id)
+		end
+	end
+	NP.first = false
+end
+
+local function np_death(squad, se_npc, se_killer)
+	if not (NP.on and se_npc and se_npc.id) then return end
+	local c = M(se_npc, "clsid")
+	if not (c and IsStalker(nil, c)) then return end
+	local gs = game_sec() or NP.last_sec or 0
+	local r = NP.recs[se_npc.id]
+	if r and r.name ~= (M(se_npc, "name") or r.name) then r = nil end
+	if not r then
+		r = np_new(se_npc, gs)
+		if squad then
+			r.fac, r.level, r.sqid, r.sqsec = tostring(squad.player_id or "?"), se_level(squad), squad.id, M(squad, "section_name") or ""
+		end
+	else
+		np_read(r, se_npc)
+	end
+	local k
+	if se_killer then
+		local kc = M(se_killer, "clsid")
+		k = { name = M(se_killer, "section_name") or M(se_killer, "name") or "?", rank = M(se_killer, "rank") }
+		if se_killer.id == 0 then k.name, k.fac = "actor", "actor"
+		elseif kc and IsStalker(nil, kc) then k.fac = M(se_killer, "community") or "stalker"
+		else k.fac = "monster" end
+	end
+	np_row("death", r, gs, k)
+	NP.recs[se_npc.id] = nil
+	np_forget(se_npc.id)
+	NP.dirty = true
+end
+
+CS.np_death = np_death
+
+local function np_update(gs)
+	if not NP.on then return end
+	local period = math.max(5, tonumber(C.npc_minutes) or 30) * 60
+	if NP.last_sec == nil or gs - NP.last_sec >= period or gs < NP.last_sec then
+		local full = NP.last_full ~= nil and (gs - NP.last_full >= 86400)
+		if NP.last_full == nil or full then NP.last_full = gs end
+		NP.last_sec = gs
+		CORE:measure("npc_scan", np_scan, gs, full) -- время шага — в сводку Core; ошибка — в журнал Core
+		NP.dirty = true
+	end
+	if NP.dirty then
+		local ok, err = pcall(np_flush)
+		if not ok then printf("! [Ost AI Probe] npc roster write error: %s", tostring(err)) end
+	end
+end
+
+local function np_start()
+	if NP.on then return end
+	NP.on, NP.recs, NP.buf, NP.rows, NP.stamp, NP.last_sec, NP.last_full, NP.first, NP.dirty = true, {}, {}, 0, 0, nil, nil, true, false
+	local gs = game_sec() or 0
+	np_row("session", { id = 0, name = "probe_" .. VERSION, profile = S(level.name) or "?", sec0 = gs,
+		smart = string.format("time_factor=%s tick_min=%s first_seen=save", tostring(S(level.get_time_factor) or "?"), tostring(C.npc_minutes)) }, gs)
+end
+
+local function np_stop()
+	if not NP.on then return end
+	NP.on = false
+	local gs = game_sec() or NP.last_sec or 0
+	pcall(function()
+		local ids = {}
+		for id in pairs(NP.recs) do ids[#ids + 1] = id end
+		table.sort(ids)
+		for i = 1, #ids do np_row("end", NP.recs[ids[i]], gs) end
+		np_flush()
+	end)
+	NP.recs, NP.buf = {}, {}
 end
 
 local function census_update()
@@ -1282,38 +1526,38 @@ local function census_update()
 	CS.next_check = now + 5000
 	local gs = game_sec()
 	if not gs then return end
+	np_update(gs)
+	if not C.census_on then CS.last_sec = nil return end
 	if not CS.last_sec then CS.last_sec = gs return end
 	local period = math.max(0.5, tonumber(C.census_hours) or 2) * 3600
 	if gs - CS.last_sec >= period then
 		CS.last_sec = gs
-		local ok, err = pcall(census_write)
-		if not ok then printf("! [Ost AI Probe] census error: %s", tostring(err)) end
+		CORE:measure("census_write", census_write)
 	end
 end
 
 local function census_start()
-	if CS.on or not db.actor then return end
-	local ok, n = pcall(census_scan_all)
-	if not ok then
-		printf("! [Ost AI Probe] census scan error: %s", tostring(n))
-		return
-	end
+	if CS.on or not db.actor or not CORE then return end
+	local n = CORE:measure("census_scan_all", census_scan_all)
+	if not n then return end
 	CS.on, CS.deaths, CS.births, CS.last_sec, CS.next_check = true, {}, {}, nil, 0
-	for name, w in pairs(CHW) do RegisterScriptCallback(name, w) end
-	RegisterScriptCallback("actor_on_update", census_update)
+	for name, w in pairs(CHW) do sub(name, w) end
+	sub("actor_on_update", census_update)
 	printf("[Ost AI Probe] census on, %d squads", n)
 end
 
 local function census_stop()
+	np_stop()
 	if not CS.on then return end
-	for name, w in pairs(CHW) do UnregisterScriptCallback(name, w) end
-	UnregisterScriptCallback("actor_on_update", census_update)
+	for name, w in pairs(CHW) do unsub(name, w) end
+	unsub("actor_on_update", census_update)
 	CS.on = false
 	CS.squads = {}
 end
 
 local function census_sync()
-	if C.enable and C.census_on and db.actor then census_start() else census_stop() end
+	if C.enable and (C.census_on or C.npc_on) and db.actor then census_start() else census_stop() end
+	if CS.on and C.npc_on then np_start() else np_stop() end
 end
 
 -------------------------------------------------------------------------------
@@ -1331,7 +1575,7 @@ on_update = function()
 	local now = now_ms()
 	if now >= R.next_sample then
 		R.next_sample = now + math.max(0.25, tonumber(C.sample_sec) or 1) * 1000
-		local ok, err = pcall(sample)
+		local ok, err = CORE:measure("rec_sample", pcall, sample)
 		if not ok then
 			local e = R.errs.sampler
 			if not e then R.errs.sampler = { n = 1, msg = tostring(err) } R.counts.sampler = 0 else e.n = e.n + 1 end
@@ -1397,23 +1641,55 @@ function on_mcm_load()
 		{ id = "auto_rec", type = "check", val = 1, def = true },
 		{ id = "census_on", type = "check", val = 1, def = true },
 		{ id = "census_hours", type = "track", val = 2, min = 0.5, max = 12, step = 0.5, def = 2 },
+		{ id = "npc_on", type = "check", val = 1, def = true },
+		{ id = "npc_minutes", type = "track", val = 2, min = 10, max = 240, step = 10, def = 30 },
 	} }
 end
 
+-- Core выключили / включили в MCM
+local function on_state(active)
+	if active then
+		if db.actor then apply_cfg() end
+	else
+		on_net_destroy()
+	end
+end
+
+-- без Core: одно оповещение после загрузки, потом подписка снимается
+local function no_core_notice()
+	UnregisterScriptCallback("actor_on_first_update", no_core_notice)
+	printf("! [Ost AI Probe] Ost Core (interface 1) not found - probe is off")
+	if db.actor and news_manager and news_manager.send_tip then
+		news_manager.send_tip(db.actor, game.translate_string("st_ostprobe_no_core"), nil, nil, 10000)
+	end
+end
+
 function on_game_start()
-	RegisterScriptCallback("actor_on_first_update", on_first_update)
-	RegisterScriptCallback("on_key_press", on_key_press)
-	RegisterScriptCallback("actor_on_net_destroy", on_net_destroy)
-	RegisterScriptCallback("on_option_change", apply_cfg)
-	RegisterScriptCallback("mcm_option_change", apply_cfg)
+	local core_mod = ost_core_mcm
+	CORE = core_mod and core_mod.attach and core_mod.attach({ id = MCM_ID, name = "Ost AI Probe", version = VERSION, iface = 1,
+		store = 1, per_object = true, on_state = on_state }) or nil
+	if not CORE then
+		RegisterScriptCallback("actor_on_first_update", no_core_notice)
+		return
+	end
+	CORE:settings(DEF, apply_cfg, C)
+	W_SNAP = CORE:writer(FILE_SNAP)
+	W_EV = CORE:writer(FILE_EV)
+	W_CEN = CORE:writer(FILE_CEN, CEN_HDR)
+	W_NPC = CORE:writer(FILE_NPC, NPC_HDR)
+	sub("actor_on_first_update", on_first_update)
+	sub("on_key_press", on_key_press)
+	sub("actor_on_net_destroy", on_net_destroy)
 end
 
 -- для тестов
 function _test_api()
 	return {
-		C = C, H = H, GROUPS = GROUPS, rec_start = rec_start, rec_stop = rec_stop, snapshot = write_snapshot,
+		C = C, DEF = DEF, H = H, GROUPS = GROUPS, rec_start = rec_start, rec_stop = rec_stop, snapshot = write_snapshot,
 		R = function() return R end, sample = sample, load_cfg = load_cfg, on_update = function() return on_update() end,
 		on_key_press = on_key_press, ray_txt = ray_txt, ray_class = ray_class, in_cone = in_cone,
 		CS = function() return CS end, census_update = census_update, CH = CH,
+		NP = function() return NP end, NPC_HDR = NPC_HDR, core = function() return CORE end, C_ref = function() return C end,
+		apply_cfg = function() return apply_cfg() end,
 	}
 end

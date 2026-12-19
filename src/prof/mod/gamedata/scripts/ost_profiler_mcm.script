@@ -1,5 +1,10 @@
 --[[
-	Ost — Profiler v1.2
+	Ost — Profiler v1.3
+	(v1.3: работает на Ost Core 0.1 — нужен мод Ost Core (интерфейс 1). Настройки, файлы отчётов и подписки
+	 на события идут через Core; в отчёте новый раздел «Ost Core»: каждый обработчик модов Ost за общим
+	 рассыльщиком Core с вызовами, средним и наибольшим временем, и замеры шагов (client:measure).
+	 Сам способ замера (подмена axr_main.make_callback на время замера) не изменился.
+	 Без Core мод не работает: одно оповещение при загрузке, никаких подписок.)
 	(v1.2: включён по умолчанию и стартует сам с загрузки сейва (опция «on»);
 	 режим A/B для Ost Perf: каждое окно замера Perf попеременно выключен/включён,
 	 сводка сравнения пишется в ost_profiler_ab.txt.)
@@ -17,6 +22,9 @@
 ]]
 
 local MCM_ID = "ostprof"
+local VERSION = "1.3"
+local CORE = nil   -- клиент Ost Core (nil — Core нет, мод выключен)
+local W_REP, W_HIST, W_AB = nil, nil, nil
 
 local DEF = {
 	on         = true,      -- v1.2: замер идёт сам с загрузки сейва (старый ключ enable больше не читается)
@@ -31,13 +39,9 @@ local DEF = {
 local C = {}
 for k, v in pairs(DEF) do C[k] = v end
 
+-- настройки живут в Core (client:settings): таблица C обновляется сама
 local function load_cfg()
-	for k, v in pairs(DEF) do
-		local x
-		if ui_mcm and ui_mcm.get then x = ui_mcm.get(MCM_ID .. "/" .. k) end
-		if x == nil then x = v end
-		C[k] = x
-	end
+	if CORE then CORE:reload(true) end
 end
 
 -------------------------------------------------------------------------------
@@ -325,6 +329,8 @@ local function tip(msg)
 	end
 end
 
+local on_update -- объявлена ниже; v1.3: на actor_on_update подписан только пока идёт замер
+
 local function start()
 	if active then return true end
 	if not (axr_main and type(axr_main.make_callback) == "function") then
@@ -357,6 +363,7 @@ local function start()
 	end
 	active = true
 	status_msg = nil
+	if CORE then CORE:on("actor_on_update", on_update) end
 	reset_stats()
 	printf("[Ost Profiler] started, calibration in=%.2f us out=%.2f us", calib_in, calib_out)
 	return true
@@ -373,6 +380,7 @@ local function stop()
 	local perf = rawget(_G, "ost_perf_mcm")
 	if type(perf) == "table" and type(perf.rehook) == "function" then perf.rehook() end
 	unwrap_all()
+	if CORE then CORE:off("actor_on_update", on_update) end
 	active = false
 	depth = 0
 	printf("[Ost Profiler] stopped")
@@ -469,6 +477,27 @@ function build_report()
 	end
 	add("")
 
+	-- Ost Core: обработчики модов Ost за общим рассыльщиком Core (в таблицах выше они видны как ost_core_events)
+	if ost_core_mcm and ost_core_mcm.clients_list then
+		add("")
+		add("OST CORE CONSUMERS (handlers of Ost mods behind the Core dispatcher; avg/max per call)")
+		add(pad("calls/frame", 13) .. " " .. pad("avg us", 9) .. " " .. pad("max us", 9) .. " " .. pad("errs", 6) .. "  " .. pad("client", 10, true) .. " event | handler")
+		for _, id in ipairs(ost_core_mcm.clients_list()) do
+			local c = ost_core_mcm.get_client(id)
+			local rows = {}
+			for _, st in pairs(c and c.st or {}) do if st.calls > 0 then rows[#rows + 1] = st end end
+			table.sort(rows, function(a, b) return a.us > b.us end)
+			for _, st in ipairs(rows) do
+				add(pad(fmt(st.calls / frames, 2), 13) .. " " .. pad(fmt(st.timed > 0 and st.us / st.timed or 0, 1), 9) .. " "
+					.. pad(fmt(st.max, 0), 9) .. " " .. pad(st.errs, 6) .. "  " .. pad(id, 10, true) .. " " .. st.ev .. " | " .. st.label)
+			end
+			for label, m in pairs(c and c.meas or {}) do
+				add(string.format("  step %-28s %-10s n=%d avg=%s ms max=%s ms", label, id, m.n, fmt(m.n > 0 and m.us / m.n / 1000 or 0, 3), fmt(m.max / 1000, 3)))
+			end
+		end
+	end
+	add("")
+
 	-- по файлам
 	local byfile = {}
 	for _, x in ipairs(all) do
@@ -498,12 +527,11 @@ local function ab_record(win_ms, frames)
 	x.n = x.n + 1
 	x.frame = x.frame + win_ms / frames
 	x.lua = x.lua + win.lua_us / 1000 / frames
-	local f = io.open(getFS():update_path("$app_data_root$", "ost_profiler_ab.txt"), "a")
-	if f then
-		f:write(string.format("report #%d  window: Perf %s  avg frame %s ms  Lua %s ms/frame\n", report_n, ab_cur and "ON" or "OFF",
+	if W_AB then
+		W_AB:add(string.format("report #%d  window: Perf %s  avg frame %s ms  Lua %s ms/frame", report_n, ab_cur and "ON" or "OFF",
 			fmt(win_ms / frames, 2), fmt(win.lua_us / 1000 / frames, 3)))
-		f:write("  totals: ", ab_line(false), " | ", ab_line(true), "\n")
-		f:close()
+		W_AB:add("  totals: " .. ab_line(false) .. " | " .. ab_line(true))
+		W_AB:flush()
 	end
 end
 
@@ -521,12 +549,11 @@ local function write_report()
 	local frames0 = math.max(1, win.frames)
 	local lines, all, frames = build_report()
 	local text = table.concat(lines, "\n")
-	local ok = false
-	local path = getFS():update_path("$app_data_root$", "ost_profiler_report.txt")
-	local f = io.open(path, "w")
-	if f then f:write(text, "\n"); f:close(); ok = true end
-	local fa = io.open(getFS():update_path("$app_data_root$", "ost_profiler_history.txt"), "a")
-	if fa then fa:write(text, "\n\n==========\n\n"); fa:close() end
+	local path = "appdata/ost_profiler_report.txt"
+	W_REP:add(text)
+	local ok = W_REP:flush()
+	W_HIST:add(text .. "\n\n==========\n")
+	W_HIST:flush()
 
 	printf("[Ost Profiler] ---- report #%d (full: %s) ----", report_n, path)
 	for i = 1, math.min(5, #lines) do printf("[Ost Profiler] %s", lines[i]) end
@@ -586,7 +613,7 @@ local function on_first_update()
 	ab_sync()
 end
 
-local function on_update()
+on_update = function()
 	if active and next_auto > 0 and now_ms() >= next_auto then
 		write_report()
 		next_auto = now_ms() + C.report_min * 60000
@@ -627,13 +654,35 @@ function on_mcm_load()
 	}}
 end
 
+-- Core выключили / включили в MCM
+local function on_state(active)
+	if active then apply_cfg() else on_net_destroy() end
+end
+
+-- без Core: одно оповещение после загрузки, потом подписка снимается
+local function no_core_notice()
+	UnregisterScriptCallback("actor_on_first_update", no_core_notice)
+	printf("! [Ost Profiler] Ost Core (interface 1) not found - profiler is off")
+	if db.actor and news_manager and news_manager.send_tip then
+		news_manager.send_tip(db.actor, game.translate_string("st_ostprof_no_core"), nil, nil, 10000)
+	end
+end
+
 function on_game_start()
-	RegisterScriptCallback("actor_on_first_update", on_first_update)
-	RegisterScriptCallback("actor_on_update", on_update)
-	RegisterScriptCallback("on_key_press", on_key_press)
-	RegisterScriptCallback("actor_on_net_destroy", on_net_destroy)
-	RegisterScriptCallback("on_option_change", apply_cfg)
-	RegisterScriptCallback("mcm_option_change", apply_cfg)
+	local core_mod = ost_core_mcm
+	CORE = core_mod and core_mod.attach and core_mod.attach({ id = MCM_ID, name = "Ost Profiler", version = VERSION, iface = 1,
+		on_state = on_state }) or nil
+	if not CORE then
+		RegisterScriptCallback("actor_on_first_update", no_core_notice)
+		return
+	end
+	CORE:settings(DEF, apply_cfg, C)
+	W_REP = CORE:writer("ost_profiler_report.txt", nil, { replace = true })
+	W_HIST = CORE:writer("ost_profiler_history.txt")
+	W_AB = CORE:writer("ost_profiler_ab.txt")
+	CORE:on("actor_on_first_update", on_first_update)
+	CORE:on("on_key_press", on_key_press)
+	CORE:on("actor_on_net_destroy", on_net_destroy)
 end
 
 -- для тестов
@@ -641,5 +690,6 @@ function _test_api()
 	return { start = start, stop = stop, reset = reset_stats, report = build_report, write = write_report,
 		C = C, active = function() return active end, recs = function() return recs end, cbs = function() return cbs end,
 		win = win, calib = function() return calib_in, calib_out end,
-		ab_cur = function() return ab_cur end, ab_sum = ab_sum }
+		ab_cur = function() return ab_cur end, ab_sum = ab_sum, core = function() return CORE end, apply_cfg = apply_cfg,
+		C_ref = function() return C end }
 end

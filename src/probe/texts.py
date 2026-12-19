@@ -2,7 +2,7 @@ from xml.sax.saxutils import escape
 import os
 RU={
 'ui_mcm_menu_ostprobe':'Ost — AI Probe',
-'ui_mcm_ostprobe_title':'Ost — зонд ИИ',
+'ui_mcm_ostprobe_title':'Ost — зонд ИИ (на Ost Core)',
 'ui_mcm_ostprobe_enable':'Включить зонд',
 'ui_mcm_ostprobe_enable_desc':'Зонд ничего не меняет в игре, только читает данные и пишет их в файлы в папке appdata. Пока выключен, кнопки и клавиши зонда не работают.',
 'ui_mcm_ostprobe_notify':'Уведомления',
@@ -37,14 +37,19 @@ RU={
 'ui_mcm_ostprobe_census_on_desc':'Раз в несколько игровых часов пишет в ost_ai_probe_census.csv по каждой локации и группировке, включая мутантов: отряды, бойцы, ранги, занятые точки, смерти и новые бойцы за период. Можно держать включённой долго, нагрузка маленькая.',
 'ui_mcm_ostprobe_census_hours':'Период переписи, игровых часов',
 'ui_mcm_ostprobe_census_hours_desc':'Как часто перепись делает запись.',
+'ui_mcm_ostprobe_npc_on':'Реестр NPC',
+'ui_mcm_ostprobe_npc_on_desc':'Пишет в ost_ai_probe_npc.csv строку на каждого сталкера Зоны: при первом виде, при изменении ранга, смене локации, гибели (с убийцей), раз в игровые сутки и в конце сессии. Нужен для замера прокачки и срока жизни. Нагрузка маленькая, можно держать включённым всю ночь.',
+'ui_mcm_ostprobe_npc_minutes':'Период обхода реестра, игровых минут',
+'ui_mcm_ostprobe_npc_minutes_desc':'Как часто реестр обходит всех сталкеров и считает, кто в онлайне, стоит на точке, идёт или в бою.',
 'st_ostprobe_snap':'Зонд: снимок записан',
 'st_ostprobe_rec_on':'Зонд: запись идёт',
 'st_ostprobe_rec_off':'Зонд: запись остановлена',
 'st_ostprobe_write_fail':'Зонд: не удалось открыть файл',
+'st_ostprobe_no_core':'Зонд: нужен мод Ost Core 0.1 (интерфейс 1) — зонд выключен',
 }
 EN={
 'ui_mcm_menu_ostprobe':'Ost — AI Probe',
-'ui_mcm_ostprobe_title':'Ost — AI probe',
+'ui_mcm_ostprobe_title':'Ost — AI probe (on Ost Core)',
 'ui_mcm_ostprobe_enable':'Enable the probe',
 'ui_mcm_ostprobe_enable_desc':'The probe changes nothing in the game, it only reads data and writes it to files in the appdata folder. While disabled, its buttons and keys do nothing.',
 'ui_mcm_ostprobe_notify':'Notifications',
@@ -79,10 +84,15 @@ EN={
 'ui_mcm_ostprobe_census_on_desc':'Every few game hours writes to ost_ai_probe_census.csv, per level and faction including mutants: squads, fighters, ranks, held smart terrains, deaths and new fighters for the period. Cheap enough to keep on for long.',
 'ui_mcm_ostprobe_census_hours':'Census period, game hours',
 'ui_mcm_ostprobe_census_hours_desc':'How often the census writes a row.',
+'ui_mcm_ostprobe_npc_on':'NPC roster',
+'ui_mcm_ostprobe_npc_on_desc':'Writes a row per stalker to ost_ai_probe_npc.csv: when first seen, on rank change, level change, death (with the killer), once per game day and at session end. Needed to measure progression and lifetime. Cheap enough to keep on all night.',
+'ui_mcm_ostprobe_npc_minutes':'Roster scan period, game minutes',
+'ui_mcm_ostprobe_npc_minutes_desc':'How often the roster walks all stalkers and counts who is online, staying at a smart terrain, moving or fighting.',
 'st_ostprobe_snap':'Probe: snapshot written',
 'st_ostprobe_rec_on':'Probe: recording',
 'st_ostprobe_rec_off':'Probe: recording stopped',
 'st_ostprobe_write_fail':'Probe: could not open the file',
+'st_ostprobe_no_core':'Probe: needs the Ost Core 0.1 mod (interface 1) - the probe is off',
 }
 assert set(RU)==set(EN)
 for lang,D in (('rus',RU),('eng',EN)):

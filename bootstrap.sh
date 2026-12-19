@@ -20,7 +20,7 @@ rm -f /tmp/ref-data.tgz
 # 2. ссылки на репозиторий: правки делаются прямо в репозитории
 mkdir -p "$H/audit"
 for x in "$R"/research/*; do ln -sfn "$x" "$H/audit/$(basename "$x")"; done
-for d in probe flash perf prof patch35 patch36 hud slowmo fb pmfix; do ln -sfn "$R/src/$d" "$H/$d"; done
+for d in core probe flash perf prof patch35 patch36 hud slowmo fb pmfix; do ln -sfn "$R/src/$d" "$H/$d"; done
 for d in check mcmsim scripts; do ln -sfn "$R/tools/$d" "$H/$d"; done
 ln -sfn "$R/ivan_in" "$H/ivan_in"
 for f in "$R"/tools/tmp/*; do ln -sfn "$f" "/tmp/$(basename "$f")"; done
