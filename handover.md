@@ -95,6 +95,7 @@ echo 'cd ~/Downloads/gamma/anomaly/appdata && P=~/ost_pack_$(date +%m%d_%H%M).tg
 - Глобальная война: захват блокпостов «через один» — `docs/concepts/frontline-expansion.md`. Ждёт Ивана: согласие на исследование (большой объём, ночь, пилот — Армейские склады).
 
 ## Ночь 19→20.12 — задачи, подготовленные тредом «Записать идею точности…»
+- **Сделано 19.12 (тред «Разобрать моды войны и симуляции»):** разбор Alife Plus / Alife Guard / Warfare + сводка модов ИИ/симуляции — `docs/knowledge/WAR_MODS.md`, отчёт https://claude.ai/artifact/Trsc3nNYxNm75srTHjJ5v7; мост на Кордоне — `docs/concepts/locations/cordon.md` разд. 4. Ждёт Ивана: OPEN_QUESTIONS Г10, Г11.
 - **Одобрено Иваном (19.12 11:41):** разбор модов войны и симуляции — AlifePlus, Warfare, AlifeGuard (уточнить точные имена в манифесте `ivan_in/mods_manifest.txt`), плюс общая сводка: какой мод ИИ/симуляции что делает, за какие функции/события цепляется, кто кого перекрывает. Опора: `research/mods_ai/MODS_AI.md`, `docs/knowledge/ENGINE_HOOKS.md`, `research/work/monkey.tsv`.
 - **Ждёт «да» Ивана:** расчёт и визуализация точности (`docs/concepts/accuracy-range.md`, разд. 8); интерактивная карта + выгрузчик точек (`docs/concepts/map-editor.md`); мост на Кордоне — почему нет военных (малое).
 - Все вопросы к Ивану — `docs/knowledge/OPEN_QUESTIONS.md`.

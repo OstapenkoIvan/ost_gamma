@@ -10,3 +10,4 @@
 - Ночной разбор ИИ и симуляции (19.12): Армейские склады и «Барьер», выбор цели отрядов, тип боя Монолита, точность NPC, точки входа в движок, черновик Ost Core: https://claude.ai/artifact/8SZENYEzFtUgTpN51TyY6t — основная копия в `docs/knowledge/` (SIMULATION, ARMY_WAREHOUSES, COMBAT_TYPES, NPC_ACCURACY, ENGINE_HOOKS) и `docs/concepts/ost-core.md`
 
 Правило: результаты ночных/автономных разборов переносятся в эти документы только после одобрения Ивана.
+- Моды войны и симуляции: разбор (Alife Plus, Alife Guard, Warfare, мост на Кордоне), 19.12 — https://claude.ai/artifact/Trsc3nNYxNm75srTHjJ5v7
