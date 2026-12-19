@@ -13,3 +13,7 @@
 |---|---|---|
 | Свалка | [garbage.md](garbage.md) | первые мысли Ивана (19.12) |
 | Армейские склады | [army_warehouses.md](army_warehouses.md) | заготовка; разбор по коду есть в `ARMY_WAREHOUSES.md` |
+| Кордон | [cordon.md](cordon.md) | заготовка: мост, туннель бандитов |
+| Болота | [marsh.md](marsh.md) | заготовка: ключевые точки ЧН, выход ЧН на север |
+
+Инструмент для разметки карт — [../map-editor.md](../map-editor.md).
