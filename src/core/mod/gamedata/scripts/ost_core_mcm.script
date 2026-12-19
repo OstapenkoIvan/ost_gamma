@@ -23,7 +23,7 @@
 		if not core then ... мод остаётся выключенным ... end
 ]]
 
-VERSION = "0.1"
+VERSION = "0.1.1"
 IFACE   = 1          -- версия интерфейса для модов-клиентов
 local MCM_ID = "ostcore"
 
@@ -237,10 +237,25 @@ local DIRECTORS = {
 	{ "ost_profiler_mcm", "Ost Profiler" },
 }
 
+-- пространство имён скрипта, только если игра его уже загрузила. Обращение _G[имя] заставило бы движок
+-- загрузить чужой скрипт (в главном меню — с его кодом верхнего уровня); в игре axr_main.on_game_start
+-- уже загрузил все скрипты, поэтому rawget их видит.
 local function ns(name)
-	local ok, v = pcall(function() return _G[name] end)
-	if ok and type(v) == "table" then return v end
+	local v = rawget(_G, name)
+	if type(v) == "table" then return v end
 	return nil
+end
+
+-- загружен ли уровень. В главном меню уровня нет, и level.name() и многие функции движка читают
+-- пустой указатель (xray-monolith level_script.cpp: get_name() = *Level().name(), Level() = *g_pGameLevel).
+function game_loaded()
+	local lv = rawget(_G, "level")
+	if lv and lv.present then
+		local ok, p = pcall(lv.present)
+		return ok and p and true or false
+	end
+	local d = rawget(_G, "db")
+	return d and d.actor ~= nil or false
 end
 
 -- функция по пути «модуль.класс.метод»; luabind-классы читаем через pcall
@@ -271,8 +286,13 @@ function self_check()
 	local function warn(s) res.warn = res.warn + 1; add("  ! " .. s) end
 
 	add(string.format("== Ost Core %s (interface %d) self-check", VERSION, IFACE))
+	if not game_loaded() then
+		add("   no game loaded (main menu): self-check runs after a save is loaded")
+		check_res = res
+		return res
+	end
 	local lvl = "?"
-	if level and level.name then
+	if level.name then
 		local ok, n = pcall(level.name)
 		if ok then lvl = tostring(n) end
 	end
@@ -344,8 +364,14 @@ function self_check()
 end
 
 local function write_check(show)
-	local res = self_check()
+	local t0 = os.clock()
+	local ok, res = pcall(self_check)
+	if not ok then
+		ost_core_log.line("E", "core", "self-check failed: " .. tostring(res))
+		return { warn = 0, lines = {}, failed = true }
+	end
 	for _, s in ipairs(res.lines) do ost_core_log.raw(s) end
+	ost_core_log.raw(string.format("   (self-check took %.1f ms)", (os.clock() - t0) * 1000))
 	ost_core_log.flush_all()
 	if res.warn > 0 and show then ost_core_log.notice(tr("st_ostcore_check_warn", res.warn)) end
 	return res
@@ -581,7 +607,7 @@ end
 
 function btn_check()
 	local res = write_check(false)
-	ost_core_log.notice(tr("st_ostcore_check_done", res.warn))
+	if game_loaded() and not res.failed then ost_core_log.notice(tr("st_ostcore_check_done", res.warn)) end
 end
 
 function on_mcm_load()

@@ -2,7 +2,7 @@
 # Сборка архивов MO2: Ost Core 0.1, AI Probe 1.5, Profiler 1.3 (запуск из src/: python3 -I core/build.py)
 import os, zipfile, sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BUILDS = [('core', 'Ost-Core-v0.1.zip'), ('probe', 'Ost-AI-Probe-v1.5.zip'), ('prof', 'Ost-Profiler-v1.3.zip')]
+BUILDS = [('core', 'Ost-Core-v0.1.1.zip'), ('probe', 'Ost-AI-Probe-v1.5.zip'), ('prof', 'Ost-Profiler-v1.3.zip')]
 for mod, name in BUILDS:
     root = os.path.join(HERE, mod, 'mod')
     out = os.path.join(HERE, mod, name)

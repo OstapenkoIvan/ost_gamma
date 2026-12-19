@@ -121,9 +121,19 @@ local function on_timer()
 	return true -- событие одноразовое; новое ставится с другим act_id (тот же id из своего события игра пропускает)
 end
 
+-- нет уровня (главное меню): таймеры не идут, строки пишутся явным flush_all
+local function no_level()
+	local lv = rawget(_G, "level")
+	if lv and lv.present then
+		local ok, p = pcall(lv.present)
+		return ok and not p
+	end
+	return false
+end
+
 -- поставить таймер записи (одно таймер-событие на все файлы)
 arm = function()
-	if armed then return end
+	if armed or no_level() then return end
 	if CreateTimeEvent then
 		armed = true
 		flush_seq = flush_seq + 1

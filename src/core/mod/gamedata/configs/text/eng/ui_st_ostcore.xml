@@ -58,7 +58,7 @@
 		<text>Self-check</text>
 	</string>
 	<string id="ui_mcm_ostcore_btn_check_desc">
-		<text>Repeats the self-check and writes it to the log: versions, Ost mods, events, whose code sits in key functions, which director mods are on.</text>
+		<text>Repeats the self-check and writes it to appdata/ost_core_log.txt: versions, Ost mods, events, whose code sits in key functions, which director mods are on. Works after a save is loaded; the result is shown on screen once the menu is closed.</text>
 	</string>
 	<string id="st_ostcore_handler_error">
 		<text>Ost Core: error in "%s", event %s (times: %d). Log: appdata/ost_core_log.txt</text>

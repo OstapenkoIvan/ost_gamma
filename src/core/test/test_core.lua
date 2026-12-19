@@ -41,6 +41,29 @@ do
 	end
 end
 
+-- ===== 1а. главное меню (до загрузки сейва): кнопки MCM не трогают движок уровня и чужие скрипты =====
+do
+	local name_called = false
+	local old_name = level.name
+	level.present = function() return false end
+	level.name = function() name_called = true; error("null g_pGameLevel") end
+	SCRIPTS.semiradiant_ai_mcm = mkscript("semiradiant_ai_mcm", "X = 1\n") -- есть в файлах, но игра его ещё не грузила
+	local tips0 = #TIPS
+	local okc, errc = pcall(ost_core_mcm.btn_check)
+	ok(okc, "main menu: self-check button does not fail: " .. tostring(errc))
+	ok(not name_called, "main menu: level.name() not called (it reads a null level pointer in the engine)")
+	ok(not LOADED.semiradiant_ai_mcm, "main menu: self-check does not load other mods' scripts")
+	ok(#TIPS == tips0, "main menu: no notice queued")
+	local lg = slurp("ost_core_log.txt") or ""
+	ok(lg:find("no game loaded (main menu)", 1, true), "main menu: log says self-check needs a loaded save")
+	ok(lg:find("self-check took", 1, true), "main menu: self-check time logged")
+	local oks = pcall(ost_core_mcm.btn_stats)
+	ok(oks and not name_called, "main menu: stats button safe")
+	level.present = nil
+	level.name = old_name
+	clear_out()
+end
+
 -- ===== 2. клиент подключается в on_game_start: Core ставит только служебные подписки =====
 SCRIPTS.zz_dummy_a = mkscript("zz_dummy_a", [[
 CORE = nil
@@ -105,7 +128,7 @@ ok(da.EVENTS[1] == "first_a", "client got actor_on_first_update")
 ok(#TIPS >= 1, "queued notice shown after actor appears")
 local log = slurp("ost_core_log.txt")
 ok(log ~= nil, "core log written at first update")
-ok(log and log:find("Ost Core 0.1 (interface 1) self-check", 1, true), "self-check header in log")
+ok(log and log:find("Ost Core 0.1.1 (interface 1) self-check", 1, true), "self-check header in log")
 ok(log and log:find("dummya Dummy A v1 (interface 1) store v2", 1, true), "client listed in self-check")
 ok(log and log:find("refused: dummyold wants interface 99", 1, true), "refused client in self-check")
 ok(log and log:find("simulation_objects.evaluate_prior", 1, true) and log:find("target_prior.script:92 ok", 1, true), "owner at expected line = ok")
