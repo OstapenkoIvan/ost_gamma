@@ -40,3 +40,6 @@ echo 'cd ~/Downloads/gamma/anomaly/appdata && P=~/ost_pack_$(date +%m%d_%H%M).tg
 ## Хранилища
 - Этот репозиторий — единственный источник истины. Отчёты-артефакты и Claude Docs — снимки на дату (`docs/links.md`).
 - Временная копия базы на рабочем Google Drive Ивана удалена 18.12.
+
+## 19.12 — Ost SMG Sidearm (ветка claude/project-thread-yz9e8i)
+- Собран v1.0: MP9, «Фрезер», «Кипарис» в пистолетном слоте (`docs/mods/smg_sidearm.md`). Ждёт Ивана: проверка в игре и выбор, нужна ли MCM-версия с перезапуском.
