@@ -1,6 +1,6 @@
 # Ost — Thermal Memory (память режима прицела)
 
-**Статус:** v1.0 сделана 19.12, в игре НЕ проверялась. **Исходники:** `src/thermem/` (mod, test/run.py — 33 проверки на настоящем `z_mark_switch.script` 3DSS, texts.py). MCM id `ostthermem`. Архив `src/thermem/Ost-Thermal-Memory.zip`.
+**Статус:** v1.0, в main (PR #7). 19.12 вечер у Ивана: режим T12W сохранился после 5 смен локации; журнал показал только выборы игрока, сбросов не было — мод не вмешивался. **Исходники:** `src/thermem/` (mod, test/run.py — 33 проверки на настоящем `z_mark_switch.script` 3DSS, texts.py). MCM id `ostthermem`. Архив `src/thermem/Ost-Thermal-Memory.zip`.
 
 ## Зачем
 Иван 19.12: тепловизор Torrey Pines Logic T12W 30Hz Thermal Reflex Sight (секция `t12`) на MP5SD6 сбрасывает выбранный режим при смене локации.
