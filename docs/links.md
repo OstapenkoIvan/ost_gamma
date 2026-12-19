@@ -11,3 +11,4 @@
 
 Правило: результаты ночных/автономных разборов переносятся в эти документы только после одобрения Ивана.
 - Моды войны и симуляции: разбор (Alife Plus, Alife Guard, Warfare, мост на Кордоне), 19.12 — https://claude.ai/artifact/Trsc3nNYxNm75srTHjJ5v7
+- Ночь на Свалке 19.12, разбор записи зонда (маршруты, смерти, опыт, модель): https://claude.ai/artifact/9JzhtRdoGsPuDkVLRmRPtY
