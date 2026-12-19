@@ -10,6 +10,7 @@
 | Profiler | v1.2 | отчёты + `ost_profiler_ab.txt` (A/B с Perf) |
 | Perf | v1.1 | первый запуск в игре, только через A/B |
 | Muzzle Flash | v1.2 | `ost_flash_debug.txt` — срабатывает ли хук, сколько рисуется (пакет 18.12 разобран) |
+| Thermal Memory | v1.0 (19.12, ещё не установлен) | поставить, сменить режим T12W, сменить локацию, прислать `ost_thermal_memory.txt` (через `~/ost_pack.sh`) |
 | Enemy Tracers | v0.1 (19.12, ещё не установлен) | поставить, проверить по `docs/mods/enemy-tracers.md` «Как проверить в игре», скриншоты, `ost_tracers_stats.txt` |
 | Target HUD, Slow-mo, Faction Balance, PM Laser Hotfix | см. docs/mods | — |
 

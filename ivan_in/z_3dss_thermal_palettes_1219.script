@@ -1,0 +1,139 @@
+-- Thermal palettes (made in GOAT Dec 5 as owc_thermal_palettes; in 3DSSG since Dec 8, user: "port the driver", so the
+-- palettes work without GOAT and GOAT's owc_thermal_palettes only forwards here).
+--
+-- The palettes: [s3ds_thermal_palettes] (mod_system_3dss_thermal_palettes.ltx), name = its band in
+-- textures\wpn\scope_utility\owc_thermal_palettes.dds (4 rows a band, from the top, 0 first).
+-- A thermal sight (s3ds_image_type 2 or more) lists its own, in the order the mark switch steps them:
+--   s3ds_thermal_palettes = white_hot, black_hot, ironbow, off   ; off: the image off (no battery drain)
+-- z_3d_scopes.parse_parameters reads the key as the other s3ds_ keys and resolves the palette shown (resolve):
+-- values.s3ds_thermal_palette (its name), s3ds_palette_state (0 not thermal, 1 on, 2 off), s3ds_palette_band, which
+-- update_shader sends on the s3ds_palette lane (models_scope_reticle*.ps). Its mark count is the list's
+-- (z_mark_switch.image_mark_count). Without the key: 3DSS's pair for the image type (2: white_hot, black_hot;
+-- 3: rainbow, rainbow_inverted). GOAT's clip-ons resolve again with their own palette (owc_3dss_bridge).
+
+KEY = "s3ds_thermal_palettes"
+TABLE = "s3ds_thermal_palettes"
+OFF = "off"
+local THERMAL = 2
+local DEFAULTS = { [2] = {"white_hot", "black_hot"}, [3] = {"rainbow", "rainbow_inverted"} }
+
+local band_cache, band_ini, name_cache
+-- name -> band, once per ini_sys
+function bands()
+    if band_cache and rawequal(band_ini, ini_sys) then return band_cache end
+    assert(ini_sys:section_exist(TABLE), "[3DSS thermal palettes] [" .. TABLE .. "] is missing (mod_system_3dss_thermal_palettes.ltx)")
+    local t, names = {}, {}
+    for i = 0, ini_sys:line_count(TABLE) - 1 do
+        local _, name, value = ini_sys:r_line_ex(TABLE, i, "", "")
+        local band = tonumber(value)
+        assert(name ~= OFF, "[3DSS thermal palettes] [" .. TABLE .. "]: '" .. OFF .. "' is the image off, not a palette")
+        assert(band and band >= 0 and band == math.floor(band),
+            "[3DSS thermal palettes] [" .. TABLE .. "] " .. tostring(name) .. " = " .. tostring(value) .. ": needs a band number (0 is the top)")
+        t[name] = band
+        names[#names + 1] = name
+    end
+    table.sort(names, function(a, b) return t[a] < t[b] end)
+    band_cache, band_ini, name_cache = t, ini_sys, names
+    return t
+end
+
+-- The palette names by band, then off (the editor's hint)
+function names()
+    bands()
+    local out = {}
+    for i, n in ipairs(name_cache) do out[i] = n end
+    out[#out + 1] = OFF
+    return out
+end
+
+-- A list's names, or nil and why (the editor checks a typed list with this; it never crashes)
+function check(text)
+    local out, known = {}, bands()
+    for name in tostring(text or ""):gmatch("[^,%s]+") do
+        if name ~= OFF and not known[name] then return nil, "'" .. name .. "' is not in [" .. TABLE .. "]" end
+        out[#out + 1] = name
+    end
+    if #out == 0 then return nil, "no palettes listed" end
+    return out
+end
+
+local parsed, parsed_ini = {}, nil
+local function parse(text, where)
+    if not rawequal(parsed_ini, ini_sys) then parsed, parsed_ini = {}, ini_sys end
+    local list = parsed[text]
+    if list then return list end
+    local why
+    list, why = check(text)
+    assert(list, "[3DSS thermal palettes] " .. tostring(where) .. " " .. KEY .. " = " .. tostring(text) .. ": " .. tostring(why))
+    parsed[text] = list
+    return list
+end
+
+-- The palettes for parsed values (s3ds_image_type, s3ds_thermal_palettes): the list, true when it is its own;
+-- nil when the image isn't thermal.
+function list(values, where)
+    local t = math.floor(tonumber(values and values.s3ds_image_type) or 0)
+    if t < THERMAL then return nil end
+    local text = values[KEY]
+    if text and tostring(text):find("%S") then return parse(text, where), true end
+    local d = DEFAULTS[t]
+    assert(d, "[3DSS thermal palettes] " .. tostring(where) .. ": s3ds_image_type " .. t .. " needs " .. KEY)
+    return d, false
+end
+
+-- A section's own palettes (a clip-on's), by its image type
+function section_list(section, image_type)
+    return (list({s3ds_image_type = image_type, [KEY] = ini_sys:r_string_ex(section, KEY)}, section))
+end
+
+-- The key as z_3d_scopes.parse_parameters reads an s3ds_ key: an upgrade, a canted sight, the gun unless
+-- modular_attachments, the sight. nil: none set.
+function read_key(wpn, zoom_type)
+    local value
+    wpn:iterate_installed_upgrades(function(upgrade)
+        local v = z_3d_scopes.parse_key(upgrade, KEY, "string")
+        if v ~= nil then value = v end
+    end)
+    if value ~= nil then return value end
+    local gun = z_3dss_shared.effective_weapon_section(wpn)
+    local sight, canted = z_3d_scopes.get_sight_section(wpn, zoom_type)
+    if sight and canted then value = z_3d_scopes.parse_key(sight, KEY, "string") end
+    if value == nil and not ini_sys:r_bool_ex(gun, "modular_attachments", false) then value = z_3d_scopes.parse_key(gun, KEY, "string") end
+    if value == nil and sight and not canted then value = z_3d_scopes.parse_key(sight, KEY, "string") end
+    return value
+end
+
+-- The palette shown, into values.s3ds_thermal_palette (nil: not thermal), s3ds_palette_state and s3ds_palette_band. index: a clip-on's own palette, else the
+-- sight's mark (z_mark_switch.current_mark; one past the list is the first, as z_mark_switch clamps it).
+-- -> the s3ds_palette lane (z_3d_scopes): state (0 not thermal, 1 on, 2 off) and the band.
+function resolve(wpn, zoom_type, values, where, index)
+    values.s3ds_thermal_palette, values.s3ds_palette_state, values.s3ds_palette_band = nil, 0, 0
+    local l = list(values, where)
+    if not l then return 0, 0 end
+    index = index or tonumber((z_mark_switch.current_mark(wpn, zoom_type))) or 0
+    if index < 0 or index >= #l then index = 0 end
+    local name = l[index + 1]
+    local state, band = 1, bands()[name]
+    if name == OFF then state, band = 2, 0 end
+    values.s3ds_thermal_palette, values.s3ds_palette_state, values.s3ds_palette_band = name, state, band
+    return state, band
+end
+
+-- Parsed values of a thermal image: true unless its palette is off. A thermal image without its palette was not
+-- parsed by z_3d_scopes.parse_parameters (values built elsewhere).
+function is_on(values)
+    local name = values and values.s3ds_thermal_palette
+    assert(name ~= nil, "[3DSS thermal palettes] a thermal image without its palette: z_3d_scopes.parse_parameters didn't resolve it")
+    return name ~= OFF
+end
+
+-- The marks a thermal sight with its own list has (z_mark_switch.image_mark_count), nil: 3DSS's count. A clip-on
+-- making the image steps its own palette (the marks stay the sight's), a fusion sight's marks are its reticle's.
+function mark_count(wpn, zoom_type)
+    local info = z_3d_scopes.parse_parameters(wpn, zoom_type)
+    if info.s3ds_fusion_outline == true then return nil end
+    local image = tonumber(info.s3ds_image_type) or 0
+    if image - math.floor(image) > 0.25 then return nil end
+    local l, own = list(info, wpn:section())
+    return own and #l or nil
+end

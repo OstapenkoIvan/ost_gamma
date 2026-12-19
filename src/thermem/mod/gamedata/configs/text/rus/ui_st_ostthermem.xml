@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_ostthermem">
+		<text>Ost — Память режима прицела</text>
+	</string>
+	<string id="ui_mcm_ostthermem_title">
+		<text>Ost — Память режима прицела (3DSS)</text>
+	</string>
+	<string id="ui_mcm_ostthermem_enable">
+		<text>Включено</text>
+	</string>
+	<string id="ui_mcm_ostthermem_enable_desc">
+		<text>Запоминает режим прицела (палитру тепловизора, режим ночного прицела, вариант сетки), выбранный клавишами переключения меток 3DSS, отдельно для каждого ствола. Если режим потом сменился без нажатия клавиш (например, после смены локации), возвращает выбранный. Если на ствол поставлен другой прицел, старый выбор забывается.</text>
+	</string>
+	<string id="ui_mcm_ostthermem_log">
+		<text>Журнал в файл</text>
+	</string>
+	<string id="ui_mcm_ostthermem_log_desc">
+		<text>Пишет в appdata/ost_thermal_memory.txt: какой режим выбран, когда он сбросился и что восстановлено. Запись только при событиях.</text>
+	</string>
+	<string id="st_ostthermem_noapi">
+		<text>Ost — Память режима прицела: в 3DSS нет нужных функций, мод выключен. Сообщите Claude.</text>
+	</string>
+</string_table>

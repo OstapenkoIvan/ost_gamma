@@ -1,0 +1,252 @@
+-- Ost — Память режима прицела.
+-- Режим прицела 3DSS (палитра тепловизора, режим ночного прицела, вариант сетки) хранится в
+-- z_mark_switch как «метка» оружия: current_mark(оружие). Палитра тепловизора берётся из неё же
+-- (z_3dss_thermal_palettes.resolve). Иван видит, что после смены локации режим сбрасывается.
+-- Мод запоминает режим, который игрок выбрал клавишами переключения, для каждого ствола и прицела
+-- (свой ключ в сейве), и если метка потом сменилась без нажатия клавиш — ставит выбранную обратно.
+-- Код 3DSS не перекрывается: только обёртки над его публичными функциями, снимаются при выключении.
+-- Журнал (по желанию): appdata/ost_thermal_memory.txt — когда и что сбросилось, что восстановлено.
+
+local DEF = { enable = true, log = true }
+local C = {}
+local TICK_MS = 250          -- как часто проверять активное оружие
+local START_DELAY_MS = 1500  -- после загрузки: дать 3DSS прочитать сейв и настроить прицел
+local TOUCH_MS = 1500        -- смена метки в течение этого времени после клавиши = выбор игрока
+local MAX_FIX = 5            -- сколько раз за FIX_WINDOW_MS восстанавливать один ствол, потом сдаться (не воевать с 3DSS)
+local FIX_WINDOW_MS = 10000
+
+local saved = {}             -- [id оружия] = { sight = секция прицела, mark = номер, sec = секция оружия }
+local fixes = {}             -- [id оружия] = { n = восстановлений в окне, t0 = начало окна } (не сохраняется)
+local active = false
+local wrapped = {}           -- имя функции z_mark_switch -> оригинал
+local touch_at = -1e9          -- последнее отпускание клавиши переключения (запасной путь)
+local wrap_at = -1e9           -- последний вызов обёртки (основной путь: выбор уже записан)
+local next_tick = 0
+local start_at = 0
+local warned = false
+
+local function now() return time_global() end
+
+local function cfg(k)
+	local v
+	if ui_mcm and ui_mcm.get then v = ui_mcm.get("ostthermem/" .. k) end
+	if v == nil then v = DEF[k] end
+	return v
+end
+
+local function load_cfg() for k in pairs(DEF) do C[k] = cfg(k) end end
+
+----------------------------------------------------------------------
+-- журнал
+local function log(fmt, ...)
+	if not C.log then return end
+	local ok, line = pcall(string.format, fmt, ...)
+	if not ok then return end
+	local ok2, f = pcall(io.open, getFS():update_path("$app_data_root$", "ost_thermal_memory.txt"), "a")
+	if not (ok2 and f) then return end
+	local lvl = level and level.name and level.name() or "?"
+	local gt = game and game.get_game_time and game.get_game_time()
+	local stamp = gt and gt.dateToString and (gt:dateToString(game.CTime.DateToDay) .. " " .. gt:timeToString(game.CTime.TimeToMinutes)) or "?"
+	f:write(string.format("%s | %s | %s\n", stamp, lvl, line))
+	f:close()
+end
+
+----------------------------------------------------------------------
+-- доступ к 3DSS (только публичные функции; всё через pcall)
+local function api_ok()
+	return z_mark_switch and type(z_mark_switch.current_mark) == "function"
+		and type(z_mark_switch.set_mark) == "function"
+		and type(z_mark_switch.get_sight_section) == "function"
+end
+
+local function side_sight(wpn)
+	if not (z_mark_switch and type(z_mark_switch.state_key_extra) == "function") then return nil end
+	local ok, side = pcall(z_mark_switch.state_key_extra, wpn, nil)
+	return ok and side or nil
+end
+
+local function read(wpn)
+	local ok, mark = pcall(z_mark_switch.current_mark, wpn)
+	if not ok or type(mark) ~= "number" then return nil end
+	local ok2, sight = pcall(z_mark_switch.get_sight_section, wpn)
+	if not ok2 then return nil end
+	return mark, tostring(sight)
+end
+
+local function mark_count(wpn)
+	if type(z_mark_switch.parse_parameters) ~= "function" then return nil end
+	local ok, info = pcall(z_mark_switch.parse_parameters, wpn)
+	if not (ok and type(info) == "table") then return nil end
+	return tonumber(info.ms_count)
+end
+
+local function record(wpn, why)
+	if side_sight(wpn) ~= nil then return end
+	local mark, sight = read(wpn)
+	if not mark then return end
+	local id = wpn:id()
+	local old = saved[id]
+	if old and old.mark == mark and old.sight == sight then return end
+	saved[id] = { sight = sight, mark = mark, sec = wpn:section() }
+	fixes[id] = nil
+	log("выбор игрока (%s): %s, прицел %s, режим %s", why, wpn:section(), sight, mark)
+end
+
+local function restore(wpn, rec, cur)
+	local id = wpn:id()
+	local count = mark_count(wpn)
+	if not (count and rec.mark < count) then
+		-- 3DSS сейчас считает, что режимов меньше: не трогаем, проверим позже
+		return
+	end
+	local t = now()
+	local f = fixes[id]
+	if not f or t - f.t0 > FIX_WINDOW_MS then f = { n = 0, t0 = t }; fixes[id] = f end
+	f.n = f.n + 1
+	if f.n > MAX_FIX then
+		if f.n == MAX_FIX + 1 then
+			log("СДАЛСЯ: %s, прицел %s — режим сбрасывается снова и снова (%s раз), оставляю как есть", rec.sec, rec.sight, MAX_FIX)
+		end
+		return
+	end
+	log("СБРОС найден: %s, прицел %s, был %s, стал %s -> восстанавливаю %s", rec.sec, rec.sight, rec.mark, cur, rec.mark)
+	pcall(z_mark_switch.set_mark, wpn, rec.mark)
+	if type(z_mark_switch.refresh_weapon) == "function" then pcall(z_mark_switch.refresh_weapon, wpn) end
+end
+
+----------------------------------------------------------------------
+-- обёртки над клавишами 3DSS: после смены метки клавишей — запомнить
+local function wrap(name)
+	local orig = z_mark_switch[name]
+	if type(orig) ~= "function" or wrapped[name] then return end
+	wrapped[name] = orig
+	z_mark_switch[name] = function(wpn, ...)
+		local r = { orig(wpn, ...) }
+		wrap_at = now()
+		if active and wpn and wpn.id then pcall(record, wpn, "клавиша") end
+		return unpack(r)
+	end
+end
+
+local function unwrap()
+	for name, orig in pairs(wrapped) do
+		if z_mark_switch then z_mark_switch[name] = orig end
+	end
+	wrapped = {}
+end
+
+-- запасной путь: клавиши переключения из настроек 3DSS (если имена функций в 3DSS другие)
+local function on_key_release(key)
+	if not (z_mark_switch_mcm and z_mark_switch_mcm.get_config) then return end
+	local ok1, k1 = pcall(z_mark_switch_mcm.get_config, "keybind")
+	local ok2, k2 = pcall(z_mark_switch_mcm.get_config, "keybind_reverse")
+	if (ok1 and key == k1) or (ok2 and key == k2) then touch_at = now() end
+end
+
+----------------------------------------------------------------------
+local function tick()
+	local t = now()
+	if t < next_tick or t < start_at then return end
+	next_tick = t + TICK_MS
+	local actor = db.actor
+	if not (actor and actor:alive()) then return end
+	local wpn = actor:active_item()
+	if not (wpn and IsWeapon(wpn)) then return end
+	if side_sight(wpn) ~= nil then return end
+	local mark, sight = read(wpn)
+	if not mark then return end
+	local id = wpn:id()
+	local rec = saved[id]
+	if rec and rec.sight ~= sight then
+		-- другой прицел на том же стволе: старый выбор не применяем
+		saved[id] = nil
+		return
+	end
+	if rec and rec.mark == mark then return end
+	-- запасной путь: клавиша нажата, а обёртка не сработала (в 3DSS другие имена функций)
+	if t - touch_at < TOUCH_MS and wrap_at < touch_at - 100 then
+		record(wpn, "клавиша*")
+		return
+	end
+	if rec then restore(wpn, rec, mark) end
+end
+
+local function on_first_update()
+	start_at = now() + START_DELAY_MS
+	fixes = {}
+end
+
+local function on_unregister(se_obj)
+	if se_obj and se_obj.id then saved[se_obj.id] = nil; fixes[se_obj.id] = nil end
+end
+
+local function save_state(m_data)
+	m_data.ost_thermal_memory = saved
+end
+
+local function load_state(m_data)
+	local t = m_data.ost_thermal_memory
+	saved = type(t) == "table" and t or {}
+end
+
+----------------------------------------------------------------------
+local function set_active(on)
+	if on == active then return end
+	if on then
+		if not api_ok() then
+			if not warned then
+				warned = true
+				printf("! [Ost Thermal Memory] z_mark_switch (3DSS) без нужных функций — мод не работает")
+				if news_manager and news_manager.send_tip and db.actor then
+					news_manager.send_tip(db.actor, "st_ostthermem_noapi", nil, nil, 10000)
+				end
+			end
+			return
+		end
+		wrap("apply_next_mark")
+		wrap("apply_previous_mark")
+		RegisterScriptCallback("actor_on_update", tick)
+		RegisterScriptCallback("on_key_release", on_key_release)
+		RegisterScriptCallback("server_entity_on_unregister", on_unregister)
+		RegisterScriptCallback("save_state", save_state)
+		active = true
+	else
+		unwrap()
+		UnregisterScriptCallback("actor_on_update", tick)
+		UnregisterScriptCallback("on_key_release", on_key_release)
+		UnregisterScriptCallback("server_entity_on_unregister", on_unregister)
+		UnregisterScriptCallback("save_state", save_state)
+		active = false
+	end
+end
+
+local function on_cfg_change()
+	load_cfg()
+	set_active(C.enable == true)
+end
+
+local function on_first_update_all()
+	on_cfg_change()
+	if active then on_first_update() end
+end
+
+----------------------------------------------------------------------
+-- MCM
+function on_mcm_load()
+	return { id = "ostthermem", sh = true, gr = {
+		{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_ostthermem_title", size = {512,50}, spacing = 20 },
+		{ id = "enable", type = "check", val = 1, def = true },
+		{ id = "log", type = "check", val = 1, def = true },
+	}}
+end
+
+function on_game_start()
+	load_cfg()
+	RegisterScriptCallback("load_state", load_state)   -- load_state приходит раньше actor_on_first_update, где читаются настройки; при выключенном моде запомненное не пишется в следующий сейв
+	RegisterScriptCallback("actor_on_first_update", on_first_update_all)
+	RegisterScriptCallback("on_option_change", on_cfg_change)
+	RegisterScriptCallback("mcm_option_change", on_cfg_change)
+end
+
+-- для тестов
+function get_state() return { saved = saved, fixes = fixes, active = active, wrapped = wrapped } end

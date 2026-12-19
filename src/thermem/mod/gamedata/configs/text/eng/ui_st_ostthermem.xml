@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_ostthermem">
+		<text>Ost — Sight Mode Memory</text>
+	</string>
+	<string id="ui_mcm_ostthermem_title">
+		<text>Ost — Sight Mode Memory (3DSS)</text>
+	</string>
+	<string id="ui_mcm_ostthermem_enable">
+		<text>Enabled</text>
+	</string>
+	<string id="ui_mcm_ostthermem_enable_desc">
+		<text>Remembers the sight mode (thermal palette, night scope mode, reticle variant) picked with the 3DSS mark switch keys, per weapon. If the mode later changes without a key press (for example after a level change), puts the picked one back. A different sight on the weapon forgets the old pick.</text>
+	</string>
+	<string id="ui_mcm_ostthermem_log">
+		<text>Log to file</text>
+	</string>
+	<string id="ui_mcm_ostthermem_log_desc">
+		<text>Writes appdata/ost_thermal_memory.txt: which mode was picked, when it reset and what was restored. Writes on events only.</text>
+	</string>
+	<string id="st_ostthermem_noapi">
+		<text>Ost — Sight Mode Memory: 3DSS lacks the needed functions, mod is off. Tell Claude.</text>
+	</string>
+</string_table>
