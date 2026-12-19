@@ -15,5 +15,6 @@
 | Армейские склады | [army_warehouses.md](army_warehouses.md) | заготовка; разбор по коду есть в `ARMY_WAREHOUSES.md` |
 | Кордон | [cordon.md](cordon.md) | заготовка: мост, туннель бандитов |
 | Болота | [marsh.md](marsh.md) | заготовка: ключевые точки ЧН, выход ЧН на север |
+| Янтарь | [yantar.md](yantar.md) | идея: рейды после X16 и Выжигателя |
 
 Инструмент для разметки карт — [../map-editor.md](../map-editor.md).
