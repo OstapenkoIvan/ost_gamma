@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_osttracer">
+		<text>Ost — Трассеры врагов</text>
+	</string>
+	<string id="ui_mcm_osttracer_title">
+		<text>Ost — Трассеры врагов</text>
+	</string>
+	<string id="ui_mcm_osttracer_enable">
+		<text>Включить</text>
+	</string>
+	<string id="ui_mcm_osttracer_enable_desc">
+		<text>Рисует светящуюся черту у пуль NPC, которые летят в вашу сторону, чтобы было видно, откуда стреляют. Свои трассеры движка не трогает.</text>
+	</string>
+	<string id="ui_mcm_osttracer_mode">
+		<text>Какие пули</text>
+	</string>
+	<string id="ui_mcm_osttracer_mode_desc">
+		<text>«В мою сторону» — только пули, которые пройдут рядом с вами (радиус ниже). «Все» — все пули NPC в пределах дальности.</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_mode1">
+		<text>В мою сторону</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_mode2">
+		<text>Все</text>
+	</string>
+	<string id="ui_mcm_osttracer_enemies">
+		<text>Только враги</text>
+	</string>
+	<string id="ui_mcm_osttracer_enemies_desc">
+		<text>Только пули сталкеров, которые к вам враждебны. Без галки — и чужие перестрелки.</text>
+	</string>
+	<string id="ui_mcm_osttracer_miss_radius">
+		<text>Радиус «в мою сторону», м</text>
+	</string>
+	<string id="ui_mcm_osttracer_miss_radius_desc">
+		<text>Пуля считается летящей в вас, если пройдёт от камеры не дальше этого расстояния.</text>
+	</string>
+	<string id="ui_mcm_osttracer_min_dist">
+		<text>Не ближе, м</text>
+	</string>
+	<string id="ui_mcm_osttracer_min_dist_desc">
+		<text>Стрелок ближе — черта не рисуется: вблизи и так видно, кто стреляет.</text>
+	</string>
+	<string id="ui_mcm_osttracer_max_dist">
+		<text>Не дальше, м</text>
+	</string>
+	<string id="ui_mcm_osttracer_max_dist_desc">
+		<text>Стрелок дальше — черта не рисуется.</text>
+	</string>
+	<string id="ui_mcm_osttracer_preset">
+		<text>Заметность</text>
+	</string>
+	<string id="ui_mcm_osttracer_preset_desc">
+		<text>Толщина, длина и яркость черты. Толщина растёт с расстоянием до стрелка, чтобы черта не пропадала вдали.</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_p1">
+		<text>Слабая</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_p2">
+		<text>Средняя</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_p3">
+		<text>Сильная</text>
+	</string>
+	<string id="ui_mcm_osttracer_speed">
+		<text>Скорость черты</text>
+	</string>
+	<string id="ui_mcm_osttracer_speed_desc">
+		<text>«Как у пули» — черта летит с пулей. «Замедленная» — вдвое медленнее и видна дольше, но отстаёт от настоящей пули.</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_sp1">
+		<text>Как у пули</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_sp2">
+		<text>Замедленная</text>
+	</string>
+	<string id="ui_mcm_osttracer_fade">
+		<text>Где гаснет</text>
+	</string>
+	<string id="ui_mcm_osttracer_fade_desc">
+		<text>«К игроку» — черта видна примерно 3/4 пути и плавно гаснет, не долетая. «Почти у меня» — видна до последних метров: пуля, летящая прямо на вас, заметнее всего вблизи.</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_f1">
+		<text>К игроку (3/4 пути)</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_f2">
+		<text>Почти у меня</text>
+	</string>
+	<string id="ui_mcm_osttracer_silenced">
+		<text>С глушителем</text>
+	</string>
+	<string id="ui_mcm_osttracer_silenced_desc">
+		<text>Стрелок с глушителем: не рисовать или рисовать слабой чертой.</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_sil0">
+		<text>Не рисовать</text>
+	</string>
+	<string id="ui_mcm_lst_osttracer_sil1">
+		<text>Слабая черта</text>
+	</string>
+	<string id="ui_mcm_osttracer_tracer_ammo">
+		<text>Только трассирующие патроны</text>
+	</string>
+	<string id="ui_mcm_osttracer_tracer_ammo_desc">
+		<text>Рисовать только для патронов, у которых в игре есть трассер.</text>
+	</string>
+	<string id="ui_mcm_osttracer_nth">
+		<text>Каждая N-я пуля</text>
+	</string>
+	<string id="ui_mcm_osttracer_nth_desc">
+		<text>Рисовать только каждую N-ю пулю одного стрелка. 1 — все пули.</text>
+	</string>
+	<string id="ui_mcm_osttracer_engine_off">
+		<text>Выключить трассеры движка</text>
+	</string>
+	<string id="ui_mcm_osttracer_engine_off_desc">
+		<text>Выключает обычные трассеры игры (команда g_use_tracers) — и ваши, и чужие. При выключении мода возвращаются.</text>
+	</string>
+	<string id="ui_mcm_osttracer_snd">
+		<text>Звук пролёта пули</text>
+	</string>
+	<string id="ui_mcm_osttracer_snd_desc">
+		<text>Свист, когда пуля NPC проходит рядом с вами. Игра сама свистит, только если пуля задела вас и «промахнулась». Звуки — те же, что у игры. Если пулю остановила стена — тихо.</text>
+	</string>
+	<string id="ui_mcm_osttracer_snd_radius">
+		<text>Радиус свиста, м</text>
+	</string>
+	<string id="ui_mcm_osttracer_snd_radius_desc">
+		<text>Свист, если пуля пройдёт от головы не дальше этого расстояния.</text>
+	</string>
+	<string id="ui_mcm_osttracer_snd_vol">
+		<text>Громкость свиста</text>
+	</string>
+	<string id="ui_mcm_osttracer_snd_vol_desc">
+		<text>1 — как у звука игры.</text>
+	</string>
+	<string id="ui_mcm_osttracer_marker">
+		<text>Точка над стрелком</text>
+	</string>
+	<string id="ui_mcm_osttracer_marker_desc">
+		<text>Белая точка над головой стрелявшего на несколько секунд. Нужна библиотека меток Catspaw (есть в GAMMA).</text>
+	</string>
+	<string id="ui_mcm_osttracer_marker_time">
+		<text>Время точки, с</text>
+	</string>
+	<string id="ui_mcm_osttracer_marker_time_desc">
+		<text>Сколько секунд точка висит после последнего выстрела.</text>
+	</string>
+	<string id="ui_mcm_osttracer_stats">
+		<text>Статистика</text>
+	</string>
+	<string id="ui_mcm_osttracer_stats_desc">
+		<text>Раз в 5 минут и при сохранении пишет в appdata/ost_tracers_stats.txt, сколько пуль нарисовано и почему пропущены, и время обработки.</text>
+	</string>
+	<string id="ui_mcm_osttracer_debug">
+		<text>Отладка</text>
+	</string>
+	<string id="ost_tracer_no_files">
+		<text>Ost — Трассеры врагов: не найдены файлы частиц gamedata/particles/ost. Мод выключен, чтобы игра не вылетела. Переустановите мод.</text>
+	</string>
+	<string id="ui_mcm_osttracer_debug_desc">
+		<text>Черта у всех пуль, включая ваши, без фильтров. Чтобы посмотреть, как она выглядит.</text>
+	</string>
+</string_table>

@@ -1,0 +1,375 @@
+{
+"_source": "xray-monolith all-in-one-vs2022-wpo-mt 722629c src/Layers/xrRender/ParticleEffectActions.cpp (совпадает с all-in-one-vs2022-wpo 3785504)",
+"actions": {
+"Avoid": {
+"float": [
+"Epsilon",
+"Look Ahead",
+"Magnitude"
+],
+"vector": [],
+"domain": [
+"Position"
+],
+"bool": [
+"Allow Rotate"
+],
+"int": []
+},
+"Bounce": {
+"float": [
+"Cutoff",
+"Friction",
+"Resilience"
+],
+"vector": [],
+"domain": [
+"Position"
+],
+"bool": [
+"Allow Rotate"
+],
+"int": []
+},
+"CopyVertexB": {
+"float": [],
+"vector": [],
+"domain": [],
+"bool": [
+"Copy Position"
+],
+"int": []
+},
+"Damping": {
+"float": [
+"V High",
+"V Low"
+],
+"vector": [
+"Damping"
+],
+"domain": [],
+"bool": [],
+"int": []
+},
+"Explosion": {
+"float": [
+"Age",
+"Epsilon",
+"Magnitude",
+"Standart Dev",
+"Velocity"
+],
+"vector": [
+"Center"
+],
+"domain": [],
+"bool": [
+"Allow Rotate"
+],
+"int": []
+},
+"Follow": {
+"float": [
+"Epsilon",
+"Magnitude",
+"Max Radius"
+],
+"vector": [],
+"domain": [],
+"bool": [],
+"int": []
+},
+"Gravitate": {
+"float": [
+"Epsilon",
+"Magnitude",
+"Max Radius"
+],
+"vector": [],
+"domain": [],
+"bool": [],
+"int": []
+},
+"Gravity": {
+"float": [],
+"vector": [
+"Direction"
+],
+"domain": [],
+"bool": [
+"Allow Rotate"
+],
+"int": []
+},
+"Jet": {
+"float": [
+"Epsilon",
+"Magnitude",
+"Max Radius"
+],
+"vector": [
+"Center"
+],
+"domain": [
+"Accelerate"
+],
+"bool": [
+"Allow Rotate"
+],
+"int": []
+},
+"KillOld": {
+"float": [
+"Age Limit"
+],
+"vector": [],
+"domain": [],
+"bool": [
+"Kill Less Than"
+],
+"int": []
+},
+"MatchVelocity": {
+"float": [
+"Epsilon",
+"Magnitude",
+"Max Radius"
+],
+"vector": [],
+"domain": [],
+"bool": [],
+"int": []
+},
+"Move": {
+"float": [],
+"vector": [],
+"domain": [],
+"bool": [],
+"int": []
+},
+"OrbitLine": {
+"float": [
+"Epsilon",
+"Magnitude",
+"Max Radius"
+],
+"vector": [
+"Axis",
+"Position"
+],
+"domain": [],
+"bool": [
+"Allow Rotate"
+],
+"int": []
+},
+"OrbitPoint": {
+"float": [
+"Epsilon",
+"Magnitude",
+"Max Radius"
+],
+"vector": [
+"Center"
+],
+"domain": [],
+"bool": [
+"Allow Rotate"
+],
+"int": []
+},
+"RandomAccel": {
+"float": [],
+"vector": [],
+"domain": [
+"Accelerate"
+],
+"bool": [
+"Allow Rotate"
+],
+"int": []
+},
+"RandomDisplace": {
+"float": [],
+"vector": [],
+"domain": [
+"Displace"
+],
+"bool": [
+"Allow Rotate"
+],
+"int": []
+},
+"RandomVelocity": {
+"float": [],
+"vector": [],
+"domain": [
+"Velocity"
+],
+"bool": [
+"Allow Rotate"
+],
+"int": []
+},
+"Restore": {
+"float": [
+"Time"
+],
+"vector": [],
+"domain": [],
+"bool": [],
+"int": []
+},
+"Scatter": {
+"float": [
+"Epsilon",
+"Magnitude",
+"Max Radius"
+],
+"vector": [
+"Center"
+],
+"domain": [],
+"bool": [
+"Allow Rotate"
+],
+"int": []
+},
+"Sink": {
+"float": [],
+"vector": [],
+"domain": [
+"Domain"
+],
+"bool": [
+"Allow Rotate",
+"Kill Inside"
+],
+"int": []
+},
+"SinkVelocity": {
+"float": [],
+"vector": [],
+"domain": [
+"Domain"
+],
+"bool": [
+"Allow Rotate",
+"Kill Inside"
+],
+"int": []
+},
+"Source": {
+"float": [
+"Age Sigma",
+"Color\\Alpha",
+"Parent Motion",
+"Rate",
+"Starting Age"
+],
+"vector": [],
+"domain": [
+"Color",
+"Domain",
+"Rotation",
+"Size",
+"Velocity"
+],
+"bool": [
+"Allow Rotate",
+"Single Size"
+],
+"int": []
+},
+"SpeedLimit": {
+"float": [
+"Max Speed",
+"Min Speed"
+],
+"vector": [],
+"domain": [],
+"bool": [],
+"int": []
+},
+"TargetColor": {
+"float": [
+"Alpha",
+"Scale",
+"TimeFrom",
+"TimeTo"
+],
+"vector": [
+"Color"
+],
+"domain": [],
+"bool": [],
+"int": []
+},
+"TargetSize": {
+"float": [],
+"vector": [
+"Scale",
+"Size"
+],
+"domain": [],
+"bool": [],
+"int": []
+},
+"TargetRotate": {
+"float": [
+"Scale"
+],
+"vector": [
+"Rotation"
+],
+"domain": [],
+"bool": [],
+"int": []
+},
+"TargetVelocity": {
+"float": [
+"Scale"
+],
+"vector": [
+"Velocity"
+],
+"domain": [],
+"bool": [
+"Allow Rotate"
+],
+"int": []
+},
+"Vortex": {
+"float": [
+"Epsilon",
+"Magnitude",
+"Max Radius"
+],
+"vector": [
+"Axis",
+"Center"
+],
+"domain": [],
+"bool": [
+"Allow Rotate"
+],
+"int": []
+},
+"Turbulence": {
+"float": [
+"Delta",
+"Frequency",
+"Magnitude"
+],
+"vector": [
+"Movement"
+],
+"domain": [],
+"bool": [],
+"int": [
+"Octaves"
+]
+}
+}
+}

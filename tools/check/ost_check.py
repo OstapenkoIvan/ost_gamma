@@ -29,6 +29,11 @@ for m_ in ENABLED:
         for sid in re.findall(r'<string id="([^"]+)"', t): other_strings.setdefault(sid, m_)
 for f in glob.glob(BASE_SCRIPTS + '/*.script'): other_scripts.setdefault(os.path.basename(f), 'Anomaly base')
 
+# файлы частиц .pe: проверка так, как их читает движок (tools/scripts/pe_tool.py, схема из исходника модовых экзе)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
+import pe_tool, tempfile
+PE_SCHEMA = pe_tool.schema(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts', 'pe_schema.json'))
+
 def lua_ok(code, name):
     p = subprocess.run(['python3', '-c', 'import sys\nfrom lupa import luajit21 as lj\nL=lj.LuaRuntime()\nchk=L.eval("function(c,n) local f,e=loadstring(c,n) if f then return \'OK\' end return e end")\nprint(chk(sys.stdin.read(),"@"+sys.argv[1]))', name], input=code, capture_output=True, text=True)
     return p.stdout.strip()
@@ -121,6 +126,14 @@ def check(zpath):
         for uix in re.findall(r'"([a-z0-9_]+\.xml)"', code):
             if not any(n_.endswith('/' + uix) for n_ in names) and not glob.glob(f'{GAMMA_MODS}/*/gamedata/configs/ui/{uix}'):
                 warns.append(f'{base}: ссылается на {uix}, в архиве нет')
+    pes = [n for n in names if n.lower().endswith('.pe')]
+    for n in pes:
+        if not n.startswith('gamedata/particles/'): errs.append(f'{n}: .pe вне gamedata/particles — движок не загрузит'); continue
+        with tempfile.NamedTemporaryFile('wb', suffix='.pe', delete=False) as tf: tf.write(z.read(n)); tp = tf.name
+        try: e_ = pe_tool.check_pe(tp, PE_SCHEMA)
+        finally: os.unlink(tp)
+        if e_: errs.append(f'{n}: {e_[:3]}')
+    if pes: print(f'  частиц .pe: {len(pes)}, проверены по схеме движка')
     return errs, warns
 
 rc = 0
